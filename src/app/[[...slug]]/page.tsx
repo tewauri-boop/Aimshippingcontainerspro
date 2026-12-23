@@ -1,0 +1,167 @@
+import type { Metadata } from 'next';
+import App from '../../App';
+import {
+  BLOG_ARTICLES,
+  CONTAINER_PRODUCTS,
+  getCategoryMetaBySlug,
+  isCategorySlug,
+} from '../../data/catalog';
+
+interface CatchAllPageProps {
+  params: Promise<{ slug?: string[] }>;
+  searchParams: Promise<{ q?: string | string[] }>;
+}
+
+const STATIC_ROUTE_META: Record<string, { title: string; description: string }> = {
+  shop: {
+    title:
+      'Shop Shipping Containers, Container Homes, Transportable Buildings & Forklift Gear Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Browse 5ft–40ft shipping containers ($2,200–$7,500), 10ft reefers ($5,000), 20ft container pools ($6,500), container offices ($6,200–$8,000), homes ($19,900+) and forklift attachments inc. GST.',
+  },
+  wholesale: {
+    title: 'Wholesale & Trade Bulk Shipping Containers Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Bulk container supply, commercial site compounds, fleet pricing, and nationwide Australian depot allocation for builders, councils, farms, and civil contractors.',
+  },
+  finance: {
+    title: 'Shipping Container Finance Calculator Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Estimate weekly and monthly finance repayments on new shipping containers, container homes, forklifts, and transportable buildings across Australia.',
+  },
+  track: {
+    title: 'Track Your Shipping Container Order | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Check live dispatch, depot inspection, and delivery status for your AIMSHIPPINGCONTAINERSPRO order across Australia.',
+  },
+  invoices: {
+    title: 'Australian GST Tax Invoices | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Generate, review, and print ABN-verified Australian GST tax invoices for your shipping container and equipment orders.',
+  },
+  about: {
+    title: 'About AIMSHIPPINGCONTAINERSPRO | Registered Australian Supplier (ABN 52 861 734 813)',
+    description:
+      'Australian-owned supplier of shipping containers, container homes, transportable buildings, and forklift equipment with depots serving VIC, QLD, NSW, SA, and WA.',
+  },
+  blog: {
+    title: 'Shipping Container Guides, Pricing & Delivery News Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Australian buying guides covering container sizes, prices, delivery regions, tilt-tray and Hiab transport, reefers, pools, and site offices.',
+  },
+  faq: {
+    title: 'Frequently Asked Questions | Shipping Containers Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Answers on Australian shipping container prices, grading, weekly hire, site delivery access, crypto & bank transfer payments, and GST tax invoicing.',
+  },
+  'shipping-and-return-policies': {
+    title: 'Shipping, Delivery & Return Policies Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Review nationwide tilt-tray, Hiab crane, and side-loader delivery terms, inspection guarantees, and return policies.',
+  },
+  contact: {
+    title: 'Contact & Request a Quote | AIMSHIPPINGCONTAINERSPRO Australia',
+    description:
+      'Request fast quotes via WhatsApp, email, or phone for shipping containers, container homes, transportable buildings, and forklift gear across Australia.',
+  },
+};
+
+export async function generateMetadata({ params }: CatchAllPageProps): Promise<Metadata> {
+  const resolvedParams = await params;
+  const parts = resolvedParams?.slug || [];
+  if (parts.length === 0) return {};
+
+  const head = parts[0];
+
+  if (head === 'product' && parts[1]) {
+    const product = CONTAINER_PRODUCTS.find((p) => p.slug === parts[1]);
+    if (product) {
+      const priceLabel = product.isQuoteOnly
+        ? 'Request Quote'
+        : `A$${product.priceAud.toLocaleString('en-AU')}${product.priceUnitSuffix ? ` ${product.priceUnitSuffix}` : ' inc. GST'}`;
+      const title = `${product.name} (${priceLabel}) | AIMSHIPPINGCONTAINERSPRO Australia`;
+      return {
+        title,
+        description: product.shortDescription,
+        openGraph: {
+          title,
+          description: product.shortDescription,
+          images: [{ url: product.image, alt: product.imageAlt }],
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title,
+          description: product.shortDescription,
+          images: [product.image],
+        },
+      };
+    }
+  }
+
+  const categoryCandidate = isCategorySlug(head)
+    ? head
+    : head === 'shop' && parts[1] && isCategorySlug(parts[1])
+      ? parts[1]
+      : undefined;
+
+  if (categoryCandidate) {
+    const cat = getCategoryMetaBySlug(categoryCandidate);
+    if (cat) {
+      return {
+        title: cat.seoTitle,
+        description: cat.seoDescription,
+        keywords: cat.targetKeywords,
+        openGraph: {
+          title: cat.seoTitle,
+          description: cat.seoDescription,
+          images: [{ url: cat.image, alt: cat.imageAlt }],
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title: cat.seoTitle,
+          description: cat.seoDescription,
+          images: [cat.image],
+        },
+      };
+    }
+  }
+
+  if (head === 'blog' && parts[1]) {
+    const article = BLOG_ARTICLES.find((a) => a.slug === parts[1]);
+    if (article) {
+      const title = `${article.title} | AIMSHIPPINGCONTAINERSPRO`;
+      return {
+        title,
+        description: article.excerpt,
+        openGraph: { title, description: article.excerpt },
+      };
+    }
+  }
+
+  const staticMeta =
+    STATIC_ROUTE_META[head] ||
+    (head === 'shipping-policy' || head === 'refund-policy'
+      ? STATIC_ROUTE_META['shipping-and-return-policies']
+      : undefined);
+
+  if (staticMeta) {
+    return {
+      title: staticMeta.title,
+      description: staticMeta.description,
+      openGraph: { title: staticMeta.title, description: staticMeta.description },
+    };
+  }
+
+  return {};
+}
+
+export default async function CatchAllPage({ params, searchParams }: CatchAllPageProps) {
+  const resolvedParams = await params;
+  const resolvedSearch = await searchParams;
+  const slugParts = resolvedParams?.slug || [];
+  const initialPathname = slugParts.length > 0 ? `/${slugParts.join('/')}` : '/';
+  const rawQ = resolvedSearch?.q;
+  const initialSearchQuery = Array.isArray(rawQ) ? rawQ[0] || '' : rawQ || '';
+
+  return <App initialPathname={initialPathname} initialSearchQuery={initialSearchQuery} />;
+}

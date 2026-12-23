@@ -1,3 +1,5 @@
+'use client';
+
 import {
   CheckCircle2,
   ChevronLeft,
@@ -39,7 +41,7 @@ function getResponsiveCardsPerSlide(): number {
 
 export function TrustpilotReviewsSection({ onNavigate }: TrustpilotReviewsSectionProps) {
   const [data, setData] = useState<TrustpilotApiResponse | null>(null);
-  const [cardsPerSlide, setCardsPerSlide] = useState<number>(getResponsiveCardsPerSlide);
+  const [cardsPerSlide, setCardsPerSlide] = useState<number>(3);
   const [currentSlide, setCurrentSlide] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
   const [isPausedByHover, setIsPausedByHover] = useState<boolean>(false);
@@ -63,6 +65,7 @@ export function TrustpilotReviewsSection({ onNavigate }: TrustpilotReviewsSectio
   }, []);
 
   useEffect(() => {
+    setCardsPerSlide(getResponsiveCardsPerSlide());
     const handleResize = () => {
       setCardsPerSlide(getResponsiveCardsPerSlide());
     };

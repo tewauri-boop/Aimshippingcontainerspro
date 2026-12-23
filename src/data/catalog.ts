@@ -35,8 +35,7 @@ export const BUSINESS_INFO = {
     'Adelaide (SA)',
     'Perth (WA)',
   ] as DepotLocation[],
-  web3formsKey:
-    (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_WEB3FORMS_KEY || '',
+  web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '',
 };
 
 export const HERO_IMAGE = '/src/assets/images/hero_luxury_container_showcase_1797903107596.jpg';

@@ -1,3 +1,5 @@
+'use client';
+
 import {
   ArrowRight,
   CheckCircle2,
@@ -34,7 +36,7 @@ function getVisibleCards(): number {
 
 export function CollectionSlideshow({ items, onNavigate }: CollectionSlideshowProps) {
   const total = items.length;
-  const [visibleCount, setVisibleCount] = useState<number>(getVisibleCards);
+  const [visibleCount, setVisibleCount] = useState<number>(3);
   const [trackIndex, setTrackIndex] = useState<number>(0);
   const [isTransitioning, setIsTransitioning] = useState<boolean>(true);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
@@ -44,6 +46,7 @@ export function CollectionSlideshow({ items, onNavigate }: CollectionSlideshowPr
   const safetyTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
+    setVisibleCount(getVisibleCards());
     const handleResize = () => {
       const next = getVisibleCards();
       setVisibleCount((prev) => {

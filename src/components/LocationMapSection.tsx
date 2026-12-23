@@ -1,3 +1,5 @@
+'use client';
+
 import {
   APIProvider,
   AdvancedMarker,
@@ -26,8 +28,7 @@ import { BUSINESS_INFO } from '../data/catalog';
 import { DepotLocation } from '../types';
 
 const MAPS_ATTRIBUTION_IDS = ['gmp_mcp_codeassist_v1_aistudio'];
-const MAPS_API_KEY =
-  (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_GOOGLE_MAPS_API_KEY || '';
+const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
 
 interface SiteDefinition {
   id: string;

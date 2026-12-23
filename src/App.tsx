@@ -1,3 +1,5 @@
+'use client';
+
 import { MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CartDrawer } from './components/CartDrawer';
@@ -11,7 +13,7 @@ import { ProductDetailView } from './components/ProductDetailView';
 import { ShopCatalogView } from './components/ShopCatalogView';
 import { TaxInvoiceView } from './components/TaxInvoiceView';
 import { WholesaleView } from './components/WholesaleView';
-import { CONTAINER_PRODUCTS, isCategorySlug } from './data/catalog';
+import { CONTAINER_PRODUCTS, INITIAL_TRACKING_ORDERS, isCategorySlug } from './data/catalog';
 import {
   CartItem,
   CategoryId,
@@ -30,9 +32,15 @@ import {
 } from './utils/orders';
 import { applyRouteSeo } from './utils/seo';
 
-function parseRouteFromLocation(): PageRoute {
-  const cleanPath = window.location.pathname.replace(/^\/+|\/+$/g, '');
-  const hashPath = window.location.hash.replace(/^#\/?/, '');
+declare global {
+  interface Window {
+    gm_authFailure?: () => void;
+  }
+}
+
+function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
+  const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
+  const hashPath = hash.replace(/^#\/?/, '');
   const active = cleanPath || hashPath;
 
   if (!active) return { name: 'home' };
@@ -117,29 +125,59 @@ function serializeRouteToPath(route: PageRoute): string {
   }
 }
 
-export default function App() {
-  const [route, setRoute] = useState<PageRoute>(() => parseRouteFromLocation());
-  const [cart, setCart] = useState<CartItem[]>(() => loadCartFromStorage());
-  const [orders, setOrders] = useState<OrderRecord[]>(() => loadOrdersFromStorage());
+interface AppProps {
+  initialPathname?: string;
+  initialSearchQuery?: string;
+}
+
+export default function App({ initialPathname = '/', initialSearchQuery = '' }: AppProps) {
+  const [route, setRoute] = useState<PageRoute>(() => parseRouteFromPath(initialPathname));
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [orders, setOrders] = useState<OrderRecord[]>(INITIAL_TRACKING_ORDERS);
+  const [storageReady, setStorageReady] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [trackQuery, setTrackQuery] = useState('');
-  const [shopSearchInit, setShopSearchInit] = useState<string>(() => {
-    const params = new URLSearchParams(window.location.search);
-    return params.get('q') || '';
-  });
+  const [shopSearchInit, setShopSearchInit] = useState<string>(initialSearchQuery);
   const [shopDepotInit, setShopDepotInit] = useState<DepotLocation | 'all'>('all');
   const [addedNotice, setAddedNotice] = useState<string | null>(null);
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
   useEffect(() => {
+    setCart(loadCartFromStorage());
+    setOrders(loadOrdersFromStorage());
+    setStorageReady(true);
+
+    if (window.location.hash) {
+      setRoute(parseRouteFromPath(window.location.pathname, window.location.hash));
+    }
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('q');
+    if (q) setShopSearchInit(q);
+
+    window.gm_authFailure = () => {
+      window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+    };
+
+    const origConsoleError = console.error;
+    console.error = (...args: unknown[]) => {
+      origConsoleError.apply(console, args);
+      const msg = args.map((a) => String(a)).join(' ');
+      if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
+        window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
+      }
+    };
+
     const onQuotaExceeded = () => setGmpQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
-    return () => window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+    return () => {
+      window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
+      console.error = origConsoleError;
+    };
   }, []);
 
   useEffect(() => {
     const onLocationChange = () => {
-      setRoute(parseRouteFromLocation());
+      setRoute(parseRouteFromPath(window.location.pathname, window.location.hash));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('popstate', onLocationChange);
@@ -151,8 +189,9 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    if (!storageReady) return;
     saveCartToStorage(cart);
-  }, [cart]);
+  }, [cart, storageReady]);
 
   useEffect(() => {
     applyRouteSeo(route);

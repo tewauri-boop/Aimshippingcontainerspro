@@ -1,41 +1,30 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import express from 'express';
-import { createApiApp } from './api/_app.ts';
+import { createServer } from 'node:http';
+import next from 'next';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const dev = process.env.NODE_ENV !== 'production';
+const hostname = '0.0.0.0';
+const port = dev ? 3000 : Number(process.env.PORT) || 3000;
 
-const PORT = Number(process.env.PORT) || 3000;
-const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const app = next({ dev, hostname, port });
+const handle = app.getRequestHandler();
 
-async function startServer() {
-  const app = createApiApp();
-
-  if (!IS_PRODUCTION) {
-    const vite = await import('vite');
-    const viteServer = await vite.createServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
+app
+  .prepare()
+  .then(() => {
+    const server = createServer((req, res) => {
+      handle(req, res);
     });
-    app.use(viteServer.middlewares);
-  } else {
-    const distDir = path.resolve(__dirname, 'dist');
-    app.use(express.static(distDir));
-    app.get('*', (_req, res) => {
-      const indexFile = path.join(distDir, 'index.html');
-      if (fs.existsSync(indexFile)) {
-        res.sendFile(indexFile);
-      } else {
-        res.status(404).send('Build output not found.');
-      }
-    });
-  }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`AIM SHIPPING CONTAINERS PRO server listening on http://0.0.0.0:${PORT}`);
+    server.on('error', (err) => {
+      console.error('Next.js server error:', err);
+      process.exit(1);
+    });
+
+    server.listen(port, hostname, () => {
+      console.log(`> Ready on http://${hostname}:${port}`);
+    });
+  })
+  .catch((err) => {
+    console.error('Failed to prepare Next.js app:', err);
+    process.exit(1);
   });
-}
-
-startServer();

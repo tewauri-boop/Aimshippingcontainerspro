@@ -94,6 +94,7 @@ const AU_AREA_SERVED = [
 ];
 
 export function applyRouteSeo(route: PageRoute): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
   const origin = window.location.origin;
   const canonicalUrl = `${origin}${window.location.pathname}`;
   setCanonicalLink(canonicalUrl);
