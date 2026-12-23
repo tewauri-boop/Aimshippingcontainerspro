@@ -1,0 +1,51 @@
+# AIMSHIPPINGCONTAINERSPRO
+
+> Shipping containers for sale across Australia & Brisbane (5ft–40ft, plus used/second-hand depot enquiries), shipping container homes & 3-bedroom home designs/plans, transportable buildings Perth WA, Brisbane & QLD w/ portable building transport near me, forklift jib & tow ball attachments, aluminium loading & loading dock ramps, Ute Canopies, Skip Bins & 1T Electric Forklifts.
+
+## Company Facts
+- Business Name: AIM SHIPPING CONTAINERS PRO
+- Holder Name: Louise Spackman
+- ABN: 52 861 734 813
+- Founded: 8 January 2025
+- Address: 8 Neil Ct, Tootgarook VIC 3941, Australia
+- Currency: AUD (inc. GST across all purchases & weekly rental hire)
+- Contact Email: aimshippingcontainerproau@gmail.com
+- WhatsApp: +61 401 667 279
+
+## Australian Delivery Regions & Depots
+- Victoria: Melbourne, Tootgarook, Geelong, Bendigo, Ballarat & Regional VIC
+- Queensland (QLD): Brisbane, Gold Coast, Sunshine Coast, Toowoomba, Townsville, Mackay, Rockhampton, Bundaberg & Cairns (shipping containers for sale Brisbane, buy shipping container Brisbane, transportable buildings Brisbane, transportable buildings QLD & Queensland)
+- New South Wales & ACT: Sydney, Newcastle, Wollongong, Central Coast & Canberra
+- Western Australia: Perth WA, Fremantle, Bunbury, Kalgoorlie, Geraldton & Regional WA (transportable buildings Perth, transportable buildings Perth WA, portable building transport near me)
+- South Australia, NT & Tasmania: Adelaide SA, Darwin, Alice Springs (NT), Hobart & Launceston (TAS)
+- Port Logistics: Direct container restocking aligned with international MSC & major shipping line vessel arrivals plus tilt-tray, side-loader, and Hiab crane shipping container & portable building transport nationwide.
+
+## Payment Methods Accepted
+- Australian Bank Transfer (BSB & Account)
+- PayID
+- Bitcoin (BTC)
+- Tether (USDT)
+
+## Category Slugs, Shipping Container Sizes Australia & Verified Pricing (AUD)
+- `/new-shipping-containers` — Shipping Containers for Sale (inc. GST): 5ft Mini $2,200 · 9ft Door & Window $4,500 · 10ft shipping container for sale $4,900 · 12ft Roller Door $5,200 · 20ft shipping container for sale $5,500 · 40ft High Cube shipping container for sale $7,500 (plus depot enquiries for used & second hand shipping containers for sale)
+- `/5ft-mini-containers` — 5ft Mini Container Site Storage / Shed: $2,200 inc. GST
+- `/9ft-mini-containers` — 9ft Mini Container with Door and Window: $4,500 inc. GST
+- `/10ft-shipping-containers` — Buy 10ft Shipping Containers (containers at home): New $4,900 inc. GST · Hire $24.20/week inc. GST
+- `/12ft-mini-containers` — 12ft Mini Container with Roller Door: $5,200 inc. GST
+- `/20ft-shipping-containers` — 20ft Shipping Container for Sale (Australia & Brisbane): New $5,500 inc. GST · Hire $29.70/week inc. GST
+- `/40ft-shipping-containers` — Buy 40 Foot Shipping Containers / 40ft Shipping Container Price Australia: New High Cube $7,500 inc. GST · Hire $46.20/week inc. GST
+- `/container-homes` — Container Homes for Sale Australia (20ft Cabin $19,900 · 40ft 1-Bedroom Timber-Lined Container Home $29,900 inc. GST; plus custom designs for shipping container homes, shipping container home designs and plans, 3 bedroom shipping container homes Australia-wide & nationwide container home shipping)
+- `/shipping-container-hire` — Shipping Container Hire & Containers at Home Storage Rental (inc. GST): 10ft from $24.20/wk · 20ft from $29.70/wk · 40ft from $46.20/wk
+- `/forklift-attachments-for-sale` — Forklift Attachments & Loading Ramps (inc. GST): Sweepers $249 · Tyne Slippers $385+ · Aluminium Loading Ramps / Loading Ramps Aluminum (2000kg–6000kg) $590–$1,690 (commercial trade ramps outlasting retail Bunnings loading ramps; agricultural/machinery & yard enquiries) · Forklift Tow Ball Attachment w/ Lifting Jib $600 · Forklift Jib Attachments ($799–$1,399) · Steel Container & Loading Dock Ramps $990–$2,750 · Safety Man Cage $990 · Forklift Crane $1,200 · Tipping Bin $1,299 · Ute Canopy Black 1500 Size $2,000 (1200–2100mm sizes) · 9m³ Walk-In Marrell Skip Bin $3,450 (4m³–12m³ sizes) · 1 Ton Electric Forklift w/ SideShift $11,500
+- `/transportable-buildings-for-sale` — Transportable Buildings Perth WA, Brisbane QLD & Australia + Portable Building Transport Near Me (inc. GST): Portable Site Toilet HDPE $2,100 · Double Toilet Unit $5,500 · Folding/Insulated Office $6,200–$10,500 · Glazed Office Site $7,500 · Glass-Front Sales Office Pod $16,500 · Accommodation Dongas $13,750–$18,990
+
+## Direct Product & Guide Routes (All AUD inc. GST)
+- `/product/forklift-crane-jibs-and-spreader-beams` — Forklift Jib Attachments, Forklift Tow Ball Attachment ($600), Short/Long Lifting Jib ($799–$1,399), Crane Forks ($2,200) & 9000kg Spreader Beam ($2,200)
+- `/product/aluminium-loading-ramps-2000kg-6000kg` — Aluminium Loading Ramps (2000kg–6000kg, $590–$1,690)
+- `/product/forklift-container-loading-ramps` — Steel Container & Loading Dock Ramps (6000kg–8000kg, $990–$2,750)
+- `/product/ute-canopy-black-1500` — Ute Canopy – Black – 1500 Size ($2,000; 1200–2100mm sizes)
+- `/product/9m3-marrell-skip-bin-walk-in-door` — 9 Cubic Meter Skip Bin with Walk-In Door (4m³–12m³, $3,450)
+- `/product/1-ton-electric-forklift-sideshift` — 1 Ton Electric Forklift with SideShift (60V/120Ah AC Drive, $11,500)
+- `/product/portable-site-toilet-hdpe` — Portable Site Toilet – HDPE ($2,100)
+- `/blog/forklift-jib-attachments-and-loading-ramps-guide-australia` — Forklift Jib Attachments, Towball Hitch & Loading Ramps Buyers Guide Australia
+- `/blog/ute-canopies-skip-bins-electric-forklifts-loading-ramps-australia` — Australian Trade Guide: Ute Canopies, Skip Bins, Forklifts & Loading Ramps

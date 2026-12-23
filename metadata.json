@@ -1,0 +1,6 @@
+{
+  "name": "AIMSHIPPINGCONTAINERSPRO",
+  "description": "Australian-grade new, used, and modified ISO shipping containers for sale across Australia. 10ft, 20ft, and 40ft units delivered from Victoria.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

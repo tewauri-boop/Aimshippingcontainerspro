@@ -1,0 +1,215 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Playfair Display", ui-serif, Georgia, Cambria, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #0b0f17;
+  --color-obsidian-soft: #121824;
+  --color-obsidian-elevated: #182132;
+  --color-champagne: #d4af37;
+  --color-champagne-light: #f0d78c;
+  --color-champagne-deep: #b58c24;
+  --color-bronze: #8c6a1d;
+  --color-alabaster: #f7f5f0;
+  --color-navy-primary: #0b0f17;
+  --color-signal-accent: #d4af37;
+  --color-safety-rust: #8c6a1d;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    scroll-behavior: smooth;
+    background-color: #f7f5f0;
+    color: #0b0f17;
+  }
+
+  body {
+    font-weight: 700;
+    color: #0b0f17;
+  }
+
+  p,
+  li,
+  span,
+  a,
+  button,
+  label,
+  dt,
+  dd,
+  td,
+  th,
+  input,
+  select,
+  textarea {
+    font-weight: inherit;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+
+  h1 {
+    font-weight: 900;
+  }
+
+  strong,
+  b {
+    font-weight: 800;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Bold architectural box plaque for product and category titles */
+.product-title-box {
+  background: linear-gradient(135deg, #0b0f17 0%, #161f30 100%);
+  border: 2px solid #d4af37;
+  color: #f6e4b3;
+  box-shadow: 0 8px 20px -12px rgba(11, 15, 23, 0.7), inset 0 1px 0 rgba(243, 222, 157, 0.22);
+  transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .product-title-box,
+.product-title-box:hover {
+  border-color: #f3de9d;
+  color: #ffffff;
+  box-shadow: 0 10px 24px -10px rgba(11, 15, 23, 0.8), 0 0 0 1px rgba(212, 175, 55, 0.35);
+}
+
+/* Subtle architectural corrugated steel ribbing for dark obsidian bands */
+.corrugated-surface {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(212, 175, 55, 0.03) 0px,
+    rgba(212, 175, 55, 0.03) 1px,
+    transparent 1px,
+    transparent 24px
+  );
+}
+
+/* Refined champagne-gold metallic gradient headline highlight */
+.text-gold-gradient {
+  background: linear-gradient(120deg, #f3de9d 0%, #d4af37 45%, #f5e5b8 75%, #c59b27 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle metallic keyline divider */
+.gold-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(212, 175, 55, 0.45) 20%,
+    rgba(243, 222, 157, 0.75) 50%,
+    rgba(212, 175, 55, 0.45) 80%,
+    transparent 100%
+  );
+}
+
+/* Flashy yet restrained obsidian frosted panel */
+.obsidian-glass {
+  background: linear-gradient(160deg, rgba(16, 23, 36, 0.9) 0%, rgba(11, 15, 23, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(212, 175, 55, 0.28);
+  box-shadow: 0 28px 60px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(243, 222, 157, 0.16);
+}
+
+/* Luxury gold button with smooth compositor-only sheen sweep */
+.btn-gold-shimmer {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e7c96e 0%, #d4af37 48%, #c09322 100%);
+  color: #0b0f17;
+  box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.55);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.btn-gold-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(255, 252, 235, 0.55) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.btn-gold-shimmer:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.05);
+  box-shadow: 0 14px 30px -10px rgba(212, 175, 55, 0.72);
+}
+
+.btn-gold-shimmer:hover::after {
+  transform: translateX(120%);
+}
+
+/* Elevated gallery card interaction */
+.luxury-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(17, 24, 39, 0.09);
+  box-shadow: 0 6px 24px -16px rgba(11, 15, 23, 0.16);
+  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.luxury-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(200, 162, 77, 0.65);
+  box-shadow: 0 22px 46px -20px rgba(11, 15, 23, 0.24), 0 0 0 1px rgba(212, 175, 55, 0.18);
+}
+
+@media print {
+  * {
+    print-color-adjust: exact !important;
+    -webkit-print-color-adjust: exact !important;
+  }
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  .btn-gold-shimmer::after {
+    display: none;
+  }
+}
