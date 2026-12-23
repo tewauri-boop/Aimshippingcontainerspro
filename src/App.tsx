@@ -498,14 +498,12 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
         )}
         target="_blank"
         rel="noopener noreferrer"
+        title="Chat on WhatsApp (Fastest Response)"
         aria-label="Chat on WhatsApp (Fastest Response) +61 401 667 279"
-        className="no-print fixed bottom-5 right-4 sm:right-6 z-30 h-11 px-4 rounded-lg btn-gold-shimmer inline-flex items-center gap-2 text-xs sm:text-sm font-extrabold whitespace-nowrap shadow-xl"
+        className="no-print fixed bottom-4 right-4 z-30 h-9 px-3 rounded-full btn-gold-shimmer inline-flex items-center gap-1.5 text-xs font-extrabold whitespace-nowrap shadow-lg"
       >
-        <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
+        <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>WhatsApp</span>
-        <span className="hidden sm:inline text-[11px] font-extrabold bg-[#0B0F17] text-[#F0D78C] px-2 py-0.5 rounded">
-          Fastest Response
-        </span>
       </a>
     </div>
   );

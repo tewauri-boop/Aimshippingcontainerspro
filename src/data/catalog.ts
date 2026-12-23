@@ -41,7 +41,7 @@ export const BUSINESS_INFO = {
 export const HERO_IMAGE = '/src/assets/images/hero_luxury_container_showcase_1797903107596.jpg';
 export const DEPOT_BANNER_IMAGE = '/src/assets/images/about_luxury_depot_banner_1797903108791.jpg';
 export const COAST_TO_COAST_IMAGE =
-  '/assets/aistudio/pexels-louis_-every-click-1402893960-35459333_e77dcf93.jpg';
+  '/src/assets/images/coast_to_coast_ocean_containers_1798034888912.jpg';
 
 export interface HeroSlideImage {
   src: string;

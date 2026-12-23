@@ -113,7 +113,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                 <SafeImage
                   src={slide.src}
                   alt={slide.alt}
-                  className={`w-full h-full object-cover ${slide.objectPosition} transition-transform duration-[6500ms] ease-out ${
+                  className={`w-full h-full object-cover ${slide.objectPosition} brightness-110 contrast-[1.04] saturate-[1.15] transition-transform duration-[6500ms] ease-out ${
                     isActive ? 'scale-105' : 'scale-100'
                   }`}
                 />
@@ -122,15 +122,15 @@ export function HomeView({ onNavigate }: HomeViewProps) {
           })}
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-r from-[#080B11]/92 via-[#0B0F17]/74 to-[#0B0F17]/56"
+            className="absolute inset-0 bg-gradient-to-r from-[#080B11]/68 via-[#0B0F17]/36 to-transparent"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#080B11]/75 via-transparent to-[#080B11]/45"
+            className="absolute inset-0 bg-gradient-to-t from-[#080B11]/45 via-transparent to-[#080B11]/18"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(212,175,55,0.14),transparent_58%)]"
+            className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,220,120,0.16),transparent_55%)]"
           />
         </div>
 
@@ -479,27 +479,27 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
       {/* Moved Ready for Immediate Dispatch & Transparent GST-Inclusive Rates to the Blog page */}
 
-      {/* Section 5: Golden-Hour Coastal Depot Banner + Nationwide Delivery Grid */}
+      {/* Section 5: Bright Sunlit Coastal Ocean & Container Depot Banner + Nationwide Delivery Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20 space-y-10">
-        <div className="relative rounded-2xl overflow-hidden bg-[#0B0F17] min-h-[300px] sm:min-h-[340px] flex items-end shadow-xl border border-[#D4AF37]/25">
+        <div className="relative rounded-2xl overflow-hidden bg-[#0369A1] min-h-[320px] sm:min-h-[360px] flex items-end shadow-xl border border-sky-200/80">
           <SafeImage
             src={COAST_TO_COAST_IMAGE}
-            alt="Stacked shipping containers beneath a port gantry crane at sunset"
-            className="absolute inset-0 w-full h-full object-cover object-[50%_58%]"
+            alt="Bright sunlit Australian coastal shipping container terminal beside turquoise ocean with colourful stacked containers, gantry cranes, and cargo ships"
+            className="absolute inset-0 w-full h-full object-cover object-[50%_45%] brightness-105 contrast-[1.03] saturate-[1.08]"
           />
           <div
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-t from-[#080B11]/92 via-[#0B0F17]/55 to-[#080B11]/20"
+            className="absolute inset-0 bg-gradient-to-t from-[#062E4E]/78 via-[#075985]/28 to-transparent"
           />
           <div className="relative w-full p-8 sm:p-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
-            <div className="max-w-2xl space-y-2">
-              <p className="text-xs font-semibold tracking-wider text-[#F0D78C]">
+            <div className="max-w-2xl space-y-2 drop-shadow-[0_2px_10px_rgba(6,46,78,0.55)]">
+              <p className="text-xs font-bold tracking-wider text-[#FEF08A]">
                 Coast-to-Coast Logistics Network
               </p>
               <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-white text-balance">
                 Australian Container Depots &amp; Delivery Coverage
               </h2>
-              <p className="text-sm sm:text-base text-slate-200 leading-relaxed">
+              <p className="text-sm sm:text-base text-white/95 leading-relaxed">
                 Regular port-to-depot restocking aligned with vessel arrivals, with direct
                 tilt-tray, Hiab crane, and side-loader transport nationwide.
               </p>
