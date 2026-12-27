@@ -23,14 +23,12 @@
 ## Payment Methods Accepted
 - Australian Bank Transfer (BSB & Account)
 - PayID
-- Bitcoin (BTC)
-- Tether (USDT)
 
 ## Category Slugs, Shipping Container Sizes Australia & Verified Pricing (AUD)
-- `/new-shipping-containers` — Shipping Containers for Sale (inc. GST): 5ft Mini $2,200 · 9ft Door & Window $4,500 · 10ft shipping container for sale $4,900 · 12ft Roller Door $5,200 · 20ft shipping container for sale $5,500 · 40ft High Cube shipping container for sale $7,500 (plus depot enquiries for used & second hand shipping containers for sale)
+- `/new-shipping-containers` — Shipping Containers for Sale (inc. GST): 5ft Mini $2,200 · 9ft Door & Window $3,000 · 10ft shipping container for sale $4,300 · 12ft Roller Door $5,200 · 20ft shipping container for sale $5,500 · 40ft High Cube shipping container for sale $7,500 (plus depot enquiries for used & second hand shipping containers for sale)
 - `/5ft-mini-containers` — 5ft Mini Container Site Storage / Shed: $2,200 inc. GST
-- `/9ft-mini-containers` — 9ft Mini Container with Door and Window: $4,500 inc. GST
-- `/10ft-shipping-containers` — Buy 10ft Shipping Containers (containers at home): New $4,900 inc. GST · Hire $24.20/week inc. GST
+- `/9ft-mini-containers` — 9ft Mini Container with Door and Window: $3,000 inc. GST
+- `/10ft-shipping-containers` — Buy 10ft Shipping Containers (containers at home): New $4,300 inc. GST · Hire $24.20/week inc. GST
 - `/12ft-mini-containers` — 12ft Mini Container with Roller Door: $5,200 inc. GST
 - `/20ft-shipping-containers` — 20ft Shipping Container for Sale (Australia & Brisbane): New $5,500 inc. GST · Hire $29.70/week inc. GST
 - `/40ft-shipping-containers` — Buy 40 Foot Shipping Containers / 40ft Shipping Container Price Australia: New High Cube $7,500 inc. GST · Hire $46.20/week inc. GST

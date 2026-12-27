@@ -15,6 +15,7 @@ import { buildWhatsAppUrl, submitToWeb3Forms } from '../utils/orders';
 import { LocationMapSection } from './LocationMapSection';
 import { ProductCard } from './ProductCard';
 import { SafeImage } from './SafeImage';
+import { linkProps } from '../utils/routes';
 
 export function AboutView({ onNavigate }: { onNavigate: (route: PageRoute) => void }) {
   return (
@@ -37,23 +38,21 @@ export function AboutView({ onNavigate }: { onNavigate: (route: PageRoute) => vo
           <p className="text-sm text-slate-600 leading-relaxed">
             Operating from {BUSINESS_INFO.streetAddress}, we focus on transparent AUD pricing,
             clean structural inspection before dispatch, and flexible payment acceptance including
-            Australian Bank Transfer, PayID, Bitcoin (BTC), and Tether (USDT).
+            Australian Bank Transfer and PayID.
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'shop' })}
+            <a
+              {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
               className="btn-gold-shimmer h-11 px-5 text-sm font-bold rounded-md"
             >
               Browse Inventory
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'contact' })}
+            </a>
+            <a
+              {...linkProps({ name: 'contact' }, () => onNavigate({ name: 'contact' }))}
               className="h-11 px-5 text-sm font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-white rounded-md transition-colors"
             >
               Contact Victoria Desk
-            </button>
+            </a>
           </div>
         </div>
 
@@ -120,14 +119,13 @@ export function BlogView({
   if (activeArticle) {
     return (
       <article className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-8">
-        <button
-          type="button"
-          onClick={() => onNavigate({ name: 'blog' })}
+        <a
+          {...linkProps({ name: 'blog' }, () => onNavigate({ name: 'blog' }))}
           className="inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-[#0B0F17]"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to All Guides</span>
-        </button>
+        </a>
 
         <header className="space-y-3 border-b border-slate-200 pb-6">
           <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -161,13 +159,12 @@ export function BlogView({
               Compare 10ft, 20ft, and 40ft specifications in our catalog.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'shop' })}
+          <a
+            {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
             className="h-11 px-5 text-sm font-semibold text-white bg-[#8C6A1D] hover:bg-[#6E5315] rounded-md whitespace-nowrap"
           >
             View Container Stock
-          </button>
+          </a>
         </div>
       </article>
     );
@@ -203,14 +200,13 @@ export function BlogView({
               <p className="text-sm text-slate-600 leading-relaxed">{article.excerpt}</p>
             </div>
 
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'blog', slug: article.slug })}
+            <a
+              {...linkProps({ name: 'blog', slug: article.slug }, () => onNavigate({ name: 'blog', slug: article.slug }))}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#8C6A1D] hover:text-[#6E5315] self-start"
             >
               <span>Read Guide</span>
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </a>
           </article>
         ))}
       </div>
@@ -254,14 +250,13 @@ export function BlogView({
                   {region.highlightCopy}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => onNavigate({ name: 'shop' }, region.dispatchDepot)}
+              <a
+                {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }, region.dispatchDepot))}
                 className="text-xs font-extrabold text-[#0B0F17] hover:text-[#8C6A1D] inline-flex items-center gap-1.5 self-start transition-colors"
               >
                 <span>View {region.dispatchDepot} Stock</span>
                 <ArrowRight className="w-3.5 h-3.5 text-[#C8A24D]" aria-hidden="true" />
-              </button>
+              </a>
             </div>
           ))}
         </div>
@@ -295,20 +290,18 @@ export function BlogView({
             </ul>
 
             <div className="flex flex-wrap gap-3 pt-3">
-              <button
-                type="button"
-                onClick={() => onNavigate({ name: 'wholesale' })}
+              <a
+                {...linkProps({ name: 'wholesale' }, () => onNavigate({ name: 'wholesale' }))}
                 className="btn-gold-shimmer px-5 py-2.5 text-sm font-bold rounded-md whitespace-nowrap"
               >
                 Wholesale Inquiry
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate({ name: 'finance' })}
+              </a>
+              <a
+                {...linkProps({ name: 'finance' }, () => onNavigate({ name: 'finance' }))}
                 className="px-5 py-2.5 text-sm font-bold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-white rounded-md transition-colors whitespace-nowrap"
               >
                 Calculate AUD Finance
-              </button>
+              </a>
             </div>
           </div>
 
@@ -330,13 +323,12 @@ export function BlogView({
                   {CATEGORY_SEO_DIRECTORY.map((row) => (
                     <tr key={row.slug} className="hover:bg-[#FAF7EF] transition-colors">
                       <td className="py-3.5 px-5">
-                        <button
-                          type="button"
-                          onClick={() => onNavigate({ name: 'shop', categorySlug: row.slug })}
+                        <a
+                          {...linkProps({ name: 'shop', categorySlug: row.slug }, () => onNavigate({ name: 'shop', categorySlug: row.slug }))}
                           className="font-bold text-[#0B0F17] hover:text-[#8C6A1D] text-left transition-colors"
                         >
                           {row.label}
-                        </button>
+                        </a>
                       </td>
                       <td className="py-3.5 px-5 font-mono text-[#0B0F17] font-bold tabular-nums">
                         {row.priceSummary}
@@ -366,14 +358,13 @@ export function BlogView({
               Buildings.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'shop' })}
+          <a
+            {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
             className="text-sm font-bold text-[#0B0F17] hover:text-[#8C6A1D] inline-flex items-center gap-1.5 whitespace-nowrap self-start md:self-auto border-b border-[#C8A24D] pb-1 transition-colors"
           >
             <span>Filter by Depot &amp; Sort</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </a>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 mb-9">
@@ -471,13 +462,12 @@ export function FaqView({ onNavigate }: { onNavigate: (route: PageRoute) => void
         <p className="text-sm text-slate-700">
           Have a specific site access or Brisbane / Melbourne delivery question?
         </p>
-        <button
-          type="button"
-          onClick={() => onNavigate({ name: 'contact' })}
+        <a
+          {...linkProps({ name: 'contact' }, () => onNavigate({ name: 'contact' }))}
           className="h-10 px-5 text-sm font-semibold text-white bg-[#0B0F17] hover:bg-[#182132] rounded-md"
         >
           Ask Our Sales Desk
-        </button>
+        </a>
       </div>
     </section>
   );
@@ -520,7 +510,7 @@ export function ContactView({
             </h1>
             <p className="text-sm sm:text-base text-slate-600">
               Reach our Australian container team directly for depot availability, delivery quotes,
-              or PayID / Bank Transfer / BTC / USDT invoice requests.
+              or PayID / Bank Transfer invoice requests.
             </p>
           </div>
 
@@ -902,20 +892,18 @@ export function ShippingReturnPolicyView({
             </div>
           </dl>
           <div className="pt-2 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'contact' })}
+            <a
+              {...linkProps({ name: 'contact' }, () => onNavigate({ name: 'contact' }))}
               className="h-10 px-4 text-xs sm:text-sm font-semibold text-white bg-[#0B0F17] hover:bg-[#182132] rounded-md"
             >
               Contact Support Desk
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'shop' })}
+            </a>
+            <a
+              {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
               className="h-10 px-4 text-xs sm:text-sm font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 rounded-md"
             >
               Back to Container Shop
-            </button>
+            </a>
           </div>
         </article>
       </div>

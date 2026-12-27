@@ -13,15 +13,13 @@ import { ProductDetailView } from './components/ProductDetailView';
 import { ShopCatalogView } from './components/ShopCatalogView';
 import { TaxInvoiceView } from './components/TaxInvoiceView';
 import { WholesaleView } from './components/WholesaleView';
-import { CONTAINER_PRODUCTS, INITIAL_TRACKING_ORDERS, isCategorySlug } from './data/catalog';
+import { CONTAINER_PRODUCTS, INITIAL_TRACKING_ORDERS } from './data/catalog';
 import {
   CartItem,
-  CategoryId,
   ContainerProduct,
   DepotLocation,
   OrderRecord,
   PageRoute,
-  SubcategoryId,
 } from './types';
 import {
   buildWhatsAppUrl,
@@ -30,98 +28,12 @@ import {
   saveCartToStorage,
   saveOrderToStorage,
 } from './utils/orders';
-import { applyRouteSeo } from './utils/seo';
+import { parseRouteFromPath, serializeRouteToPath } from './utils/routes';
+import { getRouteMeta } from './utils/routeMeta';
 
 declare global {
   interface Window {
     gm_authFailure?: () => void;
-  }
-}
-
-function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
-  const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
-  const hashPath = hash.replace(/^#\/?/, '');
-  const active = cleanPath || hashPath;
-
-  if (!active) return { name: 'home' };
-  const parts = active.split('/').filter(Boolean);
-  const head = parts[0];
-
-  if (isCategorySlug(head)) {
-    return { name: 'shop', categorySlug: head };
-  }
-  if (head === 'shop') {
-    const second = parts[1];
-    if (second && isCategorySlug(second)) {
-      return { name: 'shop', categorySlug: second };
-    }
-    return {
-      name: 'shop',
-      category: second as CategoryId | undefined,
-      subcategory: parts[2] as SubcategoryId | undefined,
-    };
-  }
-  if (head === 'product' && parts[1]) {
-    return { name: 'product', slug: parts[1] };
-  }
-  if (head === 'wholesale') return { name: 'wholesale' };
-  if (head === 'finance') return { name: 'finance' };
-  if (head === 'track') return { name: 'track' };
-  if (head === 'invoices') return { name: 'invoices', orderNumber: parts[1] };
-  if (head === 'about') return { name: 'about' };
-  if (head === 'blog') return { name: 'blog', slug: parts[1] };
-  if (head === 'faq') return { name: 'faq' };
-  if (
-    head === 'shipping-and-return-policies' ||
-    head === 'shipping-policy' ||
-    head === 'refund-policy'
-  ) {
-    return { name: 'shipping-returns' };
-  }
-  if (head === 'contact') return { name: 'contact' };
-  return { name: 'home' };
-}
-
-function serializeRouteToPath(route: PageRoute): string {
-  switch (route.name) {
-    case 'home':
-      return '/';
-    case 'shop':
-      if (route.categorySlug) {
-        return `/${route.categorySlug}`;
-      }
-      if (route.category === 'new-containers') return '/new-shipping-containers';
-      if (route.category === 'container-homes') return '/container-homes';
-      if (route.category === 'container-hire') return '/shipping-container-hire';
-      if (route.category === 'forklift-attachments') return '/forklift-attachments-for-sale';
-      if (route.category === 'transportable-buildings') return '/transportable-buildings-for-sale';
-      if (route.category && route.subcategory) {
-        return `/shop/${route.category}/${route.subcategory}`;
-      }
-      if (route.category) {
-        return `/shop/${route.category}`;
-      }
-      return '/shop';
-    case 'product':
-      return `/product/${route.slug}`;
-    case 'wholesale':
-      return '/wholesale';
-    case 'finance':
-      return '/finance';
-    case 'track':
-      return '/track';
-    case 'invoices':
-      return route.orderNumber ? `/invoices/${route.orderNumber}` : '/invoices';
-    case 'about':
-      return '/about';
-    case 'blog':
-      return route.slug ? `/blog/${route.slug}` : '/blog';
-    case 'faq':
-      return '/faq';
-    case 'shipping-returns':
-      return '/shipping-and-return-policies';
-    case 'contact':
-      return '/contact';
   }
 }
 
@@ -194,7 +106,8 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
   }, [cart, storageReady]);
 
   useEffect(() => {
-    applyRouteSeo(route);
+    const meta = getRouteMeta(serializeRouteToPath(route));
+    if (meta) document.title = meta.title;
   }, [route]);
 
   const navigate = (nextRoute: PageRoute) => {

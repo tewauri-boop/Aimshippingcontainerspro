@@ -2,6 +2,7 @@ import { Mail, MessageCircle } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { PageRoute } from '../types';
 import { buildWhatsAppUrl } from '../utils/orders';
+import { linkProps } from '../utils/routes';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
@@ -48,126 +49,107 @@ export function Footer({ onNavigate }: FooterProps) {
             </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shop' })}
+                <a
+                  {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   All Shipping Containers
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'new-shipping-containers' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   New Containers (10ft, 20ft, 40ft)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: '5ft-mini-containers' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: '5ft-mini-containers' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: '5ft-mini-containers' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   5ft Mini Site Storage / Shed ($2,200 inc. GST)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: '9ft-mini-containers' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: '9ft-mini-containers' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: '9ft-mini-containers' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   9ft Mini w/ Door &amp; Window ($3,000 inc. GST)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: '12ft-mini-containers' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: '12ft-mini-containers' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: '12ft-mini-containers' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   12ft Mini Roller Door ($5,200 inc. GST)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shop', categorySlug: 'container-homes' })}
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'container-homes' }, () => onNavigate({ name: 'shop', categorySlug: 'container-homes' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Container Homes &amp; Cabins ($19,900+ inc. GST)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'shipping-container-hire' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'shipping-container-hire' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: 'shipping-container-hire' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Container Hire ($24.20–$46.20/wk inc. GST)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Forklift Attachments &amp; Ramps ($249+)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' })
-                  }
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Transportable Buildings ($2,100+)
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'wholesale' })}
+                <a
+                  {...linkProps({ name: 'wholesale' }, () => onNavigate({ name: 'wholesale' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Wholesale &amp; Fleet Orders
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'finance' })}
+                <a
+                  {...linkProps({ name: 'finance' }, () => onNavigate({ name: 'finance' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   AUD Finance Calculator
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'invoices' })}
+                <a
+                  {...linkProps({ name: 'invoices' }, () => onNavigate({ name: 'invoices' }))}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Australian Tax Invoices
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -179,58 +161,52 @@ export function Footer({ onNavigate }: FooterProps) {
             </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'about' })}
+                <a
+                  {...linkProps({ name: 'about' }, () => onNavigate({ name: 'about' }))}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   About Us
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'blog' })}
+                <a
+                  {...linkProps({ name: 'blog' }, () => onNavigate({ name: 'blog' }))}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Buying &amp; Site Prep Guides
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'faq' })}
+                <a
+                  {...linkProps({ name: 'faq' }, () => onNavigate({ name: 'faq' }))}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Frequently Asked Questions
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shipping-returns' })}
+                <a
+                  {...linkProps({ name: 'shipping-returns' }, () => onNavigate({ name: 'shipping-returns' }))}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Shipping &amp; Return Policies
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'track' })}
+                <a
+                  {...linkProps({ name: 'track' }, () => onNavigate({ name: 'track' }))}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Track an Order
-                </button>
+                </a>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'contact' })}
+                <a
+                  {...linkProps({ name: 'contact' }, () => onNavigate({ name: 'contact' }))}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Contact Sales Desk
-                </button>
+                </a>
               </li>
             </ul>
           </div>
@@ -265,7 +241,7 @@ export function Footer({ onNavigate }: FooterProps) {
             </div>
             <div className="pt-3 border-t border-[#D4AF37]/20 text-xs text-slate-400 space-y-1.5">
               <p>Currency: AUD (Tax invoices issued)</p>
-              <p>Accepted: Bank Transfer · PayID · BTC · USDT</p>
+              <p>Accepted: Bank Transfer · PayID</p>
             </div>
           </div>
         </div>
@@ -274,13 +250,12 @@ export function Footer({ onNavigate }: FooterProps) {
           <p>
             © {new Date().getFullYear()} {BUSINESS_INFO.brandName} · ABN {BUSINESS_INFO.abn} ·{' '}
             {BUSINESS_INFO.streetAddress} ·{' '}
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'shipping-returns' })}
+            <a
+              {...linkProps({ name: 'shipping-returns' }, () => onNavigate({ name: 'shipping-returns' }))}
               className="text-[#F0D78C] underline underline-offset-2 hover:text-white transition-colors"
             >
               Shipping &amp; Return Policies
-            </button>
+            </a>
           </p>
           <p className="text-left sm:text-right">
             Perth, Fremantle &amp; Bunbury WA · Melbourne, Geelong, Ballarat &amp; Bendigo VIC ·

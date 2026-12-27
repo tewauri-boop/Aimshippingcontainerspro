@@ -11,6 +11,7 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PageRoute } from '../types';
 import { SafeImage } from './SafeImage';
+import { linkProps } from '../utils/routes';
 
 export interface CollectionSlideItem {
   id: string;
@@ -276,9 +277,8 @@ export function CollectionSlideshow({ items, onNavigate }: CollectionSlideshowPr
                   className="px-3 flex"
                   style={{ flex: `0 0 ${slideWidthPercent}%` }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => onNavigate(item.route)}
+                  <a
+                    {...linkProps(item.route, () => onNavigate(item.route))}
                     className={`luxury-card w-full rounded-lg overflow-hidden text-left group flex flex-col transition-all duration-300 ${
                       isSpotlight
                         ? 'ring-2 ring-[#D4AF37] shadow-[0_14px_34px_-14px_rgba(212,175,55,0.45)]'
@@ -333,7 +333,7 @@ export function CollectionSlideshow({ items, onNavigate }: CollectionSlideshowPr
                         </span>
                       </div>
                     </div>
-                  </button>
+                  </a>
                 </div>
               );
             })}
