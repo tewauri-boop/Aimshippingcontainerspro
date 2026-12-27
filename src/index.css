@@ -213,3 +213,11 @@
     display: none;
   }
 }
+
+@layer base {
+  a[data-nav] {
+    display: inline-block;
+    align-content: center;
+    text-align: center;
+  }
+}

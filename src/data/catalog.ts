@@ -27,7 +27,7 @@ export const BUSINESS_INFO = {
   foundedDate: '8 January 2025',
   country: 'Australia',
   currency: 'AUD',
-  paymentMethods: ['Bank Transfer', 'PayID', 'BTC', 'USDT'] as PaymentMethod[],
+  paymentMethods: ['Bank Transfer', 'PayID'] as PaymentMethod[],
   depots: [
     'Melbourne (VIC)',
     'Brisbane (QLD)',
@@ -3187,92 +3187,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
   },
 ];
 
-export const INITIAL_TRACKING_ORDERS: OrderRecord[] = [
-  {
-    orderNumber: 'AIM-2026-1124',
-    createdAt: '2026-12-18T10:15:00Z',
-    customerName: 'Coastal Civil & Fleet WA',
-    customerEmail: 'projects@example.au',
-    customerPhone: '+61 400 000 000',
-    deliverySuburb: 'Fremantle',
-    deliveryPostcode: '6160',
-    paymentMethod: 'PayID',
-    channel: 'Order Form',
-    status: 'Delivered',
-    items: [
-      {
-        productId: 'prod-12ft-roller-door',
-        slug: '12ft-new-mini-container-roller-door',
-        name: 'New 12ft Mini Container with Roller Door',
-        sku: 'AIM-12MINI-RD',
-        image: '/assets/aistudio/12ft1_f83205ba.jpeg',
-        variantId: '12ft-new-roller-door-std',
-        variantLabel: 'New 12ft Mini Container with Roller Door (Beige / White Interior)',
-        depot: 'Perth (WA)',
-        unitPriceAud: 5200,
-        quantity: 1,
-      },
-    ],
-    subtotalAud: 5200,
-    notes: 'Delivered to site hardstand via tilt-tray and signed off on arrival.',
-  },
-  {
-    orderNumber: 'AIM-2026-1088',
-    createdAt: '2026-12-10T14:10:00Z',
-    customerName: 'Northside Logistics Storage',
-    customerEmail: 'ops@example.au',
-    customerPhone: '+61 400 000 000',
-    deliverySuburb: 'Eagle Farm, Brisbane',
-    deliveryPostcode: '4009',
-    paymentMethod: 'PayID',
-    channel: 'WhatsApp Checkout',
-    status: 'Delivered',
-    items: [
-      {
-        productId: 'prod-40ft-hc-new',
-        slug: '40ft-new-high-cube-container',
-        name: '40ft New High Cube Container',
-        sku: 'AIM-40HC-NEW',
-        image: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_03.42.12_70a9018b.jpeg',
-        variantId: '40ft-new-hc-std',
-        variantLabel: '40ft New High Cube Container (PA Door, Lighting & Cargo Doors)',
-        depot: 'Brisbane (QLD)',
-        unitPriceAud: 7500,
-        quantity: 1,
-      },
-    ],
-    subtotalAud: 7500,
-    notes: 'Side-loader drop completed next to main warehouse bay.',
-  },
-  {
-    orderNumber: 'AIM-2026-1042',
-    createdAt: '2026-11-28T09:30:00Z',
-    customerName: 'Bayside Civil & Earthworks',
-    customerEmail: 'dispatch@example.au',
-    customerPhone: '+61 400 000 000',
-    deliverySuburb: 'Geelong',
-    deliveryPostcode: '3220',
-    paymentMethod: 'Bank Transfer',
-    channel: 'Order Form',
-    status: 'Delivered',
-    items: [
-      {
-        productId: 'prod-20ft-new',
-        slug: '20ft-new-shipping-container',
-        name: '20ft New One-Trip Container',
-        sku: 'AIM-20GP-NEW',
-        image: '/assets/aistudio/20ft1_933b04b0.jpeg',
-        variantId: '20ft-new-gp',
-        variantLabel: '20ft New One-Trip Standard (2.59m High)',
-        depot: 'Melbourne (VIC)',
-        unitPriceAud: 5500,
-        quantity: 2,
-      },
-    ],
-    subtotalAud: 11000,
-    notes: 'Tilt-tray delivery completed onto concrete pad.',
-  },
-];
+export const INITIAL_TRACKING_ORDERS: OrderRecord[] = [];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
   {
@@ -3502,10 +3417,10 @@ export const FAQ_ITEMS: FaqItem[] = [
   },
   {
     id: 'faq-8',
-    topic: 'Payments & Crypto',
+    topic: 'Payments',
     question: 'Which payment methods do you accept and do you provide GST Tax Invoices?',
     answer:
-      'We accept Australian Bank Transfer (BSB & Account), PayID for instant AUD settlement, Bitcoin (BTC), and Tether (USDT). Official Australian Tax Invoices in AUD with AIM SHIPPING CONTAINERS PRO ABN 52 861 734 813 are issued for every order.',
+      'We accept Australian Bank Transfer (BSB & Account) and PayID for instant AUD settlement. Official Australian Tax Invoices in AUD with AIM SHIPPING CONTAINERS PRO ABN 52 861 734 813 are issued for every order.',
   },
 ];
 

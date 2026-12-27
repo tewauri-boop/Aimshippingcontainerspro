@@ -1,6 +1,7 @@
 import { Menu, ShoppingBag, X } from 'lucide-react';
 import { useState } from 'react';
 import { PageRoute } from '../types';
+import { linkProps } from '../utils/routes';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -35,11 +36,10 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
 
   return (
     <header className="sticky top-0 z-40 bg-[#0B0F17]/95 backdrop-blur-md border-b border-[#D4AF37]/30 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.75)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 sm:gap-6">
         {/* Zone 1: Single-line Brand Wordmark */}
-        <button
-          type="button"
-          onClick={() => handleNav({ name: 'home' })}
+        <a
+          {...linkProps({ name: 'home' }, () => handleNav({ name: 'home' }))}
           className="flex items-center gap-3 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] rounded-sm group"
         >
           <svg
@@ -66,7 +66,7 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
           <span className="font-display font-extrabold text-sm sm:text-base tracking-wide text-white whitespace-nowrap shrink-0">
             AIM <span className="text-gold-gradient font-bold">Shipping Containers</span>
           </span>
-        </button>
+        </a>
 
         {/* Zone 2: Single-line navigation links with champagne gold active underlines */}
         <nav
@@ -76,10 +76,9 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
           {primaryLinks.map((item) => {
             const isActive = item.activeNames.includes(currentRoute.name);
             return (
-              <button
+              <a
                 key={item.label}
-                type="button"
-                onClick={() => handleNav(item.route)}
+                {...linkProps(item.route, () => handleNav(item.route))}
                 className={`text-xs xl:text-sm font-bold tracking-wide whitespace-nowrap shrink-0 py-1.5 border-b transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] ${
                   isActive
                     ? 'border-[#D4AF37] text-[#F0D78C]'
@@ -87,7 +86,7 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
                 }`}
               >
                 {item.label}
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -97,10 +96,10 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
           <button
             type="button"
             onClick={onOpenCart}
-            className="btn-gold-shimmer inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold rounded-md whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0D78C]"
+            className="btn-gold-shimmer inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-bold rounded-md whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0D78C]"
           >
             <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Quote Bag</span>
+            <span className="sr-only sm:not-sr-only">Quote Bag</span>
             <span className="font-mono tabular-nums">({cartCount})</span>
           </button>
 
@@ -120,14 +119,13 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-[#D4AF37]/20 bg-[#0B0F17] px-4 py-4 space-y-1">
           {[...primaryLinks, ...secondaryMobileLinks].map((item) => (
-            <button
+            <a
               key={item.label}
-              type="button"
-              onClick={() => handleNav(item.route)}
+              {...linkProps(item.route, () => handleNav(item.route))}
               className="w-full text-left px-3 py-2.5 text-sm font-bold text-slate-200 hover:bg-white/10 hover:text-[#F0D78C] rounded-md transition-colors min-h-[44px]"
             >
               {item.label}
-            </button>
+            </a>
           ))}
         </div>
       )}

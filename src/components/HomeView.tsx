@@ -21,6 +21,7 @@ import { CollectionSlideItem, CollectionSlideshow } from './CollectionSlideshow'
 import { LocationMapSection } from './LocationMapSection';
 import { SafeImage } from './SafeImage';
 import { TrustpilotReviewsSection } from './TrustpilotReviewsSection';
+import { linkProps } from '../utils/routes';
 
 const RECENT_FEATURED_PRODUCT_IDS = [
   'prod-20ft-mobile-office-trailer',
@@ -189,32 +190,27 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               </p>
 
               <div className="flex flex-wrap items-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shop' })}
+                <a
+                  {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
                   className="btn-gold-shimmer h-12 px-7 text-sm font-bold rounded-md inline-flex items-center gap-2 whitespace-nowrap"
                 >
                   <span>Explore All Stock</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'container-homes' })
-                  }
+                </a>
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'container-homes' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: 'container-homes' }))}
                   className="h-12 px-5 text-sm font-semibold text-[#F0D78C] bg-[#0B0F17]/60 hover:bg-white/10 border border-[#D4AF37]/45 hover:border-[#F0D78C] rounded-md transition-colors whitespace-nowrap backdrop-blur-sm"
                 >
                   Container Homes ($19,900+)
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' })
-                  }
+                </a>
+                <a
+                  {...linkProps({ name: 'shop', categorySlug: 'new-shipping-containers' }, () =>
+                    onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' }))}
                   className="h-12 px-5 text-sm font-bold text-white bg-white/8 hover:bg-white/15 border border-white/20 rounded-md transition-colors whitespace-nowrap backdrop-blur-sm"
                 >
                   New Containers ($2,200+)
-                </button>
+                </a>
               </div>
             </div>
 
@@ -334,13 +330,12 @@ export function HomeView({ onNavigate }: HomeViewProps) {
 
               {/* Action Buttons */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'product', slug: selectedHeroProduct.slug })}
+                <a
+                  {...linkProps({ name: 'product', slug: selectedHeroProduct.slug }, () => onNavigate({ name: 'product', slug: selectedHeroProduct.slug }))}
                   className="h-11 px-4 text-xs sm:text-sm font-semibold text-white bg-white/10 hover:bg-white/18 border border-white/25 rounded-md transition-colors whitespace-nowrap"
                 >
                   {selectedHeroProduct.isQuoteOnly ? 'Get a Quote' : 'View Unit & Specs'}
-                </button>
+                </a>
                 <a
                   href={heroWhatsAppUrl}
                   target="_blank"
@@ -385,11 +380,9 @@ export function HomeView({ onNavigate }: HomeViewProps) {
         {/* Full-Width Obsidian & Gold Signature Price Strip Directly Below Hero */}
         <div className="relative bg-[#0E1420] border-t border-[#D4AF37]/30 corrugated-surface">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 lg:grid-cols-4 gap-6 lg:divide-x lg:divide-[#D4AF37]/20">
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' })
-              }
+            <a
+              {...linkProps({ name: 'shop', categorySlug: 'new-shipping-containers' }, () =>
+                onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' }))}
               className="text-left group lg:pr-4"
             >
               <p className="font-mono font-bold text-lg text-[#F0D78C] group-hover:text-white transition-colors tabular-nums">
@@ -398,12 +391,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               <p className="text-xs text-slate-300 mt-1">
                 5ft $2,200 · 9ft $3,000 · 10ft $4,300 · 20ft $5,500
               </p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' })
-              }
+            </a>
+            <a
+              {...linkProps({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' }, () =>
+                onNavigate({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' }))}
               className="text-left group lg:px-6"
             >
               <p className="font-mono font-bold text-lg text-[#F0D78C] group-hover:text-white transition-colors tabular-nums">
@@ -412,12 +403,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               <p className="text-xs text-slate-300 mt-1">
                 HDPE Toilet $2,100 · Double Toilet $5,500 · Office $7,500
               </p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' })
-              }
+            </a>
+            <a
+              {...linkProps({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' }, () =>
+                onNavigate({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' }))}
               className="text-left group lg:px-6"
             >
               <p className="font-mono font-bold text-lg text-[#F0D78C] group-hover:text-white transition-colors tabular-nums">
@@ -426,12 +415,10 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               <p className="text-xs text-slate-300 mt-1">
                 Sweepers $249 · Slippers $385+ · Ramps $990+ inc. GST
               </p>
-            </button>
-            <button
-              type="button"
-              onClick={() =>
-                onNavigate({ name: 'shop', categorySlug: 'shipping-container-hire' })
-              }
+            </a>
+            <a
+              {...linkProps({ name: 'shop', categorySlug: 'shipping-container-hire' }, () =>
+                onNavigate({ name: 'shop', categorySlug: 'shipping-container-hire' }))}
               className="text-left group lg:pl-6"
             >
               <p className="font-mono font-bold text-lg text-[#F0D78C] group-hover:text-white transition-colors tabular-nums">
@@ -440,7 +427,7 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               <p className="text-xs text-slate-300 mt-1">
                 10ft $24.20/wk · 20ft $29.70/wk · 40ft $46.20/wk inc. GST
               </p>
-            </button>
+            </a>
           </div>
         </div>
       </section>
@@ -460,14 +447,13 @@ export function HomeView({ onNavigate }: HomeViewProps) {
               transparent AUD pricing inclusive of GST.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => onNavigate({ name: 'shop' })}
+          <a
+            {...linkProps({ name: 'shop' }, () => onNavigate({ name: 'shop' }))}
             className="text-sm font-semibold text-[#0B0F17] hover:text-[#8C6A1D] inline-flex items-center gap-1.5 whitespace-nowrap self-start md:self-auto border-b border-[#C8A24D] pb-1 transition-colors"
           >
             <span>Open Full Catalog Archive</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </a>
         </div>
 
         <CollectionSlideshow items={FEATURED_SLIDESHOW_ITEMS} onNavigate={onNavigate} />
@@ -504,14 +490,13 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                 tilt-tray, Hiab crane, and side-loader transport nationwide.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'contact' })}
+            <a
+              {...linkProps({ name: 'contact' }, () => onNavigate({ name: 'contact' }))}
               className="btn-gold-shimmer h-11 px-6 text-sm font-bold rounded-md inline-flex items-center gap-2 whitespace-nowrap self-start md:self-auto shrink-0"
             >
               <span>Request Transport Quote</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
         </div>
 
@@ -544,14 +529,13 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                 GST tax invoicing.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'faq' })}
+            <a
+              {...linkProps({ name: 'faq' }, () => onNavigate({ name: 'faq' }))}
               className="text-sm font-semibold text-[#0B0F17] hover:text-[#8C6A1D] inline-flex items-center gap-1.5 whitespace-nowrap self-start sm:self-auto border-b border-[#C8A24D] pb-1 transition-colors"
             >
               <span>View Full FAQ Page</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </a>
           </div>
 
           <div className="divide-y divide-slate-200 border border-[#D4AF37]/25 rounded-xl bg-white shadow-sm overflow-hidden">
