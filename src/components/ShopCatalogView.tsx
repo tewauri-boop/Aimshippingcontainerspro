@@ -16,7 +16,6 @@ import {
 import { buildWhatsAppUrl } from '../utils/orders';
 import { ProductCard } from './ProductCard';
 import { SafeImage } from './SafeImage';
-import { linkProps } from '../utils/routes';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 
@@ -133,13 +132,14 @@ export function ShopCatalogView({
             </div>
 
             {activeSlugMeta?.quoteBased ? (
-              <a
-                {...linkProps({ name: 'contact' }, () => onGoToContact())}
+              <button
+                type="button"
+                onClick={onGoToContact}
                 className="btn-gold-shimmer h-11 px-5 text-sm font-bold rounded-md inline-flex items-center gap-2 whitespace-nowrap shrink-0 self-start md:self-auto"
               >
                 <span>Get a Custom Build Quote</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
+              </button>
             ) : (
               <div className="text-left md:text-right shrink-0">
                 <p className="text-xs text-slate-400">Australian Yard Direct</p>

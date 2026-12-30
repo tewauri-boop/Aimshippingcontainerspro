@@ -34,7 +34,7 @@ export type SubcategoryId =
   | 'transportable-offices-pods'
   | 'transportable-ablution-donga';
 
-export type PaymentMethod = 'Bank Transfer' | 'PayID';
+export type PaymentMethod = 'Bank Transfer' | 'PayID' | 'BTC' | 'USDT';
 
 export type DepotLocation =
   | 'Melbourne (VIC)'
@@ -178,7 +178,7 @@ export interface BlogArticle {
 
 export interface FaqItem {
   id: string;
-  topic: 'Purchasing & Grading' | 'Delivery & Site Access' | 'Payments' | 'Wholesale & Custom';
+  topic: 'Purchasing & Grading' | 'Delivery & Site Access' | 'Payments & Crypto' | 'Wholesale & Custom';
   question: string;
   answer: string;
 }

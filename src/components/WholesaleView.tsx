@@ -70,7 +70,7 @@ export function WholesaleView() {
             </h2>
             <p className="text-slate-300">Batch allocations of 3 to 50+ units in 10ft, 20ft, and 40ft High Cube grades.</p>
             <p className="text-slate-300">Pre-dispatch condition photos and serial manifest supplied per lot.</p>
-            <p className="text-slate-300">Settlement in AUD via Bank Transfer or PayID.</p>
+            <p className="text-slate-300">Settlement in AUD via Bank Transfer, PayID, BTC, or USDT.</p>
           </div>
         </div>
 

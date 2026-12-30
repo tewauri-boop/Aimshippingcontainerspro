@@ -1,11 +1,12 @@
 {
-  "name": "react-example",
+  "name": "aim-shipping-containers-pro",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
-    "start": "NODE_ENV=production node server.ts",
+    "dev:next": "next dev",
+    "start": "next start",
     "build": "next build",
     "clean": "rm -rf .next",
     "lint": "tsc --noEmit"

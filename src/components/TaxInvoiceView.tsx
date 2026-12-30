@@ -846,7 +846,7 @@ export function TaxInvoiceView({
               {/* Notes & Payment Footer */}
               <div className="pt-6 border-t border-slate-200 text-xs font-bold text-slate-700 space-y-1.5">
                 <p>
-                  Accepted Settlement: Australian Bank Transfer or PayID. Delivery
+                  Accepted Settlement: Australian Bank Transfer, PayID, BTC, or USDT. Delivery
                   freight is confirmed separately if applicable.
                 </p>
                 <p>

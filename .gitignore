@@ -1,8 +1,28 @@
+# Dependencies
 node_modules/
+
+# Next.js build outputs
+.next/
+out/
+
+# Production / legacy outputs
 build/
 dist/
 coverage/
+
+# Vercel
+.vercel/
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment files (keep template)
+.env
+.env.*
+!.env.example
+
+# OS / editor / local caches
 .DS_Store
 *.log
-.env*
-!.env.example
+.gmp_cache/
+.aistudio/

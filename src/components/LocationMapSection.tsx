@@ -1,61 +1,50 @@
 'use client';
 
 import {
-  APIProvider,
-  AdvancedMarker,
-  APILoadingStatus,
-  InfoWindow,
-  Map as GoogleMap,
-  Pin,
-  useAdvancedMarkerRef,
-  useApiLoadingStatus,
-  useMap,
-  useMapsLibrary,
-} from '@vis.gl/react-google-maps';
-import {
   ArrowRight,
   Building2,
   Clock,
   ExternalLink,
+  Layers,
   LocateFixed,
   MapPin,
+  Minus,
   Navigation,
+  Plus,
+  RotateCcw,
+  Route as RouteIcon,
   Search,
   X,
 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type FormEvent, useEffect, useId, useMemo, useState } from 'react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { DepotLocation } from '../types';
 
-const MAPS_ATTRIBUTION_IDS = ['gmp_mcp_codeassist_v1_aistudio'];
 const MAPS_API_KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || '';
+
+type RegionFilter = 'ALL' | 'HQ' | 'VIC' | 'QLD' | 'NSW' | 'SA' | 'WA';
+type MapLayerType = 'roadmap' | 'satellite';
 
 interface SiteDefinition {
   id: string;
   label: string;
   kind: 'hq' | 'depot';
+  stateCode: Exclude<RegionFilter, 'ALL'>;
   depotName?: DepotLocation;
   query: string;
   subtitle: string;
   hours?: string;
+  defaultZoom: number;
+  searchTerms: string[];
 }
 
-interface ResolvedSite extends SiteDefinition {
-  placeId?: string;
-  displayName: string;
-  formattedAddress: string;
-  position: google.maps.LatLngLiteral;
-  googleMapsURI?: string;
-}
-
-interface UserPinnedLocation {
+interface UserOrigin {
   label: string;
-  formattedAddress: string;
-  position: google.maps.LatLngLiteral;
+  query: string;
   source: 'search' | 'gps';
 }
 
-interface LocationMapSectionProps {
+export interface LocationMapSectionProps {
   mode?: 'depots' | 'hq';
   onSelectDepotStock?: (depot: DepotLocation) => void;
   lazy?: boolean;
@@ -66,578 +55,363 @@ const SITE_DEFINITIONS: SiteDefinition[] = [
     id: 'hq-tootgarook',
     label: 'Victorian Headquarters',
     kind: 'hq',
+    stateCode: 'HQ',
     query: BUSINESS_INFO.hqLocation,
     subtitle: 'Registered Australian Office & Dispatch Desk',
     hours: 'Mon–Thurs 10am–5pm · Fri 10am–4pm · Sat 10am–1pm',
+    defaultZoom: 15,
+    searchTerms: [
+      'hq',
+      'headquarters',
+      'office',
+      'tootgarook',
+      'mornington',
+      'peninsula',
+      'vic',
+      'victoria',
+      '3941',
+      'neil ct',
+    ],
   },
   {
     id: 'depot-melbourne',
     label: 'Melbourne (VIC) Depot',
     kind: 'depot',
+    stateCode: 'VIC',
     depotName: 'Melbourne (VIC)',
     query: 'Port of Melbourne, VIC, Australia',
     subtitle: 'Serving Melbourne, Tootgarook, Geelong, Bendigo & VIC',
+    defaultZoom: 12,
+    searchTerms: [
+      'melbourne',
+      'port of melbourne',
+      'vic',
+      'victoria',
+      'tootgarook',
+      'geelong',
+      'bendigo',
+      'ballarat',
+      '3000',
+      '3008',
+    ],
   },
   {
     id: 'depot-brisbane',
     label: 'Brisbane (QLD) Depot',
     kind: 'depot',
+    stateCode: 'QLD',
     depotName: 'Brisbane (QLD)',
     query: 'Port of Brisbane, QLD, Australia',
     subtitle: 'Serving Brisbane, Gold Coast, Sunshine Coast & North QLD',
+    defaultZoom: 12,
+    searchTerms: [
+      'brisbane',
+      'port of brisbane',
+      'qld',
+      'queensland',
+      'gold coast',
+      'sunshine coast',
+      'townsville',
+      'cairns',
+      'toowoomba',
+      '4000',
+      '4178',
+    ],
   },
   {
     id: 'depot-sydney',
     label: 'Sydney (NSW) Depot',
     kind: 'depot',
+    stateCode: 'NSW',
     depotName: 'Sydney (NSW)',
     query: 'Port Botany, Sydney NSW, Australia',
     subtitle: 'Serving Sydney, Newcastle, Wollongong & Canberra (ACT)',
+    defaultZoom: 12,
+    searchTerms: [
+      'sydney',
+      'port botany',
+      'nsw',
+      'new south wales',
+      'newcastle',
+      'wollongong',
+      'canberra',
+      'act',
+      'parramatta',
+      '2000',
+      '2036',
+    ],
   },
   {
     id: 'depot-adelaide',
     label: 'Adelaide (SA) Depot',
     kind: 'depot',
+    stateCode: 'SA',
     depotName: 'Adelaide (SA)',
     query: 'Port Adelaide, SA, Australia',
     subtitle: 'Serving Adelaide, SA, Darwin (NT) & Tasmania',
+    defaultZoom: 12,
+    searchTerms: [
+      'adelaide',
+      'port adelaide',
+      'sa',
+      'south australia',
+      'darwin',
+      'nt',
+      'northern territory',
+      'tasmania',
+      'hobart',
+      'launceston',
+      '5000',
+      '5015',
+    ],
   },
   {
     id: 'depot-perth',
     label: 'Perth (WA) Depot',
     kind: 'depot',
+    stateCode: 'WA',
     depotName: 'Perth (WA)',
     query: 'Fremantle Port, Perth WA, Australia',
     subtitle: 'Serving Perth, Fremantle, Bunbury & Regional WA',
+    defaultZoom: 12,
+    searchTerms: [
+      'perth',
+      'fremantle',
+      'fremantle port',
+      'wa',
+      'western australia',
+      'bunbury',
+      'mandurah',
+      'kalgoorlie',
+      '6000',
+      '6160',
+    ],
   },
 ];
 
-// Session-scoped in-memory cache (avoids repeat Places calls when navigating between Home & Contact)
-const sessionLocationCache: Record<string, ResolvedSite> = {};
-let hqAndDepotsErrorLatched = false;
+const REGION_FILTERS: { id: RegionFilter; label: string; ariaLabel: string }[] = [
+  { id: 'ALL', label: 'All', ariaLabel: 'Show all 6 Australian locations' },
+  { id: 'HQ', label: 'HQ', ariaLabel: 'Show Victorian Headquarters only' },
+  { id: 'VIC', label: 'VIC', ariaLabel: 'Filter Victoria depot' },
+  { id: 'QLD', label: 'QLD', ariaLabel: 'Filter Queensland depot' },
+  { id: 'NSW', label: 'NSW', ariaLabel: 'Filter New South Wales depot' },
+  { id: 'SA', label: 'SA', ariaLabel: 'Filter South Australia depot' },
+  { id: 'WA', label: 'WA', ariaLabel: 'Filter Western Australia depot' },
+];
 
-function isQuotaError(err: unknown): boolean {
-  const msg = String(
-    err instanceof Error ? err.message : typeof err === 'object' && err !== null ? JSON.stringify(err) : err
-  ).toUpperCase();
-  return (
-    msg.includes('RESOURCE_EXHAUSTED') ||
-    msg.includes('OVER_QUERY_LIMIT') ||
-    msg.includes('QUOTA') ||
-    msg.includes('429')
-  );
-}
-
-function triggerQuotaBanner() {
-  window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-}
-
-function haversineKm(a: google.maps.LatLngLiteral, b: google.maps.LatLngLiteral): number {
-  const toRad = (deg: number) => (deg * Math.PI) / 180;
-  const R = 6371;
-  const dLat = toRad(b.lat - a.lat);
-  const dLng = toRad(b.lng - a.lng);
-  const s1 = Math.sin(dLat / 2);
-  const s2 = Math.sin(dLng / 2);
-  const h = s1 * s1 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * s2 * s2;
-  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-}
-
-function buildDirectionsUrl(
-  destination: string,
-  origin?: google.maps.LatLngLiteral
-): string {
+function buildDirectionsUrl(destination: string, origin?: string): string {
   const params = new URLSearchParams({
     api: '1',
     destination,
   });
   if (origin) {
-    params.set('origin', `${origin.lat},${origin.lng}`);
+    params.set('origin', origin);
   }
   return `https://www.google.com/maps/dir/?${params.toString()}`;
 }
 
-interface SiteMarkerProps {
-  site: ResolvedSite;
-  isSelected: boolean;
-  isNearest: boolean;
-  userPosition?: google.maps.LatLngLiteral;
-  onSelect: (id: string) => void;
-  onClose: () => void;
-  onSelectDepotStock?: (depot: DepotLocation) => void;
+function buildOpenMapUrl(query: string): string {
+  const params = new URLSearchParams({
+    api: '1',
+    query,
+  });
+  return `https://www.google.com/maps/search/?${params.toString()}`;
 }
 
-function SiteMarker({
-  site,
-  isSelected,
-  isNearest,
-  userPosition,
-  onSelect,
-  onClose,
+function buildPlaceEmbedUrl(query: string, zoom: number, mapType: MapLayerType): string {
+  const clampedZoom = Math.max(3, Math.min(18, zoom));
+  if (MAPS_API_KEY) {
+    const params = new URLSearchParams({
+      key: MAPS_API_KEY,
+      q: query,
+      zoom: String(clampedZoom),
+      maptype: mapType,
+      language: 'en-AU',
+      region: 'AU',
+    });
+    return `https://www.google.com/maps/embed/v1/place?${params.toString()}`;
+  }
+  // Keyless direct Google Maps embed fallback (no X-Frame-Options: SAMEORIGIN redirect)
+  const mapLayerCode = mapType === 'satellite' ? 1 : 0;
+  const safeQuery = encodeURIComponent(query.replace(/!/g, ' ').trim());
+  return `https://www.google.com/maps/embed?origin=mfe&pb=!1m4!2m1!1s${safeQuery}!5e${mapLayerCode}!6i${clampedZoom}`;
+}
+
+function buildDirectionsEmbedUrl(
+  origin: string,
+  destination: string,
+  mapType: MapLayerType
+): string | null {
+  if (!MAPS_API_KEY) return null;
+  const params = new URLSearchParams({
+    key: MAPS_API_KEY,
+    origin,
+    destination,
+    mode: 'driving',
+    maptype: mapType,
+    language: 'en-AU',
+    region: 'AU',
+  });
+  return `https://www.google.com/maps/embed/v1/directions?${params.toString()}`;
+}
+
+function matchesSiteFilter(site: SiteDefinition, region: RegionFilter, query: string): boolean {
+  if (region !== 'ALL' && site.stateCode !== region) return false;
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  return (
+    site.label.toLowerCase().includes(q) ||
+    site.query.toLowerCase().includes(q) ||
+    site.subtitle.toLowerCase().includes(q) ||
+    site.searchTerms.some((term) => term.includes(q) || q.includes(term))
+  );
+}
+
+export function LocationMapSection({
+  mode = 'depots',
   onSelectDepotStock,
-}: SiteMarkerProps) {
-  const [markerRef, marker] = useAdvancedMarkerRef();
-  const isHq = site.kind === 'hq';
+}: LocationMapSectionProps) {
+  const headingId = useId();
+  const statusId = useId();
 
-  const pinColors = isHq
-    ? { background: '#D4AF37', borderColor: '#0B0F17', glyphColor: '#0B0F17' }
-    : isNearest
-      ? { background: '#059669', borderColor: '#064E3B', glyphColor: '#FFFFFF' }
-      : { background: '#0B0F17', borderColor: '#D4AF37', glyphColor: '#F0D78C' };
+  const defaultSiteId = mode === 'hq' ? 'hq-tootgarook' : 'depot-melbourne';
+  const defaultSite =
+    SITE_DEFINITIONS.find((s) => s.id === defaultSiteId) || SITE_DEFINITIONS[0];
 
-  return (
-    <>
-      <AdvancedMarker
-        ref={markerRef}
-        position={site.position}
-        title={site.label}
-        zIndex={isSelected ? 40 : isHq ? 30 : isNearest ? 25 : 10}
-        onClick={() => onSelect(site.id)}
-      >
-        <Pin
-          background={pinColors.background}
-          borderColor={pinColors.borderColor}
-          glyphColor={pinColors.glyphColor}
-          scale={isSelected ? 1.25 : isHq ? 1.15 : 1.0}
-        />
-      </AdvancedMarker>
-
-      {isSelected && marker && (
-        <InfoWindow anchor={marker} maxWidth={290} onCloseClick={onClose}>
-          <div className="p-1 text-[#0B0F17] space-y-2 min-w-[215px]">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-[#8C6A1D]">
-                  {isHq ? 'Registered HQ' : isNearest ? 'Nearest Dispatch Depot' : 'Dispatch Depot'}
-                </p>
-                <h4 className="font-display font-bold text-sm text-[#0B0F17] leading-snug">
-                  {site.label}
-                </h4>
-              </div>
-            </div>
-
-            <p className="text-xs text-slate-600 leading-relaxed">{site.formattedAddress}</p>
-
-            {site.hours && (
-              <p className="text-[11px] text-slate-600 flex items-start gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-[#8C6A1D] shrink-0 mt-0.5" aria-hidden="true" />
-                <span>{site.hours}</span>
-              </p>
-            )}
-
-            <div className="pt-1.5 border-t border-slate-200 flex flex-wrap items-center gap-2">
-              <a
-                href={buildDirectionsUrl(
-                  isHq ? BUSINESS_INFO.hqLocation : site.formattedAddress,
-                  userPosition
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded bg-[#0B0F17] text-[#F0D78C] text-[11px] font-semibold hover:bg-[#1a2233] transition-colors"
-              >
-                <Navigation className="w-3 h-3" aria-hidden="true" />
-                <span>Get Directions</span>
-              </a>
-
-              {site.depotName && onSelectDepotStock && (
-                <button
-                  type="button"
-                  onClick={() => onSelectDepotStock(site.depotName!)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#C8A24D] text-[#0B0F17] text-[11px] font-semibold hover:bg-[#FAF7EF] transition-colors"
-                >
-                  <span>View Stock</span>
-                  <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                </button>
-              )}
-
-              {site.googleMapsURI && (
-                <a
-                  href={site.googleMapsURI}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-600 hover:text-[#0B0F17] underline underline-offset-2"
-                >
-                  <span>Maps</span>
-                  <ExternalLink className="w-3 h-3" aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </div>
-        </InfoWindow>
-      )}
-    </>
-  );
-}
-
-function UserLocationMarker({
-  location,
-  isOpen,
-  onToggle,
-  onClose,
-}: {
-  location: UserPinnedLocation;
-  isOpen: boolean;
-  onToggle: () => void;
-  onClose: () => void;
-}) {
-  const [markerRef, marker] = useAdvancedMarkerRef();
-
-  return (
-    <>
-      <AdvancedMarker
-        ref={markerRef}
-        position={location.position}
-        title={location.label}
-        zIndex={50}
-        onClick={onToggle}
-      >
-        <div className="w-5 h-5 rounded-full bg-emerald-500 border-[3px] border-white shadow-lg ring-2 ring-emerald-700/60" />
-      </AdvancedMarker>
-
-      {isOpen && marker && (
-        <InfoWindow anchor={marker} maxWidth={260} onCloseClick={onClose}>
-          <div className="p-1 text-[#0B0F17] space-y-1">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-emerald-700">
-              {location.source === 'gps' ? 'Your Current Location' : 'Delivery Location'}
-            </p>
-            <p className="font-semibold text-xs text-[#0B0F17]">{location.label}</p>
-            <p className="text-[11px] text-slate-600">{location.formattedAddress}</p>
-          </div>
-        </InfoWindow>
-      )}
-    </>
-  );
-}
-
-function MapCameraController({
-  sites,
-  selectedSiteId,
-  userLocation,
-  nearestSiteId,
-  showAllTrigger,
-}: {
-  sites: ResolvedSite[];
-  selectedSiteId: string | null;
-  userLocation: UserPinnedLocation | null;
-  nearestSiteId: string | null;
-  showAllTrigger: number;
-}) {
-  const map = useMap();
-  const initialFitDoneRef = useRef(false);
-
-  // Initial fit to resolved sites
-  useEffect(() => {
-    if (!map || sites.length === 0 || initialFitDoneRef.current) return;
-    initialFitDoneRef.current = true;
-    if (sites.length === 1) {
-      map.setCenter(sites[0].position);
-      map.setZoom(14);
-      return;
-    }
-    const bounds = new google.maps.LatLngBounds();
-    sites.forEach((s) => bounds.extend(s.position));
-    map.fitBounds(bounds, { top: 48, right: 48, bottom: 48, left: 48 });
-  }, [map, sites]);
-
-  // Explicit "Show All" reset trigger
-  useEffect(() => {
-    if (!map || showAllTrigger === 0 || sites.length === 0) return;
-    if (sites.length === 1) {
-      map.panTo(sites[0].position);
-      map.setZoom(14);
-      return;
-    }
-    const bounds = new google.maps.LatLngBounds();
-    sites.forEach((s) => bounds.extend(s.position));
-    map.fitBounds(bounds, { top: 48, right: 48, bottom: 48, left: 48 });
-  }, [map, showAllTrigger, sites]);
-
-  // Focus selected site when user picks one from the list or pin
-  useEffect(() => {
-    if (!map || !selectedSiteId) return;
-    const target = sites.find((s) => s.id === selectedSiteId);
-    if (!target) return;
-    map.panTo(target.position);
-    map.setZoom(target.kind === 'hq' ? 14 : 11);
-  }, [map, selectedSiteId, sites]);
-
-  // Fit bounds between user location and nearest depot when user sets their location
-  useEffect(() => {
-    if (!map || !userLocation) return;
-    const nearest = nearestSiteId ? sites.find((s) => s.id === nearestSiteId) : null;
-    if (nearest) {
-      const bounds = new google.maps.LatLngBounds();
-      bounds.extend(userLocation.position);
-      bounds.extend(nearest.position);
-      map.fitBounds(bounds, { top: 64, right: 64, bottom: 64, left: 64 });
-    } else {
-      map.panTo(userLocation.position);
-      map.setZoom(11);
-    }
-  }, [map, userLocation, nearestSiteId, sites]);
-
-  return null;
-}
-
-interface InnerMapProps {
-  mode: 'depots' | 'hq';
-  onSelectDepotStock?: (depot: DepotLocation) => void;
-}
-
-function LocationMapInner({ mode, onSelectDepotStock }: InnerMapProps) {
-  const apiStatus = useApiLoadingStatus();
-  const placesLib = useMapsLibrary('places');
-
-  const [showAllSites, setShowAllSites] = useState(mode === 'depots');
-  const [resolvedSites, setResolvedSites] = useState<ResolvedSite[]>(() =>
-    Object.values(sessionLocationCache)
-  );
-  const [loadingSites, setLoadingSites] = useState(false);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [selectedSiteId, setSelectedSiteId] = useState<string | null>(
-    mode === 'hq' ? 'hq-tootgarook' : null
-  );
-  const [showAllTrigger, setShowAllTrigger] = useState(0);
-
-  // User location search & geolocation
-  const [searchQuery, setSearchQuery] = useState('');
-  const [suggestions, setSuggestions] = useState<google.maps.places.AutocompleteSuggestion[]>([]);
-  const [showSuggestions, setShowSuggestions] = useState(false);
-  const [userLocation, setUserLocation] = useState<UserPinnedLocation | null>(null);
-  const [userInfoOpen, setUserInfoOpen] = useState(false);
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>('ALL');
+  const [selectedSiteId, setSelectedSiteId] = useState<string>(defaultSite.id);
+  const [searchInput, setSearchInput] = useState('');
+  const [mapQueryOverride, setMapQueryOverride] = useState<string | null>(null);
+  const [userOrigin, setUserOrigin] = useState<UserOrigin | null>(null);
+  const [showRouteInMap, setShowRouteInMap] = useState(false);
+  const [mapType, setMapType] = useState<MapLayerType>('roadmap');
+  const [zoom, setZoom] = useState<number>(defaultSite.defaultZoom);
+  const [iframeLoaded, setIframeLoaded] = useState(false);
   const [geoLoading, setGeoLoading] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
   const [locationNotice, setLocationNotice] = useState<string | null>(null);
 
-  const sessionTokenRef = useRef<google.maps.places.AutocompleteSessionToken | null>(null);
-  const fetchStartedRef = useRef(false);
-
-  const activeDefinitions = useMemo(
-    () => (showAllSites ? SITE_DEFINITIONS : [SITE_DEFINITIONS[0]]),
-    [showAllSites]
+  const filteredSites = useMemo(
+    () => SITE_DEFINITIONS.filter((s) => matchesSiteFilter(s, regionFilter, searchInput)),
+    [regionFilter, searchInput]
   );
 
-  // Resolve HQ + Australian depot coordinates live via Places API (New) — zero hardcoded coordinates
-  useEffect(() => {
-    if (!placesLib || fetchStartedRef.current) return;
-
-    const missing = SITE_DEFINITIONS.filter((def) => !sessionLocationCache[def.id]);
-    if (missing.length === 0) {
-      setResolvedSites(SITE_DEFINITIONS.map((d) => sessionLocationCache[d.id]).filter(Boolean));
-      return;
-    }
-
-    if (hqAndDepotsErrorLatched) {
-      setLoadError('Live map locations are temporarily unavailable. Use the Google Maps links below.');
-      return;
-    }
-
-    fetchStartedRef.current = true;
-    setLoadingSites(true);
-    setLoadError(null);
-
-    let cancelled = false;
-
-    const resolveAll = async () => {
-      try {
-        const results = await Promise.allSettled(
-          missing.map(async (def) => {
-            const response = await placesLib.Place.searchByText({
-              textQuery: def.query,
-              fields: ['id', 'displayName', 'formattedAddress', 'location', 'googleMapsURI'],
-              language: 'en-AU',
-              region: 'AU',
-              maxResultCount: 1,
-              internalUsageAttributionIds: MAPS_ATTRIBUTION_IDS,
-            });
-            const place = response.places?.[0];
-            if (!place || !place.location) {
-              return null;
-            }
-            const resolved: ResolvedSite = {
-              ...def,
-              placeId: place.id,
-              displayName: place.displayName || def.label,
-              formattedAddress: place.formattedAddress || def.query,
-              position: {
-                lat: place.location.lat(),
-                lng: place.location.lng(),
-              },
-              googleMapsURI: place.googleMapsURI ?? undefined,
-            };
-            sessionLocationCache[def.id] = resolved;
-            return resolved;
-          })
-        );
-
-        let sawQuota = false;
-        let sawAnyFailure = false;
-        results.forEach((res) => {
-          if (res.status === 'rejected') {
-            sawAnyFailure = true;
-            if (isQuotaError(res.reason)) {
-              sawQuota = true;
-            }
-          }
-        });
-
-        if (sawQuota) {
-          hqAndDepotsErrorLatched = true;
-          triggerQuotaBanner();
-        }
-
-        if (cancelled) return;
-
-        const ordered = SITE_DEFINITIONS.map((d) => sessionLocationCache[d.id]).filter(Boolean);
-        setResolvedSites(ordered);
-
-        if (ordered.length === 0 && (sawAnyFailure || missing.length > 0)) {
-          hqAndDepotsErrorLatched = true;
-          setLoadError(
-            sawQuota
-              ? 'Google Maps quota reached. Please use the direct Google Maps links below for directions.'
-              : 'Unable to load live depot coordinates right now. Please use the direct Google Maps links below.'
-          );
-        }
-      } catch (err) {
-        if (isQuotaError(err)) {
-          triggerQuotaBanner();
-        }
-        hqAndDepotsErrorLatched = true;
-        if (!cancelled) {
-          setLoadError('Unable to load Google Maps locations at the moment.');
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingSites(false);
-        }
-      }
-    };
-
-    void resolveAll();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [placesLib]);
-
-  // Visible sites depending on mode / toggle
-  const visibleSites = useMemo(() => {
-    const allowedIds = activeDefinitions.map((d) => d.id);
-    return resolvedSites.filter((s) => allowedIds.includes(s.id));
-  }, [resolvedSites, activeDefinitions]);
-
-  // Nearest depot calculation when user sets their location
-  const nearestDepot = useMemo(() => {
-    if (!userLocation) return null;
-    const depots = resolvedSites.filter((s) => s.kind === 'depot');
-    if (depots.length === 0) return null;
-    let closest = depots[0];
-    let minKm = haversineKm(userLocation.position, closest.position);
-    for (let i = 1; i < depots.length; i += 1) {
-      const dist = haversineKm(userLocation.position, depots[i].position);
-      if (dist < minKm) {
-        minKm = dist;
-        closest = depots[i];
-      }
-    }
-    return { site: closest, distanceKm: Math.round(minKm) };
-  }, [userLocation, resolvedSites]);
-
-  // Debounced Places API (New) AutocompleteSuggestion search
-  useEffect(() => {
-    if (!placesLib || !showSuggestions) return;
-    const trimmed = searchQuery.trim();
-    if (trimmed.length < 3) {
-      setSuggestions([]);
-      return;
-    }
-
-    let cancelled = false;
-    const timer = window.setTimeout(async () => {
-      try {
-        if (!sessionTokenRef.current) {
-          sessionTokenRef.current = new placesLib.AutocompleteSessionToken();
-        }
-        const { suggestions: fetched } =
-          await placesLib.AutocompleteSuggestion.fetchAutocompleteSuggestions({
-            input: trimmed,
-            includedRegionCodes: ['au'],
-            language: 'en-AU',
-            region: 'AU',
-            sessionToken: sessionTokenRef.current,
-            internalUsageAttributionIds: MAPS_ATTRIBUTION_IDS,
-          });
-        if (!cancelled) {
-          setSuggestions(fetched.slice(0, 5));
-        }
-      } catch (err) {
-        if (isQuotaError(err)) {
-          triggerQuotaBanner();
-          setLocationNotice('Google Maps search quota reached. Try using the depot buttons below.');
-        }
-        if (!cancelled) {
-          setSuggestions([]);
-        }
-      }
-    }, 350);
-
-    return () => {
-      cancelled = true;
-      window.clearTimeout(timer);
-    };
-  }, [placesLib, searchQuery, showSuggestions]);
-
-  const handleSelectSuggestion = useCallback(
-    async (suggestion: google.maps.places.AutocompleteSuggestion) => {
-      const prediction = suggestion.placePrediction;
-      if (!prediction) return;
-
-      setShowSuggestions(false);
-      setLocationNotice(null);
-      setSearchQuery(prediction.text.text);
-
-      try {
-        const place = prediction.toPlace();
-        await place.fetchFields({
-          fields: ['id', 'displayName', 'formattedAddress', 'location'],
-        });
-        // Session ends after fetchFields — reset token for next search session
-        sessionTokenRef.current = null;
-
-        if (!place.location) {
-          setLocationNotice('No coordinates returned for that location. Try a nearby suburb.');
-          return;
-        }
-
-        setShowAllSites(true);
-        setSelectedSiteId(null);
-        setUserLocation({
-          label: place.displayName || prediction.mainText?.text || 'Selected Location',
-          formattedAddress: place.formattedAddress || prediction.text.text,
-          position: {
-            lat: place.location.lat(),
-            lng: place.location.lng(),
-          },
-          source: 'search',
-        });
-        setUserInfoOpen(true);
-      } catch (err) {
-        sessionTokenRef.current = null;
-        if (isQuotaError(err)) {
-          triggerQuotaBanner();
-          setLocationNotice('Google Maps quota reached. Please try again later.');
-        } else {
-          setLocationNotice('Could not load details for that suburb. Please try another.');
-        }
-      }
-    },
-    []
+  const selectedSite = useMemo(
+    () => SITE_DEFINITIONS.find((s) => s.id === selectedSiteId) || defaultSite,
+    [selectedSiteId, defaultSite]
   );
 
-  // Explicit user-initiated geolocation (requires user click & browser consent)
+  const embedSrc = useMemo(() => {
+    if (showRouteInMap && userOrigin) {
+      const routeUrl = buildDirectionsEmbedUrl(userOrigin.query, selectedSite.query, mapType);
+      if (routeUrl) return routeUrl;
+    }
+    const targetQuery = mapQueryOverride || selectedSite.query;
+    return buildPlaceEmbedUrl(targetQuery, zoom, mapType);
+  }, [showRouteInMap, userOrigin, selectedSite.query, mapQueryOverride, zoom, mapType]);
+
+  const activeMapLabel = useMemo(() => {
+    if (showRouteInMap && userOrigin) {
+      return `Driving directions from ${userOrigin.label} to ${selectedSite.label}`;
+    }
+    if (mapQueryOverride) {
+      return mapQueryOverride;
+    }
+    return `${selectedSite.label} — ${selectedSite.query}`;
+  }, [showRouteInMap, userOrigin, mapQueryOverride, selectedSite]);
+
+  useEffect(() => {
+    setIframeLoaded(false);
+    // Guarantee the loading overlay never hides the live interactive map
+    const timer = window.setTimeout(() => setIframeLoaded(true), 2200);
+    return () => window.clearTimeout(timer);
+  }, [embedSrc]);
+
+  const handleSelectSite = (site: SiteDefinition) => {
+    setSelectedSiteId(site.id);
+    setMapQueryOverride(null);
+    setZoom(site.defaultZoom);
+    if (userOrigin && MAPS_API_KEY) {
+      setShowRouteInMap(true);
+      setAnnouncement(`Showing driving route from ${userOrigin.label} to ${site.label}.`);
+    } else {
+      setShowRouteInMap(false);
+      setAnnouncement(`Showing ${site.label} on map: ${site.query}`);
+    }
+  };
+
+  const handleRegionChange = (region: RegionFilter) => {
+    setRegionFilter(region);
+    setMapQueryOverride(null);
+    if (region === 'ALL') {
+      setShowRouteInMap(false);
+      setAnnouncement('Showing all 6 Australian locations in the depot list.');
+      return;
+    }
+    const target = SITE_DEFINITIONS.find((s) => s.stateCode === region);
+    if (target) {
+      handleSelectSite(target);
+    }
+  };
+
+  const handleResetView = () => {
+    setRegionFilter('ALL');
+    setSearchInput('');
+    setMapQueryOverride(null);
+    setShowRouteInMap(false);
+    setSelectedSiteId(defaultSite.id);
+    setZoom(defaultSite.defaultZoom);
+    setLocationNotice(null);
+    setAnnouncement(`Reset to all 6 Australian locations. Showing ${defaultSite.label}.`);
+  };
+
+  const handleSearchSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const trimmed = searchInput.trim();
+    if (!trimmed) {
+      handleResetView();
+      return;
+    }
+
+    const queryWithCountry = /australia/i.test(trimmed) ? trimmed : `${trimmed}, Australia`;
+    const nextOrigin: UserOrigin = {
+      label: trimmed,
+      query: queryWithCountry,
+      source: 'search',
+    };
+
+    setLocationNotice(null);
+    setUserOrigin(nextOrigin);
+
+    const matchingDepot = SITE_DEFINITIONS.find((s) => matchesSiteFilter(s, 'ALL', trimmed));
+    const destinationSite = matchingDepot || selectedSite;
+    setSelectedSiteId(destinationSite.id);
+    setMapQueryOverride(null);
+
+    if (MAPS_API_KEY && !matchingDepot) {
+      // For a suburb/postcode search, immediately show driving route to the selected depot
+      setShowRouteInMap(true);
+      setAnnouncement(
+        `Showing driving directions from ${queryWithCountry} to ${destinationSite.label}.`
+      );
+    } else if (matchingDepot) {
+      setShowRouteInMap(false);
+      setZoom(matchingDepot.defaultZoom);
+      setAnnouncement(`Found ${matchingDepot.label} on map.`);
+    } else {
+      setShowRouteInMap(false);
+      setMapQueryOverride(queryWithCountry);
+      setZoom(11);
+      setAnnouncement(`Showing ${queryWithCountry} on map.`);
+    }
+  };
+
   const handleUseMyLocation = () => {
-    if (!navigator.geolocation) {
-      setLocationNotice('Location access is not supported in this browser.');
+    if (typeof navigator === 'undefined' || !navigator.geolocation) {
+      const msg =
+        'Location access is not supported in this browser. Search your suburb or postcode instead.';
+      setLocationNotice(msg);
+      setAnnouncement(msg);
       return;
     }
     setGeoLoading(true);
@@ -646,70 +420,71 @@ function LocationMapInner({ mode, onSelectDepotStock }: InnerMapProps) {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setGeoLoading(false);
-        setShowAllSites(true);
-        setSelectedSiteId(null);
-        setUserLocation({
+        const coordsQuery = `${pos.coords.latitude},${pos.coords.longitude}`;
+        const origin: UserOrigin = {
           label: 'Your Current Location',
-          formattedAddress: 'Detected from browser location',
-          position: {
-            lat: pos.coords.latitude,
-            lng: pos.coords.longitude,
-          },
+          query: coordsQuery,
           source: 'gps',
-        });
-        setUserInfoOpen(true);
+        };
+        setUserOrigin(origin);
+        setMapQueryOverride(null);
+        if (MAPS_API_KEY) {
+          setShowRouteInMap(true);
+          setAnnouncement(
+            `Location detected. Showing driving route to ${selectedSite.label}. Select any depot for routes.`
+          );
+        } else {
+          setShowRouteInMap(false);
+          setMapQueryOverride(coordsQuery);
+          setZoom(11);
+          setAnnouncement(
+            'Location detected. Select any depot below to open driving directions from your location.'
+          );
+        }
       },
       (err) => {
         setGeoLoading(false);
-        if (err.code === err.PERMISSION_DENIED) {
-          setLocationNotice(
-            'Location permission was declined. Enter your Australian suburb or postcode above instead.'
-          );
-        } else {
-          setLocationNotice('Unable to detect your location. Please search your suburb instead.');
-        }
+        const msg =
+          err.code === err.PERMISSION_DENIED
+            ? 'Location permission was declined. Enter your Australian suburb or postcode above instead.'
+            : 'Unable to detect your location. Please search your suburb or postcode instead.';
+        setLocationNotice(msg);
+        setAnnouncement(msg);
       },
       { enableHighAccuracy: false, timeout: 10000, maximumAge: 60000 }
     );
   };
 
-  const clearUserLocation = () => {
-    setUserLocation(null);
-    setUserInfoOpen(false);
-    setSearchQuery('');
-    setSuggestions([]);
+  const clearSearchAndOrigin = () => {
+    setSearchInput('');
+    setUserOrigin(null);
+    setMapQueryOverride(null);
+    setShowRouteInMap(false);
     setLocationNotice(null);
-    setShowAllTrigger((n) => n + 1);
+    setZoom(selectedSite.defaultZoom);
+    setAnnouncement(`Cleared search. Showing ${selectedSite.label}.`);
   };
 
-  const handleMapClick = useCallback(() => {
-    setSelectedSiteId(null);
-    setUserInfoOpen(false);
-    setShowSuggestions(false);
-  }, []);
-
-  const initialBounds = useMemo(() => {
-    if (visibleSites.length === 0) return undefined;
-    if (visibleSites.length === 1) return undefined;
-    let north = -90;
-    let south = 90;
-    let east = -180;
-    let west = 180;
-    visibleSites.forEach((s) => {
-      north = Math.max(north, s.position.lat);
-      south = Math.min(south, s.position.lat);
-      east = Math.max(east, s.position.lng);
-      west = Math.min(west, s.position.lng);
+  const toggleMapLayer = () => {
+    setMapType((prev) => {
+      const next = prev === 'roadmap' ? 'satellite' : 'roadmap';
+      setAnnouncement(`Switched map layer to ${next} view.`);
+      return next;
     });
-    return { north, south, east, west };
-  }, [visibleSites]);
+  };
 
-  const mapFailed =
-    apiStatus === APILoadingStatus.FAILED || apiStatus === APILoadingStatus.AUTH_FAILURE;
+  const isDirectionsActive = Boolean(showRouteInMap && userOrigin && MAPS_API_KEY);
 
   return (
-    <div className="rounded-2xl overflow-hidden bg-[#0B0F17] border border-[#D4AF37]/30 shadow-2xl">
-      {/* Header Bar + Live Address/Suburb Search */}
+    <section
+      aria-labelledby={headingId}
+      className="rounded-2xl overflow-hidden bg-[#0B0F17] border border-[#D4AF37]/30 shadow-2xl"
+    >
+      <div id={statusId} role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
+
+      {/* Header Bar + Accessible Search Form */}
       <div className="px-6 py-5 bg-[#0E1420] border-b border-[#D4AF37]/25 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="space-y-1">
           <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#F0D78C] inline-flex items-center gap-1.5">
@@ -718,127 +493,111 @@ function LocationMapInner({ mode, onSelectDepotStock }: InnerMapProps) {
               {mode === 'hq' ? 'Visit or Navigate to Our Office' : 'Interactive Yard & Depot Map'}
             </span>
           </p>
-          <h3 className="font-display font-extrabold text-2xl text-white">
-            {showAllSites
-              ? 'Australian Headquarters & Dispatch Depots'
-              : `${BUSINESS_INFO.brandName} — Tootgarook VIC`}
+          <h3 id={headingId} className="font-display font-extrabold text-2xl text-white">
+            Australian Headquarters &amp; Dispatch Depots
           </h3>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:min-w-[440px]">
+        <form
+          role="search"
+          aria-label="Search Australian suburbs, states, or depots"
+          onSubmit={handleSearchSubmit}
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 lg:min-w-[460px]"
+        >
           <div className="relative flex-1">
             <Search
               className="w-4 h-4 text-[#D4AF37] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
               aria-hidden="true"
             />
             <input
-              type="text"
-              value={searchQuery}
-              onFocus={() => setShowSuggestions(true)}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setShowSuggestions(true);
-              }}
-              placeholder="Find nearest depot by suburb or postcode..."
-              aria-label="Search Australian suburb or postcode to find nearest depot"
-              className="w-full h-10 pl-10 pr-8 rounded-md bg-[#0B0F17] border border-white/20 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#D4AF37]"
+              type="search"
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              placeholder="Search suburb, postcode, or state (e.g. Geelong, 4000)..."
+              aria-label="Search Australian suburb, postcode, or state"
+              className="w-full h-10 pl-10 pr-8 rounded-md bg-[#0B0F17] border border-white/25 text-sm text-white placeholder:text-slate-400 focus:outline-none focus:border-[#D4AF37] focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
             />
-            {searchQuery && (
+            {(searchInput || userOrigin || mapQueryOverride) && (
               <button
                 type="button"
-                onClick={clearUserLocation}
+                onClick={clearSearchAndOrigin}
                 aria-label="Clear location search"
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded text-slate-300 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
-
-            {showSuggestions && suggestions.length > 0 && (
-              <ul
-                role="listbox"
-                aria-label="Address suggestions"
-                className="absolute z-40 left-0 right-0 mt-1.5 rounded-lg bg-[#0E1420] border border-[#D4AF37]/40 shadow-2xl overflow-hidden divide-y divide-white/10"
-              >
-                {suggestions.map((sug, idx) => {
-                  const pred = sug.placePrediction;
-                  if (!pred) return null;
-                  return (
-                    <li key={pred.placeId || idx}>
-                      <button
-                        type="button"
-                        onClick={() => void handleSelectSuggestion(sug)}
-                        className="w-full px-4 py-2.5 text-left hover:bg-white/10 transition-colors flex items-start gap-2.5"
-                      >
-                        <MapPin
-                          className="w-3.5 h-3.5 text-[#D4AF37] shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                        <span className="min-w-0">
-                          <span className="block text-xs font-semibold text-white truncate">
-                            {pred.mainText?.text || pred.text.text}
-                          </span>
-                          {pred.secondaryText?.text && (
-                            <span className="block text-[11px] text-slate-400 truncate">
-                              {pred.secondaryText.text}
-                            </span>
-                          )}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
           </div>
+
+          <button
+            type="submit"
+            className="btn-gold-shimmer h-10 px-4 rounded-md text-xs font-bold whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+          >
+            Find Depot
+          </button>
 
           <button
             type="button"
             onClick={handleUseMyLocation}
             disabled={geoLoading}
-            className="h-10 px-4 rounded-md border border-[#D4AF37]/50 bg-white/5 hover:bg-[#D4AF37]/15 text-[#F0D78C] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors disabled:opacity-60"
+            className="h-10 px-3.5 rounded-md border border-[#D4AF37]/50 bg-white/5 hover:bg-[#D4AF37]/15 text-[#F0D78C] text-xs font-semibold inline-flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
           >
             <LocateFixed className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            <span>{geoLoading ? 'Locating...' : 'Use My Location'}</span>
+            <span>{geoLoading ? 'Locating...' : 'My Location'}</span>
           </button>
-        </div>
+        </form>
       </div>
 
-      {/* Nearest Depot Highlight Strip or Location Notice */}
-      {(nearestDepot || locationNotice) && (
+      {/* Origin / Route Strip or Location Notice */}
+      {(userOrigin || locationNotice) && (
         <div
           className={`px-6 py-3 border-b text-xs flex flex-wrap items-center justify-between gap-3 ${
-            nearestDepot
-              ? 'bg-emerald-950/60 border-emerald-500/30 text-emerald-100'
-              : 'bg-amber-950/40 border-amber-500/30 text-amber-100'
+            userOrigin
+              ? 'bg-emerald-950/65 border-emerald-500/35 text-emerald-50'
+              : 'bg-amber-950/50 border-amber-500/35 text-amber-50'
           }`}
         >
-          {nearestDepot ? (
+          {userOrigin ? (
             <>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-bold text-emerald-300">Nearest Depot:</span>
-                <span className="font-semibold text-white">{nearestDepot.site.label}</span>
-                <span className="font-mono text-emerald-200">
-                  (~{nearestDepot.distanceKm.toLocaleString('en-AU')} km approx. direct distance)
+                <span className="font-bold text-emerald-300">Starting Point:</span>
+                <span className="font-semibold text-white">{userOrigin.label}</span>
+                <span className="text-emerald-200/90">
+                  — {isDirectionsActive ? `showing route to ${selectedSite.label}.` : 'select any depot for driving directions.'}
                 </span>
               </div>
               <div className="flex items-center gap-3">
+                {MAPS_API_KEY && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowRouteInMap((prev) => !prev);
+                      setAnnouncement(
+                        showRouteInMap
+                          ? `Switched to pin view for ${selectedSite.label}.`
+                          : `Showing driving route from ${userOrigin.label} to ${selectedSite.label}.`
+                      );
+                    }}
+                    className="inline-flex items-center gap-1 font-semibold text-emerald-200 hover:text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
+                  >
+                    <RouteIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{showRouteInMap ? 'Show Depot Pin' : 'Show Driving Route'}</span>
+                  </button>
+                )}
                 <a
-                  href={buildDirectionsUrl(
-                    nearestDepot.site.formattedAddress,
-                    userLocation?.position
-                  )}
+                  href={buildDirectionsUrl(selectedSite.query, userOrigin.query)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 font-semibold text-[#F0D78C] hover:text-white underline underline-offset-4"
+                  aria-label={`Open driving directions from ${userOrigin.label} to ${selectedSite.label} in Google Maps (opens in a new tab)`}
+                  className="inline-flex items-center gap-1 font-semibold text-[#F0D78C] hover:text-white underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
                 >
                   <Navigation className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Get Driving Directions</span>
+                  <span>Open in Maps</span>
                 </a>
                 <button
                   type="button"
-                  onClick={clearUserLocation}
-                  className="text-slate-300 hover:text-white"
+                  onClick={clearSearchAndOrigin}
+                  className="text-slate-200 hover:text-white underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
                 >
                   Clear
                 </button>
@@ -850,326 +609,294 @@ function LocationMapInner({ mode, onSelectDepotStock }: InnerMapProps) {
         </div>
       )}
 
-      {/* Main Split: Location List Panel + Live Interactive Google Map */}
+      {/* Main Split: Filterable Depot Directory + Live Embedded Google Map */}
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* Left Directory Panel */}
-        <div className="lg:col-span-4 bg-[#0B0F17] border-b lg:border-b-0 lg:border-r border-[#D4AF37]/20 flex flex-col max-h-[520px]">
-          <div className="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-              {showAllSites ? '6 Australian Locations' : 'Headquarters Details'}
-            </span>
-            <div className="flex items-center gap-2">
-              {showAllSites ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedSiteId(null);
-                    setShowAllTrigger((n) => n + 1);
-                  }}
-                  className="text-[11px] font-semibold text-[#F0D78C] hover:text-white transition-colors"
-                >
-                  Reset View
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setShowAllSites(true);
-                    setSelectedSiteId(null);
-                    setShowAllTrigger((n) => n + 1);
-                  }}
-                  className="text-[11px] font-semibold text-[#F0D78C] hover:text-white transition-colors"
-                >
-                  Show All Depots
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="flex-1 overflow-y-auto divide-y divide-white/10">
-            {activeDefinitions.map((def) => {
-              const resolved = resolvedSites.find((s) => s.id === def.id);
-              const isSelected = selectedSiteId === def.id;
-              const isNearest = nearestDepot?.site.id === def.id;
-              const isHq = def.kind === 'hq';
-              const directKm =
-                userLocation && resolved
-                  ? Math.round(haversineKm(userLocation.position, resolved.position))
-                  : null;
-
+        <div className="lg:col-span-4 bg-[#0B0F17] border-b lg:border-b-0 lg:border-r border-[#D4AF37]/20 flex flex-col max-h-[560px]">
+          <div
+            role="group"
+            aria-label="Filter locations by state or headquarters"
+            className="px-4 py-2.5 border-b border-white/10 bg-[#090D15] flex items-center gap-1.5 overflow-x-auto"
+          >
+            {REGION_FILTERS.map((filter) => {
+              const active = regionFilter === filter.id;
               return (
-                <div
-                  key={def.id}
-                  className={`p-4 transition-colors ${
-                    isSelected
-                      ? 'bg-[#D4AF37]/15 border-l-2 border-[#D4AF37]'
-                      : isNearest
-                        ? 'bg-emerald-500/10 border-l-2 border-emerald-400'
-                        : 'hover:bg-white/5 border-l-2 border-transparent'
+                <button
+                  key={filter.id}
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={filter.ariaLabel}
+                  onClick={() => handleRegionChange(filter.id)}
+                  className={`h-7 px-2.5 rounded text-[11px] font-semibold whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] ${
+                    active
+                      ? 'bg-[#D4AF37] text-[#0B0F17]'
+                      : 'bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white border border-white/10'
                   }`}
                 >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!resolved) return;
-                      setUserInfoOpen(false);
-                      setSelectedSiteId(def.id);
-                    }}
-                    className="w-full text-left space-y-1.5"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2 min-w-0">
-                        {isHq ? (
-                          <Building2
-                            className="w-4 h-4 text-[#D4AF37] shrink-0"
-                            aria-hidden="true"
-                          />
-                        ) : (
-                          <MapPin
-                            className={`w-4 h-4 shrink-0 ${
-                              isNearest ? 'text-emerald-400' : 'text-[#F0D78C]'
-                            }`}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <span className="font-display font-extrabold text-sm text-white truncate">
-                          {def.label}
-                        </span>
-                      </div>
-
-                      {isNearest ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 shrink-0">
-                          Nearest
-                        </span>
-                      ) : isHq ? (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-[#D4AF37]/20 text-[#F0D78C] border border-[#D4AF37]/40 shrink-0">
-                          HQ
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <p className="text-xs text-slate-300 leading-relaxed pl-6">
-                      {resolved?.formattedAddress || def.query}
-                    </p>
-                    <p className="text-[11px] text-slate-400 pl-6">{def.subtitle}</p>
-                    {directKm !== null && (
-                      <p className="text-[11px] font-mono text-emerald-300 pl-6">
-                        ~{directKm.toLocaleString('en-AU')} km direct
-                      </p>
-                    )}
-                    {def.hours && (
-                      <p className="text-[11px] text-[#F0D78C]/90 pl-6 flex items-start gap-1.5 pt-0.5">
-                        <Clock className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
-                        <span>{def.hours}</span>
-                      </p>
-                    )}
-                  </button>
-
-                  <div className="pl-6 pt-2.5 flex flex-wrap items-center gap-3">
-                    <a
-                      href={buildDirectionsUrl(
-                        isHq ? BUSINESS_INFO.hqLocation : resolved?.formattedAddress || def.query,
-                        userLocation?.position
-                      )}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F0D78C] hover:text-white transition-colors"
-                    >
-                      <Navigation className="w-3 h-3" aria-hidden="true" />
-                      <span>Directions</span>
-                    </a>
-
-                    {def.depotName && onSelectDepotStock && (
-                      <button
-                        type="button"
-                        onClick={() => onSelectDepotStock(def.depotName!)}
-                        className="inline-flex items-center gap-1 text-[11px] font-bold text-slate-300 hover:text-white transition-colors"
-                      >
-                        <span>View Stock</span>
-                        <ArrowRight className="w-3 h-3" aria-hidden="true" />
-                      </button>
-                    )}
-                  </div>
-                </div>
+                  {filter.label}
+                </button>
               );
             })}
           </div>
+
+          <div className="px-4 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
+              {filteredSites.length === 1
+                ? '1 Location Shown'
+                : `${filteredSites.length} Australian Locations`}
+            </span>
+            <button
+              type="button"
+              onClick={handleResetView}
+              className="text-[11px] font-semibold text-[#F0D78C] hover:text-white inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
+            >
+              <RotateCcw className="w-3 h-3" aria-hidden="true" />
+              <span>Reset</span>
+            </button>
+          </div>
+
+          <div className="flex-1 overflow-y-auto">
+            {filteredSites.length === 0 ? (
+              <div className="p-6 text-center space-y-3">
+                <p className="text-xs text-slate-300 leading-relaxed">
+                  No depot name matched &ldquo;{searchInput}&rdquo;. Pick any Australian dispatch
+                  depot below to view its yard location or driving route.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchInput('');
+                    setRegionFilter('ALL');
+                  }}
+                  className="h-8 px-3 rounded border border-[#D4AF37]/50 text-[#F0D78C] text-xs font-semibold hover:bg-[#D4AF37]/15 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                >
+                  Show All 6 Locations
+                </button>
+              </div>
+            ) : (
+              <ul role="list" className="divide-y divide-white/10">
+                {filteredSites.map((site) => {
+                  const isSelected = selectedSite.id === site.id;
+                  const isHq = site.kind === 'hq';
+
+                  return (
+                    <li
+                      key={site.id}
+                      className={`p-4 transition-colors border-l-2 ${
+                        isSelected
+                          ? 'bg-[#D4AF37]/15 border-[#D4AF37]'
+                          : 'hover:bg-white/5 border-transparent'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => handleSelectSite(site)}
+                        className="w-full text-left space-y-1.5 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B0F17]"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            {isHq ? (
+                              <Building2
+                                className="w-4 h-4 text-[#D4AF37] shrink-0"
+                                aria-hidden="true"
+                              />
+                            ) : (
+                              <MapPin
+                                className="w-4 h-4 text-[#F0D78C] shrink-0"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="font-display font-extrabold text-sm text-white truncate">
+                              {site.label}
+                            </span>
+                          </div>
+
+                          <span
+                            className={`text-[10px] font-bold px-2 py-0.5 rounded border shrink-0 ${
+                              isSelected
+                                ? 'bg-[#D4AF37] text-[#0B0F17] border-[#D4AF37]'
+                                : isHq
+                                  ? 'bg-[#D4AF37]/20 text-[#F0D78C] border-[#D4AF37]/40'
+                                  : 'bg-white/5 text-slate-300 border-white/15'
+                            }`}
+                          >
+                            {isSelected ? 'Viewing' : site.stateCode}
+                          </span>
+                        </div>
+
+                        <p className="text-xs text-slate-300 leading-relaxed pl-6">{site.query}</p>
+                        <p className="text-[11px] text-slate-400 pl-6">{site.subtitle}</p>
+                        {site.hours && (
+                          <p className="text-[11px] text-[#F0D78C] pl-6 flex items-start gap-1.5 pt-0.5">
+                            <Clock className="w-3 h-3 shrink-0 mt-0.5" aria-hidden="true" />
+                            <span>{site.hours}</span>
+                          </p>
+                        )}
+                      </button>
+
+                      <div className="pl-6 pt-2.5 flex flex-wrap items-center gap-3.5">
+                        <a
+                          href={buildDirectionsUrl(site.query, userOrigin?.query)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Get directions to ${site.label} (opens in a new tab)`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#F0D78C] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
+                        >
+                          <Navigation className="w-3 h-3" aria-hidden="true" />
+                          <span>Directions</span>
+                        </a>
+
+                        <a
+                          href={buildOpenMapUrl(site.query)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Open ${site.label} in Google Maps (opens in a new tab)`}
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
+                        >
+                          <span>Full Map</span>
+                          <ExternalLink className="w-3 h-3" aria-hidden="true" />
+                        </a>
+
+                        {site.depotName && onSelectDepotStock && (
+                          <button
+                            type="button"
+                            onClick={() => onSelectDepotStock(site.depotName!)}
+                            aria-label={`View container stock at ${site.label}`}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold text-white hover:text-[#F0D78C] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
+                          >
+                            <span>View Stock</span>
+                            <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
         </div>
 
-        {/* Right Map Viewport (Explicit CSS height prevents 0x0 collapse) */}
-        <div className="lg:col-span-8 relative h-[440px] lg:h-[520px] w-full bg-[#101723]">
-          {mapFailed || loadError ? (
-            <div className="h-full w-full flex flex-col items-center justify-center p-8 text-center space-y-4">
-              <div className="w-12 h-12 rounded-full bg-[#D4AF37]/15 border border-[#D4AF37]/40 flex items-center justify-center">
-                <MapPin className="w-6 h-6 text-[#D4AF37]" aria-hidden="true" />
-              </div>
-              <div className="space-y-1.5 max-w-md">
-                <h4 className="font-display font-extrabold text-xl text-white">
-                  {BUSINESS_INFO.streetAddress}
-                </h4>
-                <p className="text-sm text-slate-300">
-                  {loadError || 'Unable to display the interactive map right now.'}
-                </p>
-              </div>
-              <a
-                href={buildDirectionsUrl(BUSINESS_INFO.hqLocation)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn-gold-shimmer h-10 px-5 rounded-md text-xs font-bold inline-flex items-center gap-2"
-              >
-                <Navigation className="w-4 h-4" aria-hidden="true" />
-                <span>Open in Google Maps</span>
-              </a>
+        {/* Right Interactive Google Map Viewport */}
+        <div
+          role="region"
+          aria-label={`Interactive Google Map showing ${activeMapLabel}`}
+          className="lg:col-span-8 relative h-[460px] lg:h-[560px] w-full bg-[#101723]"
+        >
+          {/* Floating Active Depot Badge */}
+          <div className="absolute top-3 left-3 z-20 flex flex-wrap items-center gap-2 max-w-[calc(100%-11.5rem)]">
+            <div className="px-3 py-1.5 rounded-md bg-[#0B0F17]/90 border border-[#D4AF37]/40 backdrop-blur-sm shadow-lg text-xs text-white flex items-center gap-2 min-w-0">
+              <MapPin className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" aria-hidden="true" />
+              <span className="truncate">
+                <span className="font-semibold">
+                  {isDirectionsActive
+                    ? `Route to ${selectedSite.label}`
+                    : mapQueryOverride || selectedSite.label}
+                </span>
+                {!isDirectionsActive && !mapQueryOverride && (
+                  <span className="hidden sm:inline text-slate-300 font-normal">
+                    {' '}
+                    · {selectedSite.query}
+                  </span>
+                )}
+              </span>
             </div>
-          ) : visibleSites.length === 0 || loadingSites ? (
-            <div className="h-full w-full flex flex-col items-center justify-center gap-3 text-slate-300">
+          </div>
+
+          {/* Floating Map Controls (Layer + Zoom) */}
+          <div
+            role="group"
+            aria-label="Map view and zoom controls"
+            className="absolute top-3 right-3 z-20 flex items-center gap-1.5"
+          >
+            <button
+              type="button"
+              onClick={toggleMapLayer}
+              aria-pressed={mapType === 'satellite'}
+              aria-label={
+                mapType === 'satellite' ? 'Switch to road map view' : 'Switch to satellite map view'
+              }
+              className="h-9 px-2.5 rounded-md bg-[#0B0F17]/90 hover:bg-[#161F30] border border-[#D4AF37]/40 text-[#F0D78C] text-[11px] font-semibold inline-flex items-center gap-1.5 shadow-lg backdrop-blur-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+            >
+              <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>{mapType === 'satellite' ? 'Map' : 'Satellite'}</span>
+            </button>
+
+            {!isDirectionsActive && (
+              <div className="inline-flex items-center rounded-md overflow-hidden bg-[#0B0F17]/90 border border-[#D4AF37]/40 shadow-lg backdrop-blur-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = Math.max(3, zoom - 2);
+                    setZoom(next);
+                    setAnnouncement(`Zoomed out to level ${next}.`);
+                  }}
+                  disabled={zoom <= 3}
+                  aria-label="Zoom out map"
+                  className="h-9 w-9 inline-flex items-center justify-center text-white hover:bg-white/10 disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF37]"
+                >
+                  <Minus className="w-4 h-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = Math.min(18, zoom + 2);
+                    setZoom(next);
+                    setAnnouncement(`Zoomed in to level ${next}.`);
+                  }}
+                  disabled={zoom >= 18}
+                  aria-label="Zoom in map"
+                  className="h-9 w-9 inline-flex items-center justify-center text-white border-l border-white/15 hover:bg-white/10 disabled:opacity-40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D4AF37]"
+                >
+                  <Plus className="w-4 h-4" aria-hidden="true" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {!iframeLoaded && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#101723]/80 text-slate-200"
+            >
               <div className="w-8 h-8 rounded-full border-2 border-[#D4AF37]/30 border-t-[#D4AF37] animate-spin" />
-              <p className="text-xs tracking-wide uppercase text-[#F0D78C]">
-                Loading Australian Locations...
+              <p className="text-xs uppercase tracking-wider text-[#F0D78C]">
+                Loading Google Map...
               </p>
             </div>
-          ) : (
-            <GoogleMap
-              mapId="DEMO_MAP_ID"
-              defaultCenter={visibleSites[0].position}
-              defaultZoom={visibleSites.length === 1 ? 14 : 4}
-              defaultBounds={initialBounds}
-              gestureHandling="cooperative"
-              mapTypeControl={false}
-              streetViewControl={true}
-              fullscreenControl={true}
-              onClick={handleMapClick}
-              internalUsageAttributionIds={MAPS_ATTRIBUTION_IDS}
-              className="w-full h-full"
-            >
-              <MapCameraController
-                sites={visibleSites}
-                selectedSiteId={selectedSiteId}
-                userLocation={userLocation}
-                nearestSiteId={nearestDepot?.site.id || null}
-                showAllTrigger={showAllTrigger}
-              />
-
-              {visibleSites.map((site) => (
-                <SiteMarker
-                  key={site.id}
-                  site={site}
-                  isSelected={selectedSiteId === site.id}
-                  isNearest={nearestDepot?.site.id === site.id}
-                  userPosition={userLocation?.position}
-                  onSelect={(id) => {
-                    setUserInfoOpen(false);
-                    setSelectedSiteId(id);
-                  }}
-                  onClose={() => setSelectedSiteId(null)}
-                  onSelectDepotStock={onSelectDepotStock}
-                />
-              ))}
-
-              {userLocation && (
-                <UserLocationMarker
-                  location={userLocation}
-                  isOpen={userInfoOpen}
-                  onToggle={() => {
-                    setSelectedSiteId(null);
-                    setUserInfoOpen((prev) => !prev);
-                  }}
-                  onClose={() => setUserInfoOpen(false)}
-                />
-              )}
-            </GoogleMap>
           )}
+
+          <iframe
+            key={embedSrc}
+            src={embedSrc}
+            title={`Google Map showing ${activeMapLabel}`}
+            className="w-full h-full border-0"
+            loading="eager"
+            allowFullScreen
+            referrerPolicy="no-referrer-when-downgrade"
+            onLoad={() => setIframeLoaded(true)}
+          />
         </div>
       </div>
 
-      {/* Subtle Compliance & Directions Footer Bar */}
-      <div className="px-6 py-2.5 bg-[#080B11] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+      {/* Compliance & Quick Navigation Footer Bar */}
+      <div className="px-6 py-3 bg-[#080B11] border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
         <span>
-          Map &amp; place search powered by Google Maps Platform · Approximate distances shown are
-          straight-line; open Get Directions for driving routes.
+          Map &amp; directions powered by Google Maps · Click any depot to pin it on the map,
+          check local stock, or get driving directions.
         </span>
         <a
-          href={buildDirectionsUrl(BUSINESS_INFO.hqLocation)}
+          href={buildDirectionsUrl(BUSINESS_INFO.hqLocation, userOrigin?.query)}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-[#F0D78C] hover:text-white inline-flex items-center gap-1 whitespace-nowrap"
+          aria-label="Navigate to Tootgarook HQ in Google Maps (opens in a new tab)"
+          className="text-[#F0D78C] hover:text-white inline-flex items-center gap-1 whitespace-nowrap font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded"
         >
           <span>Navigate to Tootgarook HQ</span>
           <ExternalLink className="w-3 h-3" aria-hidden="true" />
         </a>
       </div>
-    </div>
-  );
-}
-
-export function LocationMapSection({
-  mode = 'depots',
-  onSelectDepotStock,
-  lazy = false,
-}: LocationMapSectionProps) {
-  const containerRef = useRef<HTMLDivElement | null>(null);
-  const [shouldRender, setShouldRender] = useState(!lazy);
-
-  useEffect(() => {
-    if (!lazy || shouldRender) return;
-    const node = containerRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setShouldRender(true);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((e) => e.isIntersecting)) {
-          setShouldRender(true);
-          observer.disconnect();
-        }
-      },
-      { rootMargin: '250px' }
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [lazy, shouldRender]);
-
-  if (!MAPS_API_KEY) {
-    return (
-      <div className="rounded-2xl bg-[#0B0F17] border border-[#D4AF37]/30 p-8 text-center text-white space-y-4">
-        <MapPin className="w-7 h-7 text-[#D4AF37] mx-auto" aria-hidden="true" />
-        <div className="space-y-1">
-          <h3 className="font-display font-extrabold text-2xl">
-            {BUSINESS_INFO.brandName} — {BUSINESS_INFO.streetAddress}
-          </h3>
-          <p className="text-sm text-slate-300 max-w-xl mx-auto">
-            Dispatches from Melbourne (VIC), Brisbane (QLD), Sydney (NSW), Adelaide (SA) &amp; Perth
-            (WA). Interactive map requires a Google Maps API key.
-          </p>
-        </div>
-        <a
-          href={buildDirectionsUrl(BUSINESS_INFO.hqLocation)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-gold-shimmer h-10 px-5 rounded-md text-xs font-bold inline-flex items-center gap-2"
-        >
-          <Navigation className="w-4 h-4" aria-hidden="true" />
-          <span>Open HQ in Google Maps</span>
-        </a>
-      </div>
-    );
-  }
-
-  return (
-    <div ref={containerRef}>
-      {shouldRender ? (
-        <APIProvider apiKey={MAPS_API_KEY} language="en-AU" region="AU">
-          <LocationMapInner mode={mode} onSelectDepotStock={onSelectDepotStock} />
-        </APIProvider>
-      ) : (
-        <div className="rounded-2xl bg-[#0B0F17] border border-[#D4AF37]/30 h-[520px] flex flex-col items-center justify-center gap-3 text-slate-300">
-          <MapPin className="w-6 h-6 text-[#D4AF37]" aria-hidden="true" />
-          <p className="text-xs uppercase tracking-wider text-[#F0D78C]">
-            Preparing Australian Depot Map...
-          </p>
-        </div>
-      )}
-    </div>
+    </section>
   );
 }

@@ -131,40 +131,42 @@
 }
 
 /* Luxury gold button with smooth compositor-only sheen sweep */
-.btn-gold-shimmer {
-  position: relative;
-  overflow: hidden;
-  background: linear-gradient(135deg, #e7c96e 0%, #d4af37 48%, #c09322 100%);
-  color: #0b0f17;
-  box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.55);
-  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
-    filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+@layer components {
+  .btn-gold-shimmer {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #e7c96e 0%, #d4af37 48%, #c09322 100%);
+    color: #0b0f17;
+    box-shadow: 0 8px 24px -8px rgba(212, 175, 55, 0.55);
+    transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      filter 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
 
-.btn-gold-shimmer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    110deg,
-    transparent 20%,
-    rgba(255, 252, 235, 0.55) 50%,
-    transparent 80%
-  );
-  transform: translateX(-120%);
-  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
-  pointer-events: none;
-}
+  .btn-gold-shimmer::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      110deg,
+      transparent 20%,
+      rgba(255, 252, 235, 0.55) 50%,
+      transparent 80%
+    );
+    transform: translateX(-120%);
+    transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
 
-.btn-gold-shimmer:hover {
-  transform: translateY(-1px);
-  filter: brightness(1.05);
-  box-shadow: 0 14px 30px -10px rgba(212, 175, 55, 0.72);
-}
+  .btn-gold-shimmer:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 14px 30px -10px rgba(212, 175, 55, 0.72);
+  }
 
-.btn-gold-shimmer:hover::after {
-  transform: translateX(120%);
+  .btn-gold-shimmer:hover::after {
+    transform: translateX(120%);
+  }
 }
 
 /* Elevated gallery card interaction */
@@ -211,13 +213,5 @@
   }
   .btn-gold-shimmer::after {
     display: none;
-  }
-}
-
-@layer base {
-  a[data-nav] {
-    display: inline-block;
-    align-content: center;
-    text-align: center;
   }
 }

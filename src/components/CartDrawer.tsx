@@ -158,7 +158,7 @@ export function CartDrawer({
               Quote Bag &amp; Checkout
             </h2>
             <p className="text-xs text-slate-300">
-              AUD pricing · Bank Transfer &amp; PayID
+              AUD pricing · Bank Transfer, PayID, BTC &amp; USDT
             </p>
           </div>
           <button

@@ -18,8 +18,7 @@
     "jsx": "react-jsx",
     "incremental": true,
     "types": [
-      "node",
-      "google.maps"
+      "node"
     ],
     "plugins": [
       {

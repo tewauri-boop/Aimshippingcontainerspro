@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { ContainerProduct, DepotLocation } from '../types';
 import { buildQuickProductWhatsAppMessage, buildWhatsAppUrl, formatAud } from '../utils/orders';
 import { SafeImage } from './SafeImage';
-import { linkProps } from '../utils/routes';
 
 interface ProductDetailViewProps {
   product: ContainerProduct;
@@ -73,8 +72,9 @@ export function ProductDetailView({
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
-      <a
-        {...linkProps({ name: 'shop' }, () => onBackToShop())}
+      <button
+        type="button"
+        onClick={onBackToShop}
         className="inline-flex items-center gap-2 text-sm font-bold text-slate-800 hover:text-[#8C6A1D] mb-8 transition-colors"
       >
         <ArrowLeft className="w-4 h-4" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function ProductDetailView({
             ? 'Back to Equipment Catalog'
             : 'Back to Container Catalog'}
         </span>
-      </a>
+      </button>
 
       {/* Contiguous Purchase Module: Sticky Gallery Left, Purchase Controls Right */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -270,8 +270,9 @@ export function ProductDetailView({
           {/* Primary Purchase or Custom Quote Controls */}
           {isQuoteVariant ? (
             <div className="space-y-3 pt-1">
-              <a
-                {...linkProps({ name: 'contact' }, () => onGoToContact())}
+              <button
+                type="button"
+                onClick={onGoToContact}
                 className="btn-gold-shimmer w-full h-11 px-5 text-sm font-bold rounded-md inline-flex items-center justify-center gap-2 whitespace-nowrap"
               >
                 <span>
@@ -279,7 +280,7 @@ export function ProductDetailView({
                     ? 'Get a Quote (Granny Flat / Tiny Home)'
                     : 'Get a Quote — Request Current Pricing'}
                 </span>
-              </a>
+              </button>
               <a
                 href={whatsappDirectUrl}
                 target="_blank"
@@ -340,18 +341,19 @@ export function ProductDetailView({
                   <MessageCircle className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
                   <span>WhatsApp (Fastest)</span>
                 </a>
-                <a
-                  {...linkProps({ name: 'finance' }, () => onGoToFinance())}
+                <button
+                  type="button"
+                  onClick={onGoToFinance}
                   className="h-11 px-4 text-xs font-semibold text-slate-700 border border-slate-300 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center whitespace-nowrap"
                 >
                   Estimate Finance
-                </a>
+                </button>
               </div>
             </>
           )}
 
           <div className="pt-4 border-t border-slate-200 text-xs font-bold text-slate-700 space-y-1">
-            <p>Payment accepted: Bank Transfer, PayID</p>
+            <p>Payment accepted: Bank Transfer, PayID, BTC, USDT</p>
             <p>Tilt-tray &amp; side-loader delivery arranged nationwide across Australia.</p>
           </div>
         </div>
