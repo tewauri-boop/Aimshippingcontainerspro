@@ -1,7 +1,12 @@
-import { ArrowLeft, Check, CheckCircle2, MessageCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
+import { ArrowLeft, Check, CheckCircle2, Mail, MessageCircle, Minus, Plus, ShoppingBag } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { ContainerProduct, DepotLocation } from '../types';
-import { buildQuickProductWhatsAppMessage, buildWhatsAppUrl, formatAud } from '../utils/orders';
+import {
+  buildMailtoUrl,
+  buildQuickProductWhatsAppMessage,
+  buildWhatsAppUrl,
+  formatAud,
+} from '../utils/orders';
 import { SafeImage } from './SafeImage';
 
 interface ProductDetailViewProps {
@@ -47,15 +52,19 @@ export function ProductDetailView({
 
   const isQuoteVariant = Boolean(selectedVariant.isQuoteOnly || product.isQuoteOnly);
 
-  const whatsappDirectUrl = buildWhatsAppUrl(
-    isQuoteVariant
-      ? `Hello AIMSHIPPINGCONTAINERSPRO, I would like to get a custom quote for: ${product.name} — ${selectedVariant.label} (Dispatch: ${selectedDepot}).`
-      : buildQuickProductWhatsAppMessage({
-          productName: product.name,
-          variantLabel: selectedVariant.label,
-          depot: selectedDepot,
-          priceAud: selectedVariant.priceAud,
-        })
+  const inquiryMessage = isQuoteVariant
+    ? `Hello AIMSHIPPINGCONTAINERSPRO, I would like to get a custom quote for: ${product.name} — ${selectedVariant.label} (Dispatch: ${selectedDepot}).`
+    : buildQuickProductWhatsAppMessage({
+        productName: product.name,
+        variantLabel: selectedVariant.label,
+        depot: selectedDepot,
+        priceAud: selectedVariant.priceAud,
+      });
+
+  const whatsappDirectUrl = buildWhatsAppUrl(inquiryMessage);
+  const emailDirectUrl = buildMailtoUrl(
+    `${isQuoteVariant ? 'Custom Quote' : 'Product Inquiry'}: ${product.name} (${selectedVariant.label})`,
+    inquiryMessage
   );
 
   const specRows = product.specOverrides || [
@@ -281,15 +290,24 @@ export function ProductDetailView({
                     : 'Get a Quote — Request Current Pricing'}
                 </span>
               </button>
-              <a
-                href={whatsappDirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full h-11 px-4 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
-              >
-                <MessageCircle className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
-                <span>WhatsApp Quote (Fastest Response)</span>
-              </a>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <a
+                  href={whatsappDirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-11 px-4 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
+                  <span>WhatsApp Quote</span>
+                </a>
+                <a
+                  href={emailDirectUrl}
+                  className="h-11 px-4 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                >
+                  <Mail className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
+                  <span>Email Quote</span>
+                </a>
+              </div>
             </div>
           ) : (
             <>
@@ -331,20 +349,27 @@ export function ProductDetailView({
                 </button>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <a
                   href={whatsappDirectUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="h-11 px-4 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
+                  className="h-11 px-3 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
-                  <span>WhatsApp (Fastest)</span>
+                  <MessageCircle className="w-4 h-4 text-[#8C6A1D] shrink-0" aria-hidden="true" />
+                  <span>WhatsApp</span>
+                </a>
+                <a
+                  href={emailDirectUrl}
+                  className="h-11 px-3 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center gap-1.5 whitespace-nowrap"
+                >
+                  <Mail className="w-4 h-4 text-[#8C6A1D] shrink-0" aria-hidden="true" />
+                  <span>Email Sales</span>
                 </a>
                 <button
                   type="button"
                   onClick={onGoToFinance}
-                  className="h-11 px-4 text-xs font-semibold text-slate-700 border border-slate-300 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center whitespace-nowrap"
+                  className="h-11 px-3 text-xs font-semibold text-slate-700 border border-slate-300 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center justify-center whitespace-nowrap"
                 >
                   Estimate Finance
                 </button>

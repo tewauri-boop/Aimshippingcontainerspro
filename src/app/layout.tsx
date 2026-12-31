@@ -10,22 +10,43 @@ const SITE_KEYWORDS =
   'shipping containers for sale, buy shipping container, buy a shipping container, buying a shipping container, how much does a shipping container cost, cost of shipping container, shipping container sizes australia, 10ft shipping container for sale, buy 10ft shipping containers, 20ft shipping container, 20ft shipping container for sale, 40ft shipping container for sale, buy 40 foot shipping containers, 40ft shipping container price australia, used shipping containers for sale, second hand shipping containers for sale, shipping container is for sale, shipping containers for sale brisbane, buy shipping container brisbane, 10ft refrigerated container australia, 10ft reefer container for sale, thermo king reefer container australia, portable cold room container, cold storage container perth melbourne brisbane sydney adelaide, 20ft container swimming pool australia, shipping container pool for sale australia, container pool price australia, above ground container pool, plunge pool shipping container, 20ft shipping container office australia, 20 foot office in refurbished shipping container, air conditioned container office, 20ft high cube fixed glazing observation container, shipping container gatehouse australia, weighbridge control room container, 20ft mobile office container with trailer australia, towable shipping container office, trailer mounted site office, container homes, containers at home, shipping container homes, container home shipping, container home, container homes for sale, designs for shipping container homes, shipping container home designs and plans, shipping container homes australia, 3 bedroom shipping container homes australia, transportable buildings, transportable building, transportable buildings for sale, transportable buildings perth, transportable buildings perth wa, transportable buildings brisbane, transportable buildings qld, transportable buildings queensland, transportable buildings australia, portable building transport, portable building transport near me, forklift attachments, forklift attachments for sale, attachments for forklifts, forklift jib attachments, forklift jib attachment, jib attachment forklift, forklift lifting jib attachment, forklift tow ball attachment, jib attachment for forklift, forklift jib attachment for sale, loading ramps, aluminium loading ramps, aluminium loading ramp, loading ramps aluminum, loading dock ramps, cattle loading ramp, loading ramps bunnings, bunnings loading ramps, ute canopy black 1500, 9 cubic meter skip bin walk in door, 1 ton electric forklift sideshift, portable site toilet hdpe';
 
 const SITE_BASE_URL = (() => {
-  if (process.env.NEXT_PUBLIC_SITE_URL) return process.env.NEXT_PUBLIC_SITE_URL;
-  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
-    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`;
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, '');
   }
-  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/+$/, '')}`;
+  }
+  if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL.replace(/\/+$/, '')}`;
   if (process.env.APP_URL && /^https?:\/\//.test(process.env.APP_URL)) {
-    return process.env.APP_URL;
+    return process.env.APP_URL.replace(/\/+$/, '');
   }
   return 'http://localhost:3000';
 })();
+
+const GOOGLE_SITE_VERIFICATION = (
+  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
+  process.env.GOOGLE_SITE_VERIFICATION ||
+  ''
+).trim();
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_BASE_URL),
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
   keywords: SITE_KEYWORDS,
+  alternates: {
+    canonical: '/',
+    languages: {
+      'en-AU': '/',
+    },
+  },
+  ...(GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
   robots: {
     index: true,
     follow: true,
@@ -40,6 +61,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'en_AU',
+    url: '/',
     siteName: 'AIMSHIPPINGCONTAINERSPRO',
     title:
       'Shipping Containers, Container Homes, Transportable Buildings & Forklift Attachments Australia | AIMSHIPPINGCONTAINERSPRO',
@@ -72,7 +94,8 @@ const STRUCTURED_DATA = {
   '@graph': [
     {
       '@type': 'WebSite',
-      '@id': '#website',
+      '@id': `${SITE_BASE_URL}/#website`,
+      url: SITE_BASE_URL,
       name: 'AIMSHIPPINGCONTAINERSPRO',
       inLanguage: 'en-AU',
       keywords:
@@ -81,13 +104,15 @@ const STRUCTURED_DATA = {
         'Australian marketplace for shipping containers for sale (5ft–40ft), container homes & 3-bedroom designs ($19,900–$29,900), transportable buildings Perth WA, Brisbane & QLD w/ portable building transport, forklift jib & towball attachments ($600+), aluminium & loading dock ramps ($590+), Ute Canopies ($2,000), 9m³ Skip Bins ($3,450) & 1T Electric Forklifts ($11,500) inc. GST.',
       potentialAction: {
         '@type': 'SearchAction',
-        target: '/shop?q={search_term_string}',
+        target: `${SITE_BASE_URL}/shop?q={search_term_string}`,
         'query-input': 'required name=search_term_string',
       },
     },
     {
       '@type': 'Store',
-      '@id': '#store',
+      '@id': `${SITE_BASE_URL}/#store`,
+      url: SITE_BASE_URL,
+      logo: `${SITE_BASE_URL}/src/assets/images/aim_logo_emblem_1798679295947.jpg`,
       name: 'AIM SHIPPING CONTAINERS PRO',
       legalName: 'AIM SHIPPING CONTAINERS PRO',
       taxID: '52 861 734 813',
@@ -144,12 +169,12 @@ const STRUCTURED_DATA = {
       currenciesAccepted: 'AUD',
       priceRange: 'A$24.20/wk - A$29,900 inc. GST',
       paymentAccepted: 'Bank Transfer, PayID, BTC, USDT',
-      email: 'aimshippingcontainerproau@gmail.com',
+      email: 'sales@aimshippingcontainerspro.com',
       telephone: '+61401667279',
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'sales',
-        email: 'aimshippingcontainerproau@gmail.com',
+        email: 'sales@aimshippingcontainerspro.com',
         telephone: '+61401667279',
         areaServed: 'AU',
         availableLanguage: 'en-AU',
@@ -164,7 +189,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'New 20ft One-Trip Shipping Container for Sale ($5,500 inc GST)',
               sku: 'AIM-20GP-NEW',
-              image: '/assets/aistudio/20ft1_933b04b0.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/20ft1_933b04b0.jpeg`,
               category: 'New Shipping Containers',
             },
             price: '5500',
@@ -178,7 +203,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '5ft Mini Container – Site Storage / Shed ($2,200 inc GST)',
               sku: 'AIM-5MINI-SHED',
-              image: '/assets/aistudio/5ft1_6ef10a8c.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/5ft1_6ef10a8c.jpeg`,
               category: '5ft Mini Containers',
             },
             price: '2200',
@@ -192,7 +217,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'New 9ft Mini Container with Door and Window ($3,000 inc GST)',
               sku: 'AIM-9MINI-DW',
-              image: '/assets/aistudio/9ft1_e6eb9942.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/9ft1_e6eb9942.jpeg`,
               category: '9ft Mini Containers',
             },
             price: '3000',
@@ -206,7 +231,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '10ft New One-Trip Small Storage Shipping Container ($4,300 inc GST)',
               sku: 'AIM-10GP-NEW',
-              image: '/src/assets/images/container_10ft_studio_1796595526694.jpg',
+              image: `${SITE_BASE_URL}/src/assets/images/container_10ft_studio_1796595526694.jpg`,
               category: '10ft Containers',
             },
             price: '4300',
@@ -220,7 +245,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'New 12ft Mini Container with Roller Door ($5,200 inc GST)',
               sku: 'AIM-12MINI-RD',
-              image: '/assets/aistudio/12ft1_f83205ba.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/12ft1_f83205ba.jpeg`,
               category: '12ft Mini Containers',
             },
             price: '5200',
@@ -234,7 +259,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '40ft New High Cube Shipping Container for Sale ($7,500 inc GST)',
               sku: 'AIM-40HC-NEW',
-              image: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_03.42.12_70a9018b.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/WhatsApp_Image_2026-12-11_at_03.42.12_70a9018b.jpeg`,
               category: '40ft Containers',
             },
             price: '7500',
@@ -248,7 +273,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'Shipping Container Hire & Rental (10ft $24.20/wk, 20ft $29.70/wk, 40ft $46.20/wk inc. GST)',
               sku: 'AIM-HIRE-10FT',
-              image: '/assets/aistudio/cont_rentals_6bbce8eb.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/cont_rentals_6bbce8eb.jpeg`,
               category: 'Container Hire',
             },
             price: '24.20',
@@ -261,7 +286,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'Container Homes, Granny Flats & Cabins (20ft $19,900 · 40ft 1-Bedroom $29,900 inc. GST)',
               sku: 'AIM-HOME-40',
-              image: '/assets/aistudio/deluxe_ac1_fbaeaa71.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/deluxe_ac1_fbaeaa71.jpeg`,
               category: 'Container Homes',
             },
             price: '19900',
@@ -275,7 +300,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'Ute Canopy – Black – 1500 Size (1770W x 1500L x 860mmH · $2,000 inc. GST · 1200–2100mm Sizes)',
               sku: 'AIM-UTE-CANOPY-1500',
-              image: '/assets/aistudio/toolbox2_c4fbc702.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/toolbox2_c4fbc702.jpeg`,
               category: 'Forklift Attachments',
             },
             price: '2000',
@@ -289,7 +314,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '9 Cubic Meter Skip Bin with Walk-In Door (4m³ – 12m³ Marrell Style · $3,450 inc. GST)',
               sku: 'AIM-SKIP-9M3-WLK',
-              image: '/assets/aistudio/skip_a2f31b6a.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/skip_a2f31b6a.jpeg`,
               category: 'Forklift Attachments',
             },
             price: '3450',
@@ -303,7 +328,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '1 Ton Electric Forklift with SideShift (60V/120Ah AC Drive · $11,500 inc. GST)',
               sku: 'AIM-FL-1T-ELEC',
-              image: '/assets/aistudio/carlift2_6523abb8.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/carlift2_6523abb8.jpeg`,
               category: 'Forklift Attachments',
             },
             price: '11500',
@@ -317,7 +342,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'Aluminium Loading Ramps (2000kg – 6000kg · $590–$1,690 inc. GST)',
               sku: 'AIM-RAMP-ALU',
-              image: '/assets/aistudio/ramps1_cae545b2.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/ramps1_cae545b2.jpeg`,
               category: 'Forklift Attachments',
             },
             price: '590',
@@ -331,7 +356,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'Forklift Container Loading Ramps ($990+), Tyne Slippers ($385+), Crane ($1,200), Jibs ($600+), Man Cage ($990), Tipping Bin ($1,299) & Sweepers ($249)',
               sku: 'AIM-FL-CRANE',
-              image: '/assets/aistudio/forklift2_1ef4a368.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/forklift2_1ef4a368.jpeg`,
               category: 'Forklift Attachments',
             },
             price: '249',
@@ -345,7 +370,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: 'Portable Site Toilet – HDPE ($2,100 inc. GST), Double Toilet ($5,500), Office Site ($7,500), Glass Pods ($16,500) & Dongas ($13,750+)',
               sku: 'AIM-TB-HDPE-WC',
-              image: '/assets/aistudio/toilet_32b84679.jpeg',
+              image: `${SITE_BASE_URL}/assets/aistudio/toilet_32b84679.jpeg`,
               category: 'Transportable Buildings',
             },
             price: '2100',
@@ -359,7 +384,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '10ft Refrigerated Containers – Reefers ($5,000 inc. GST)',
               sku: 'AIM-10RF-TK',
-              image: '/assets/aistudio/10ft-reefer2_e48f8337.jpg',
+              image: `${SITE_BASE_URL}/assets/aistudio/10ft-reefer2_e48f8337.jpg`,
               category: '10ft Containers',
             },
             price: '5000',
@@ -373,7 +398,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '20Ft Container Swimming Pool ($6,500 inc. GST)',
               sku: 'AIM-20FT-POOL',
-              image: '/assets/aistudio/20Ft-Container-Swimming-Pools_ed515fc5.webp',
+              image: `${SITE_BASE_URL}/assets/aistudio/20Ft-Container-Swimming-Pools_ed515fc5.webp`,
               category: '20ft Containers',
             },
             price: '6500',
@@ -387,7 +412,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '20 Foot Office in Refurbished Shipping Container ($7,000 inc. GST)',
               sku: 'AIM-20FT-OFFICE-RFB',
-              image: '/assets/aistudio/20-foot-office-in-refurbished-shipping-container13_cbf32ecc.webp',
+              image: `${SITE_BASE_URL}/assets/aistudio/20-foot-office-in-refurbished-shipping-container13_cbf32ecc.webp`,
               category: 'Transportable Buildings',
             },
             price: '7000',
@@ -401,7 +426,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '20ft High Cube Fixed Glazing Observation Container ($6,200 inc. GST)',
               sku: 'AIM-20HC-OBS',
-              image: '/assets/aistudio/20ft-High-Cube-Observation-Container4_18adca88.jpg',
+              image: `${SITE_BASE_URL}/assets/aistudio/20ft-High-Cube-Observation-Container4_18adca88.jpg`,
               category: 'Transportable Buildings',
             },
             price: '6200',
@@ -415,7 +440,7 @@ const STRUCTURED_DATA = {
               '@type': 'Product',
               name: '20ft Mobile Office Container With Trailer ($8,000 inc. GST)',
               sku: 'AIM-20FT-MOB-TRL',
-              image: '/assets/aistudio/20ft-Mobile-Office-Container-With-Trailer1_1c26075d.jpg',
+              image: `${SITE_BASE_URL}/assets/aistudio/20ft-Mobile-Office-Container-With-Trailer1_1c26075d.jpg`,
               category: 'Transportable Buildings',
             },
             price: '8000',
@@ -428,7 +453,7 @@ const STRUCTURED_DATA = {
     },
     {
       '@type': 'FAQPage',
-      '@id': '#faq',
+      '@id': `${SITE_BASE_URL}/#faq`,
       mainEntity: [
         {
           '@type': 'Question',
@@ -475,6 +500,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en-AU">
       <head>
         <link rel="icon" type="image/svg+xml" href={FAVICON_DATA_URI} />
+        <link
+          rel="apple-touch-icon"
+          href="/src/assets/images/aim_logo_emblem_1798679295947.jpg"
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link

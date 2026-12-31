@@ -1,4 +1,4 @@
-import { ArrowRight, CheckCircle2, ExternalLink, MessageCircle, Search } from 'lucide-react';
+import { ArrowRight, CheckCircle2, ExternalLink, Mail, MessageCircle, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import {
   BUSINESS_INFO,
@@ -13,7 +13,7 @@ import {
   DepotLocation,
   SubcategoryId,
 } from '../types';
-import { buildWhatsAppUrl } from '../utils/orders';
+import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
 import { ProductCard } from './ProductCard';
 import { SafeImage } from './SafeImage';
 
@@ -281,6 +281,16 @@ export function ShopCatalogView({
               >
                 <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
                 <span>WhatsApp (Fastest Response)</span>
+              </a>
+              <a
+                href={buildMailtoUrl(
+                  'Bulk Fleet & Delivery Rate Inquiry',
+                  'Hello AIMSHIPPINGCONTAINERSPRO,\n\nI would like current stock pricing and transport delivery rates.'
+                )}
+                className="w-full h-10 px-4 text-xs font-semibold text-[#F0D78C] border border-[#D4AF37]/50 hover:bg-white/10 rounded-md inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span className="truncate">{BUSINESS_INFO.email}</span>
               </a>
             </div>
           </aside>

@@ -42,27 +42,14 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
           onClick={() => handleNav({ name: 'home' })}
           className="flex items-center gap-3 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] rounded-sm group"
         >
-          <svg
-            width="32"
-            height="24"
-            viewBox="0 0 32 24"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-            className="shrink-0 transition-transform duration-200 group-hover:scale-105"
-          >
-            <rect
-              x="1"
-              y="1"
-              width="30"
-              height="22"
-              rx="3"
-              fill="#121A26"
-              stroke="#D4AF37"
-              strokeWidth="1.5"
-            />
-            <path d="M8 5v14M13.3 5v14M18.6 5v14M24 5v14" stroke="#F0D78C" strokeWidth="1.5" />
-          </svg>
+          <img
+            src="/src/assets/images/aim_logo_emblem_1798679295947.jpg"
+            alt="AIM Shipping Containers emblem"
+            width={36}
+            height={36}
+            referrerPolicy="no-referrer"
+            className="w-9 h-9 rounded-[4px] object-cover border border-[#D4AF37]/40 shrink-0 transition-transform duration-200 group-hover:scale-105"
+          />
           <span className="font-display font-extrabold text-sm sm:text-base tracking-wide text-white whitespace-nowrap shrink-0">
             AIM <span className="text-gold-gradient font-bold">Shipping Containers</span>
           </span>

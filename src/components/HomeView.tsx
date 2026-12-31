@@ -3,6 +3,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
+  Mail,
   MessageCircle,
   ShieldCheck,
 } from 'lucide-react';
@@ -16,7 +17,12 @@ import {
   HERO_SLIDESHOW_IMAGES,
 } from '../data/catalog';
 import { CategoryId, DepotLocation, PageRoute } from '../types';
-import { buildQuickProductWhatsAppMessage, buildWhatsAppUrl, formatAud } from '../utils/orders';
+import {
+  buildMailtoUrl,
+  buildQuickProductWhatsAppMessage,
+  buildWhatsAppUrl,
+  formatAud,
+} from '../utils/orders';
 import { CollectionSlideItem, CollectionSlideshow } from './CollectionSlideshow';
 import { LocationMapSection } from './LocationMapSection';
 import { SafeImage } from './SafeImage';
@@ -83,15 +89,18 @@ export function HomeView({ onNavigate }: HomeViewProps) {
     if (firstMatch) setHeroProductId(firstMatch.id);
   };
 
-  const heroWhatsAppUrl = buildWhatsAppUrl(
-    selectedHeroProduct.isQuoteOnly
-      ? `Hello AIMSHIPPINGCONTAINERSPRO, I would like a custom quote for ${selectedHeroProduct.name} from ${heroDepot}.`
-      : buildQuickProductWhatsAppMessage({
-          productName: selectedHeroProduct.name,
-          variantLabel: selectedHeroProduct.variants[0].label,
-          depot: heroDepot,
-          priceAud: selectedHeroProduct.priceAud,
-        })
+  const heroInquiryMessage = selectedHeroProduct.isQuoteOnly
+    ? `Hello AIMSHIPPINGCONTAINERSPRO, I would like a custom quote for ${selectedHeroProduct.name} from ${heroDepot}.`
+    : buildQuickProductWhatsAppMessage({
+        productName: selectedHeroProduct.name,
+        variantLabel: selectedHeroProduct.variants[0].label,
+        depot: heroDepot,
+        priceAud: selectedHeroProduct.priceAud,
+      });
+  const heroWhatsAppUrl = buildWhatsAppUrl(heroInquiryMessage);
+  const heroEmailUrl = buildMailtoUrl(
+    `Quote Request: ${selectedHeroProduct.name} (${heroDepot})`,
+    heroInquiryMessage
   );
 
   return (
@@ -351,6 +360,13 @@ export function HomeView({ onNavigate }: HomeViewProps) {
                   <span>WhatsApp · Fastest</span>
                 </a>
               </div>
+              <a
+                href={heroEmailUrl}
+                className="w-full h-9 px-3 text-xs font-semibold text-[#F0D78C] border border-[#D4AF37]/40 hover:bg-white/10 rounded-md inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <Mail className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="truncate">Email Quote: {BUSINESS_INFO.email}</span>
+              </a>
             </div>
           </div>
 

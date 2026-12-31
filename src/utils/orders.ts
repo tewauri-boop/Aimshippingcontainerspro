@@ -88,6 +88,14 @@ export function buildWhatsAppUrl(message: string): string {
   return `https://wa.me/${BUSINESS_INFO.whatsappDigits}?text=${encodeURIComponent(message)}`;
 }
 
+export function buildMailtoUrl(subject: string, body?: string): string {
+  const params = new URLSearchParams();
+  if (subject) params.set('subject', subject);
+  if (body) params.set('body', body);
+  const query = params.toString().replace(/\+/g, '%20');
+  return `mailto:${BUSINESS_INFO.email}${query ? `?${query}` : ''}`;
+}
+
 export function buildOrderWhatsAppMessage(params: {
   orderNumber: string;
   items: CartItem[];

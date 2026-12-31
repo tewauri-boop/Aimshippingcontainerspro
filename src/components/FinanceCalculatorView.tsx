@@ -1,7 +1,7 @@
-import { MessageCircle } from 'lucide-react';
+import { Mail, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
-import { CONTAINER_PRODUCTS } from '../data/catalog';
-import { buildWhatsAppUrl, formatAud } from '../utils/orders';
+import { BUSINESS_INFO, CONTAINER_PRODUCTS } from '../data/catalog';
+import { buildMailtoUrl, buildWhatsAppUrl, formatAud } from '../utils/orders';
 
 const FINANCE_ELIGIBLE_PRODUCTS = CONTAINER_PRODUCTS.filter(
   (p) => !p.isQuoteOnly && p.categoryId !== 'container-hire' && p.priceAud > 0
@@ -213,15 +213,27 @@ export function FinanceCalculatorView() {
             </div>
           </dl>
 
-          <a
-            href={buildWhatsAppUrl(whatsappMessage)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-gold-shimmer w-full h-11 px-4 text-sm font-bold rounded-md inline-flex items-center justify-center gap-2"
-          >
-            <MessageCircle className="w-4 h-4" aria-hidden="true" />
-            <span>WhatsApp Quote (Fastest Response)</span>
-          </a>
+          <div className="space-y-2.5">
+            <a
+              href={buildWhatsAppUrl(whatsappMessage)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-gold-shimmer w-full h-11 px-4 text-sm font-bold rounded-md inline-flex items-center justify-center gap-2"
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              <span>WhatsApp Quote (Fastest Response)</span>
+            </a>
+            <a
+              href={buildMailtoUrl(
+                `Finance Quote Inquiry — ${selectedProduct ? selectedProduct.name : 'Custom Unit'}`,
+                whatsappMessage
+              )}
+              className="w-full h-11 px-4 text-sm font-semibold text-[#F0D78C] border border-[#D4AF37]/50 hover:bg-white/10 rounded-md inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <Mail className="w-4 h-4" aria-hidden="true" />
+              <span>Email Quote ({BUSINESS_INFO.email})</span>
+            </a>
+          </div>
 
           <p className="text-xs text-slate-400 leading-relaxed">
             Figures shown are indicative estimates only and exclude delivery fees, GST adjustments,

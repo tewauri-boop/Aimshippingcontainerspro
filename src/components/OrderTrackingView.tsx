@@ -1,8 +1,8 @@
-import { CheckCircle2, FileText, Mail, PackageCheck, Search, Truck } from 'lucide-react';
+import { CheckCircle2, FileText, Mail, MessageCircle, PackageCheck, Search, Truck } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { OrderRecord } from '../types';
-import { formatAud } from '../utils/orders';
+import { buildMailtoUrl, buildWhatsAppUrl, formatAud } from '../utils/orders';
 
 interface OrderTrackingViewProps {
   orders: OrderRecord[];
@@ -74,32 +74,35 @@ export function OrderTrackingView({
 
   const activeStageIdx = activeOrder ? ORDER_STAGES.indexOf(activeOrder.status) : -1;
 
-  const trackingMailtoUrl = activeOrder
-    ? `mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
-        `Order Tracking Inquiry: ${activeOrder.orderNumber} (INV-${activeOrder.orderNumber})`
-      )}&body=${encodeURIComponent(
-        [
-          `Hello ${BUSINESS_INFO.brandName},`,
-          ``,
-          `I am checking on the following order:`,
-          `Order Reference: ${activeOrder.orderNumber}`,
-          `Invoice Reference: INV-${activeOrder.orderNumber}`,
-          `Customer: ${activeOrder.customerName}`,
-          `Destination: ${activeOrder.deliverySuburb} ${activeOrder.deliveryPostcode}`.trim(),
-          `Current Stage: ${activeOrder.status}`,
-          `Payment Method: ${activeOrder.paymentMethod}`,
-          ``,
-          `Items:`,
-          ...activeOrder.items.map(
-            (i) => `- ${i.quantity}x ${i.name} (${i.variantLabel}) | Depot: ${i.depot}`
-          ),
-          ``,
-          `Subtotal (AUD): ${formatAud(activeOrder.subtotalAud)}`,
-        ].join('\n')
-      )}`
-    : `mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
-        `Order Tracking Inquiry${query.trim() ? `: ${query.trim()}` : ''}`
-      )}`;
+  const trackingSummaryText = activeOrder
+    ? [
+        `Hello ${BUSINESS_INFO.brandName},`,
+        ``,
+        `I am checking on the following order:`,
+        `Order Reference: ${activeOrder.orderNumber}`,
+        `Invoice Reference: INV-${activeOrder.orderNumber}`,
+        `Customer: ${activeOrder.customerName}`,
+        `Destination: ${activeOrder.deliverySuburb} ${activeOrder.deliveryPostcode}`.trim(),
+        `Current Stage: ${activeOrder.status}`,
+        `Payment Method: ${activeOrder.paymentMethod}`,
+        ``,
+        `Items:`,
+        ...activeOrder.items.map(
+          (i) => `- ${i.quantity}x ${i.name} (${i.variantLabel}) | Depot: ${i.depot}`
+        ),
+        ``,
+        `Subtotal (AUD): ${formatAud(activeOrder.subtotalAud)}`,
+      ].join('\n')
+    : `Hello ${BUSINESS_INFO.brandName}, I am checking on an order${query.trim() ? `: ${query.trim()}` : ''}.`;
+
+  const trackingMailtoUrl = buildMailtoUrl(
+    activeOrder
+      ? `Order Tracking Inquiry: ${activeOrder.orderNumber} (INV-${activeOrder.orderNumber})`
+      : `Order Tracking Inquiry${query.trim() ? `: ${query.trim()}` : ''}`,
+    trackingSummaryText
+  );
+
+  const trackingWhatsAppUrl = buildWhatsAppUrl(trackingSummaryText);
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
@@ -177,7 +180,16 @@ export function OrderTrackingView({
             >
               {BUSINESS_INFO.email}
             </a>
-            , or contact our dispatch desk via WhatsApp {BUSINESS_INFO.whatsappDisplay} (fastest response).
+            , or contact our dispatch desk via{' '}
+            <a
+              href={trackingWhatsAppUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
+            >
+              WhatsApp {BUSINESS_INFO.whatsappDisplay}
+            </a>{' '}
+            (fastest response).
           </p>
         </div>
       ) : (
@@ -289,18 +301,29 @@ export function OrderTrackingView({
               </div>
             </div>
 
-            {/* Email Dispatch Footer Link */}
+            {/* Email & WhatsApp Dispatch Footer Links */}
             <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-slate-700">
               <span>
                 Need delivery updates or proof of delivery for {activeOrder.orderNumber}?
               </span>
-              <a
-                href={trackingMailtoUrl}
-                className="inline-flex items-center gap-1.5 text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
-              >
-                <Mail className="w-3.5 h-3.5 text-[#8C6A1D]" aria-hidden="true" />
-                <span>{BUSINESS_INFO.email}</span>
-              </a>
+              <div className="flex flex-wrap items-center gap-4">
+                <a
+                  href={trackingWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
+                >
+                  <MessageCircle className="w-3.5 h-3.5 text-[#8C6A1D]" aria-hidden="true" />
+                  <span>WhatsApp {BUSINESS_INFO.whatsappDisplay}</span>
+                </a>
+                <a
+                  href={trackingMailtoUrl}
+                  className="inline-flex items-center gap-1.5 text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
+                >
+                  <Mail className="w-3.5 h-3.5 text-[#8C6A1D]" aria-hidden="true" />
+                  <span>{BUSINESS_INFO.email}</span>
+                </a>
+              </div>
             </div>
           </div>
         )

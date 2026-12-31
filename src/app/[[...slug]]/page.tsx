@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import App from '../../App';
 import {
   BLOG_ARTICLES,
@@ -10,6 +11,86 @@ import {
 interface CatchAllPageProps {
   params: Promise<{ slug?: string[] }>;
   searchParams: Promise<{ q?: string | string[] }>;
+}
+
+const VALID_CATEGORY_IDS = new Set([
+  'new-containers',
+  'container-homes',
+  'container-hire',
+  'forklift-attachments',
+  'transportable-buildings',
+]);
+
+const VALID_SUBCATEGORY_IDS = new Set([
+  '5ft-new',
+  '9ft-new',
+  '10ft-new',
+  '12ft-new',
+  '20ft-new',
+  '40ft-new',
+  'container-homes-custom',
+  'hire-units',
+  'forklift-ramps-slippers',
+  'forklift-jibs-spreaders',
+  'forklift-cages-bins',
+  'forklift-electric-forklifts',
+  'transportable-offices-pods',
+  'transportable-ablution-donga',
+]);
+
+const SINGLE_SEGMENT_STATIC_ROUTES = new Set([
+  'wholesale',
+  'finance',
+  'track',
+  'about',
+  'faq',
+  'shipping-and-return-policies',
+  'shipping-policy',
+  'refund-policy',
+  'contact',
+]);
+
+function isValidAppRoute(parts: string[]): boolean {
+  if (parts.length === 0) return true;
+  const [head, second, third] = parts;
+
+  // Never allow dot-files / HTML verification probes to fall through as HTTP 200 homepage HTML.
+  if (parts.some((segment) => segment.includes('.'))) {
+    return false;
+  }
+
+  if (parts.length === 1 && (SINGLE_SEGMENT_STATIC_ROUTES.has(head) || isCategorySlug(head))) {
+    return true;
+  }
+
+  if (head === 'shop') {
+    if (parts.length === 1) return true;
+    if (parts.length === 2) {
+      return isCategorySlug(second) || VALID_CATEGORY_IDS.has(second);
+    }
+    if (parts.length === 3) {
+      return VALID_CATEGORY_IDS.has(second) && VALID_SUBCATEGORY_IDS.has(third);
+    }
+    return false;
+  }
+
+  if (head === 'product' && parts.length === 2) {
+    return CONTAINER_PRODUCTS.some((p) => p.slug === second);
+  }
+
+  if (head === 'blog') {
+    if (parts.length === 1) return true;
+    if (parts.length === 2) {
+      return BLOG_ARTICLES.some((a) => a.slug === second);
+    }
+    return false;
+  }
+
+  if (head === 'invoices') {
+    return parts.length === 1 || parts.length === 2;
+  }
+
+  return false;
 }
 
 const STATIC_ROUTE_META: Record<string, { title: string; description: string }> = {
@@ -71,7 +152,15 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
   const parts = resolvedParams?.slug || [];
   if (parts.length === 0) return {};
 
+  if (!isValidAppRoute(parts)) {
+    return {
+      title: 'Page Not Found | AIMSHIPPINGCONTAINERSPRO',
+      robots: { index: false, follow: false },
+    };
+  }
+
   const head = parts[0];
+  const rawPath = `/${parts.join('/')}`;
 
   if (head === 'product' && parts[1]) {
     const product = CONTAINER_PRODUCTS.find((p) => p.slug === parts[1]);
@@ -83,7 +172,12 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
       return {
         title,
         description: product.shortDescription,
+        alternates: {
+          canonical: rawPath,
+          languages: { 'en-AU': rawPath },
+        },
         openGraph: {
+          url: rawPath,
           title,
           description: product.shortDescription,
           images: [{ url: product.image, alt: product.imageAlt }],
@@ -107,11 +201,17 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
   if (categoryCandidate) {
     const cat = getCategoryMetaBySlug(categoryCandidate);
     if (cat) {
+      const canonicalPath = `/${cat.slug}`;
       return {
         title: cat.seoTitle,
         description: cat.seoDescription,
         keywords: cat.targetKeywords,
+        alternates: {
+          canonical: canonicalPath,
+          languages: { 'en-AU': canonicalPath },
+        },
         openGraph: {
+          url: canonicalPath,
           title: cat.seoTitle,
           description: cat.seoDescription,
           images: [{ url: cat.image, alt: cat.imageAlt }],
@@ -133,22 +233,32 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
       return {
         title,
         description: article.excerpt,
-        openGraph: { title, description: article.excerpt },
+        alternates: {
+          canonical: rawPath,
+          languages: { 'en-AU': rawPath },
+        },
+        openGraph: { url: rawPath, title, description: article.excerpt },
       };
     }
   }
 
+  const isPolicyAlias = head === 'shipping-policy' || head === 'refund-policy';
   const staticMeta =
     STATIC_ROUTE_META[head] ||
-    (head === 'shipping-policy' || head === 'refund-policy'
-      ? STATIC_ROUTE_META['shipping-and-return-policies']
-      : undefined);
+    (isPolicyAlias ? STATIC_ROUTE_META['shipping-and-return-policies'] : undefined);
 
   if (staticMeta) {
+    const canonicalPath = isPolicyAlias ? '/shipping-and-return-policies' : rawPath;
+    const isPrivateUtility = head === 'track' || head === 'invoices';
     return {
       title: staticMeta.title,
       description: staticMeta.description,
-      openGraph: { title: staticMeta.title, description: staticMeta.description },
+      alternates: {
+        canonical: canonicalPath,
+        languages: { 'en-AU': canonicalPath },
+      },
+      ...(isPrivateUtility ? { robots: { index: false, follow: false } } : {}),
+      openGraph: { url: canonicalPath, title: staticMeta.title, description: staticMeta.description },
     };
   }
 
@@ -159,6 +269,11 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPag
   const resolvedParams = await params;
   const resolvedSearch = await searchParams;
   const slugParts = resolvedParams?.slug || [];
+
+  if (!isValidAppRoute(slugParts)) {
+    notFound();
+  }
+
   const initialPathname = slugParts.length > 0 ? `/${slugParts.join('/')}` : '/';
   const rawQ = resolvedSearch?.q;
   const initialSearchQuery = Array.isArray(rawQ) ? rawQ[0] || '' : rawQ || '';

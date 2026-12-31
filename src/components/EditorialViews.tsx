@@ -11,7 +11,7 @@ import {
   SHOP_TAXONOMY,
 } from '../data/catalog';
 import { CategorySlug, ContainerProduct, DepotLocation, PageRoute } from '../types';
-import { buildWhatsAppUrl, submitToWeb3Forms } from '../utils/orders';
+import { buildMailtoUrl, buildWhatsAppUrl, submitToWeb3Forms } from '../utils/orders';
 import { LocationMapSection } from './LocationMapSection';
 import { ProductCard } from './ProductCard';
 import { SafeImage } from './SafeImage';
@@ -602,7 +602,7 @@ export function ContactView({
               <div className="flex flex-wrap gap-3">
                 <a
                   href={buildWhatsAppUrl(
-                    `Hello AIMSHIPPINGCONTAINERSPRO, my name is ${name} (Postcode ${postcode}). ${message}`
+                    `Hello AIMSHIPPINGCONTAINERSPRO, my name is ${name} (Email: ${email}, Phone: ${phone}, Postcode ${postcode}). ${message}`
                   )}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -610,6 +610,16 @@ export function ContactView({
                 >
                   <MessageCircle className="w-4 h-4" />
                   <span>Chat on WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    `General Container Inquiry — Postcode ${postcode || 'AU'}`,
+                    `Hello AIMSHIPPINGCONTAINERSPRO,\n\nName: ${name}\nEmail: ${email}\nPhone: ${phone}\nPostcode: ${postcode}\n\n${message}`
+                  )}
+                  className="h-11 px-5 text-sm font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md inline-flex items-center gap-2 transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#8C6A1D]" />
+                  <span>Email Copy</span>
                 </a>
                 <button
                   type="button"

@@ -1,8 +1,8 @@
-import { CheckCircle2, MessageCircle } from 'lucide-react';
+import { CheckCircle2, Mail, MessageCircle } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { DepotLocation, PaymentMethod } from '../types';
-import { buildWhatsAppUrl, submitToWeb3Forms } from '../utils/orders';
+import { buildMailtoUrl, buildWhatsAppUrl, submitToWeb3Forms } from '../utils/orders';
 
 export function WholesaleView() {
   const [companyName, setCompanyName] = useState('');
@@ -97,7 +97,17 @@ export function WholesaleView() {
                   className="btn-gold-shimmer h-11 px-5 text-sm font-bold rounded-md inline-flex items-center gap-2"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Send Summary via WhatsApp</span>
+                  <span>Send via WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    `Wholesale Container Inquiry — ${quantity}x ${unitSize}`,
+                    whatsappText
+                  )}
+                  className="h-11 px-5 text-sm font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md inline-flex items-center gap-2 transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#8C6A1D]" />
+                  <span>Email Summary</span>
                 </a>
                 <button
                   type="button"
@@ -273,7 +283,17 @@ export function WholesaleView() {
                   className="h-11 px-5 text-sm font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md inline-flex items-center justify-center gap-2 transition-colors"
                 >
                   <MessageCircle className="w-4 h-4 text-[#8C6A1D]" />
-                  <span>WhatsApp Desk (Fastest Response)</span>
+                  <span>WhatsApp Desk</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    `Wholesale Container Inquiry — ${quantity}x ${unitSize}`,
+                    whatsappText
+                  )}
+                  className="h-11 px-5 text-sm font-semibold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Mail className="w-4 h-4 text-[#8C6A1D]" />
+                  <span>Email Desk</span>
                 </a>
               </div>
             </form>

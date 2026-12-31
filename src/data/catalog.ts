@@ -20,7 +20,7 @@ export const BUSINESS_INFO = {
   streetAddress: '8 Neil Ct, Tootgarook VIC 3941',
   tagline:
     'New one-trip & mini shipping containers, rental hire, forklift attachments, transportable buildings, and container homes delivered Australia-wide.',
-  email: 'aimshippingcontainerproau@gmail.com',
+  email: 'sales@aimshippingcontainerspro.com',
   whatsappDisplay: '+61 401 667 279',
   whatsappDigits: '61401667279',
   hqLocation: '8 Neil Ct, Tootgarook VIC 3941, Australia',

@@ -18,9 +18,19 @@ export function Footer({ onNavigate }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Column 1: Brand Identity */}
           <div className="space-y-3">
-            <p className="font-display font-extrabold text-lg tracking-wide text-white">
-              AIM <span className="text-gold-gradient font-bold">Shipping Containers</span>
-            </p>
+            <div className="flex items-center gap-3">
+              <img
+                src="/src/assets/images/aim_logo_emblem_1798679295947.jpg"
+                alt="AIM Shipping Containers emblem"
+                width={40}
+                height={40}
+                referrerPolicy="no-referrer"
+                className="w-10 h-10 rounded-[4px] object-cover border border-[#D4AF37]/40 shrink-0"
+              />
+              <p className="font-display font-extrabold text-lg tracking-wide text-white">
+                AIM <span className="text-gold-gradient font-bold">Shipping Containers</span>
+              </p>
+            </div>
             <p className="text-sm text-slate-300/90 leading-relaxed max-w-xs">
               {BUSINESS_INFO.tagline}
             </p>

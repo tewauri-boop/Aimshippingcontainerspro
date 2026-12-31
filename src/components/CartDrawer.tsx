@@ -12,6 +12,7 @@ import { FormEvent, useState } from 'react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { CartItem, OrderRecord, PaymentMethod } from '../types';
 import {
+  buildMailtoUrl,
   buildOrderWhatsAppMessage,
   buildWhatsAppUrl,
   formatAud,
@@ -242,9 +243,41 @@ export function CartDrawer({
                   </button>
                 )}
                 <a
-                  href={`mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
-                    `Order ${confirmedOrder.orderNumber}`
-                  )}`}
+                  href={buildWhatsAppUrl(
+                    buildOrderWhatsAppMessage({
+                      orderNumber: confirmedOrder.orderNumber,
+                      items: confirmedOrder.items,
+                      subtotalAud: confirmedOrder.subtotalAud,
+                      customerName: confirmedOrder.customerName,
+                      customerPhone: confirmedOrder.customerPhone,
+                      deliverySuburb: confirmedOrder.deliverySuburb,
+                      deliveryPostcode: confirmedOrder.deliveryPostcode,
+                      paymentMethod: confirmedOrder.paymentMethod,
+                      notes: confirmedOrder.notes,
+                    })
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="h-11 px-4 text-sm font-bold text-[#0B0F17] border border-[#0B0F17]/25 hover:border-[#C8A24D] hover:bg-white rounded-md inline-flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4 text-[#8C6A1D]" />
+                  <span>WhatsApp Copy</span>
+                </a>
+                <a
+                  href={buildMailtoUrl(
+                    `Order ${confirmedOrder.orderNumber} — ${confirmedOrder.customerName}`,
+                    buildOrderWhatsAppMessage({
+                      orderNumber: confirmedOrder.orderNumber,
+                      items: confirmedOrder.items,
+                      subtotalAud: confirmedOrder.subtotalAud,
+                      customerName: confirmedOrder.customerName,
+                      customerPhone: confirmedOrder.customerPhone,
+                      deliverySuburb: confirmedOrder.deliverySuburb,
+                      deliveryPostcode: confirmedOrder.deliveryPostcode,
+                      paymentMethod: confirmedOrder.paymentMethod,
+                      notes: confirmedOrder.notes,
+                    })
+                  )}
                   className="h-11 px-4 text-sm font-bold text-slate-700 border border-slate-300 hover:bg-white rounded-md inline-flex items-center justify-center gap-2"
                 >
                   <Mail className="w-4 h-4" />

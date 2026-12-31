@@ -1,8 +1,23 @@
-import { CheckCircle2, FilePlus2, Mail, Minus, Plus, Printer, Trash2, Truck } from 'lucide-react';
+import {
+  CheckCircle2,
+  FilePlus2,
+  Mail,
+  MessageCircle,
+  Minus,
+  Plus,
+  Printer,
+  Trash2,
+  Truck,
+} from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BUSINESS_INFO, CONTAINER_PRODUCTS } from '../data/catalog';
 import { CartItem, ContainerProduct, DepotLocation, OrderRecord, PaymentMethod } from '../types';
-import { formatAud, submitToWeb3Forms } from '../utils/orders';
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  formatAud,
+  submitToWeb3Forms,
+} from '../utils/orders';
 
 interface TaxInvoiceViewProps {
   orders: OrderRecord[];
@@ -60,32 +75,15 @@ function buildCartItemFromProduct(
 function BrandInvoiceLogo() {
   return (
     <div className="flex items-center gap-3.5">
-      <div
-        className="w-14 h-11 rounded-md bg-[#0B0F17] border-2 border-[#D4AF37] flex items-center justify-center shrink-0"
+      <img
+        src="/src/assets/images/aim_logo_emblem_1798679295947.jpg"
+        alt="AIM Shipping Containers logo"
+        width={52}
+        height={52}
+        referrerPolicy="no-referrer"
+        className="w-13 h-13 rounded-md object-cover border-2 border-[#D4AF37] shrink-0"
         style={{ printColorAdjust: 'exact', WebkitPrintColorAdjust: 'exact' }}
-      >
-        <svg
-          width="42"
-          height="30"
-          viewBox="0 0 32 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label="AIM Shipping Containers logo"
-        >
-          <rect
-            x="1"
-            y="1"
-            width="30"
-            height="22"
-            rx="3"
-            fill="#121A26"
-            stroke="#D4AF37"
-            strokeWidth="1.6"
-          />
-          <path d="M8 5v14M13.3 5v14M18.6 5v14M24 5v14" stroke="#F0D78C" strokeWidth="1.6" />
-        </svg>
-      </div>
+      />
       <div className="leading-tight">
         <p className="font-display font-black text-xl sm:text-2xl text-[#0B0F17] tracking-tight">
           {BUSINESS_INFO.brandName}
@@ -311,37 +309,45 @@ export function TaxInvoiceView({
     : Math.round(rawOrderAmount * 0.1 * 100) / 100;
   const subtotalExGstAud = Math.round((totalAud - gstAud) * 100) / 100;
 
+  const invoiceSummaryText = activeOrder
+    ? [
+        `Hello ${BUSINESS_INFO.brandName},`,
+        ``,
+        `Tax Invoice: INV-${activeOrder.orderNumber}`,
+        `Order Reference: ${activeOrder.orderNumber}`,
+        `Customer: ${activeOrder.customerName}`,
+        `Customer Email: ${activeOrder.customerEmail}`,
+        `Customer Phone: ${activeOrder.customerPhone}`,
+        `Delivery: ${activeOrder.deliverySuburb} ${activeOrder.deliveryPostcode}`.trim(),
+        `Payment Rail: ${activeOrder.paymentMethod}`,
+        `Status: ${activeOrder.status}`,
+        ``,
+        `Items:`,
+        ...activeOrder.items.map(
+          (i) =>
+            `- ${i.quantity}x ${i.name} (${i.variantLabel}) | Depot: ${i.depot} | SKU: ${i.sku} | ${formatAudExact(i.unitPriceAud * i.quantity)}`
+        ),
+        ``,
+        `Subtotal (Excl. GST): ${formatAudExact(subtotalExGstAud)}`,
+        `GST (10%): ${formatAudExact(gstAud)}`,
+        `Total Payable (AUD Inc. GST): ${formatAudExact(totalAud)}`,
+        activeOrder.notes ? `\nNotes: ${activeOrder.notes}` : '',
+      ]
+        .filter((line) => line !== undefined)
+        .join('\n')
+    : '';
+
   const invoiceMailtoUrl = activeOrder
-    ? `mailto:${BUSINESS_INFO.email}?subject=${encodeURIComponent(
-        `Tax Invoice INV-${activeOrder.orderNumber} — ${activeOrder.customerName}`
-      )}&body=${encodeURIComponent(
-        [
-          `Hello ${BUSINESS_INFO.brandName},`,
-          ``,
-          `Tax Invoice: INV-${activeOrder.orderNumber}`,
-          `Order Reference: ${activeOrder.orderNumber}`,
-          `Customer: ${activeOrder.customerName}`,
-          `Customer Email: ${activeOrder.customerEmail}`,
-          `Customer Phone: ${activeOrder.customerPhone}`,
-          `Delivery: ${activeOrder.deliverySuburb} ${activeOrder.deliveryPostcode}`.trim(),
-          `Payment Rail: ${activeOrder.paymentMethod}`,
-          `Status: ${activeOrder.status}`,
-          ``,
-          `Items:`,
-          ...activeOrder.items.map(
-            (i) =>
-              `- ${i.quantity}x ${i.name} (${i.variantLabel}) | Depot: ${i.depot} | SKU: ${i.sku} | ${formatAudExact(i.unitPriceAud * i.quantity)}`
-          ),
-          ``,
-          `Subtotal (Excl. GST): ${formatAudExact(subtotalExGstAud)}`,
-          `GST (10%): ${formatAudExact(gstAud)}`,
-          `Total Payable (AUD Inc. GST): ${formatAudExact(totalAud)}`,
-          activeOrder.notes ? `\nNotes: ${activeOrder.notes}` : '',
-        ]
-          .filter((line) => line !== undefined)
-          .join('\n')
-      )}`
+    ? buildMailtoUrl(
+        `Tax Invoice INV-${activeOrder.orderNumber} — ${activeOrder.customerName}`,
+        invoiceSummaryText
+      )
     : `mailto:${BUSINESS_INFO.email}`;
+
+  const invoiceWhatsAppUrl = buildWhatsAppUrl(
+    invoiceSummaryText ||
+      `Hello ${BUSINESS_INFO.brandName}, I have a question regarding my tax invoice.`
+  );
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-14">
@@ -696,13 +702,24 @@ export function TaxInvoiceView({
               )}
 
               {activeOrder && (
-                <a
-                  href={invoiceMailtoUrl}
-                  className="w-full h-11 px-4 text-sm font-bold rounded-md bg-white text-[#0B0F17] border-2 border-[#D4AF37]/60 hover:bg-[#FAF7EF] inline-flex items-center justify-center gap-2 transition-colors"
-                >
-                  <Mail className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
-                  <span>Send Invoice to Email</span>
-                </a>
+                <>
+                  <a
+                    href={invoiceMailtoUrl}
+                    className="w-full h-11 px-4 text-sm font-bold rounded-md bg-white text-[#0B0F17] border-2 border-[#D4AF37]/60 hover:bg-[#FAF7EF] inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <Mail className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
+                    <span>Send Invoice to Email</span>
+                  </a>
+                  <a
+                    href={invoiceWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full h-11 px-4 text-sm font-bold rounded-md bg-white text-[#0B0F17] border-2 border-[#0B0F17]/20 hover:border-[#D4AF37] hover:bg-[#FAF7EF] inline-flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#8C6A1D]" aria-hidden="true" />
+                    <span>Send Invoice via WhatsApp</span>
+                  </a>
+                </>
               )}
 
               <button
@@ -738,7 +755,15 @@ export function TaxInvoiceView({
                       >
                         {BUSINESS_INFO.email}
                       </a>{' '}
-                      · {BUSINESS_INFO.whatsappDisplay}
+                      ·{' '}
+                      <a
+                        href={invoiceWhatsAppUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
+                      >
+                        {BUSINESS_INFO.whatsappDisplay}
+                      </a>
                     </p>
                   </div>
                 </div>
@@ -856,6 +881,15 @@ export function TaxInvoiceView({
                     className="text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
                   >
                     {BUSINESS_INFO.email}
+                  </a>{' '}
+                  ·{' '}
+                  <a
+                    href={invoiceWhatsAppUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[#0B0F17] underline underline-offset-2 hover:text-[#8C6A1D]"
+                  >
+                    WhatsApp {BUSINESS_INFO.whatsappDisplay}
                   </a>
                 </p>
                 {activeOrder.notes && <p>Order Notes: {activeOrder.notes}</p>}
