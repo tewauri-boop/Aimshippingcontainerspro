@@ -1,0 +1,346 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrapAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'tewauri@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrapAdmin() || (
+        isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isNonEmptyString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isBoundedString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'sku', 'title', 'slug', 'size', 'condition', 'price', 'stock_quantity',
+          'depot_location', 'external_dimensions', 'internal_dimensions', 'door_opening',
+          'tare_weight', 'payload_capacity', 'max_gross_weight', 'cubic_capacity',
+          'description', 'image_urls', 'grading_checklist', 'is_featured', 'is_archived',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'sku', 'title', 'slug', 'size', 'condition', 'price', 'sale_price', 'stock_quantity',
+          'depot_location', 'external_dimensions', 'internal_dimensions', 'door_opening',
+          'tare_weight', 'payload_capacity', 'max_gross_weight', 'cubic_capacity',
+          'description', 'image_urls', 'grading_checklist', 'is_featured', 'is_archived',
+          'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.sku, 2, 64)
+        && isNonEmptyString(data.title, 3, 160)
+        && isNonEmptyString(data.slug, 2, 180)
+        && data.size in ['10ft', '20ft', '40ft', '40ft High Cube', '45ft']
+        && data.condition in [
+          'New / One-Trip',
+          'Cargo Worthy (CW)',
+          'Wind & Watertight (WWT)',
+          'Modified / Refrigerated'
+        ]
+        && data.price is number && data.price >= 0 && data.price <= 500000
+        && (!('sale_price' in data) || data.sale_price == null || (data.sale_price is number && data.sale_price >= 0 && data.sale_price <= 500000))
+        && data.stock_quantity is int && data.stock_quantity >= 0 && data.stock_quantity <= 10000
+        && isNonEmptyString(data.depot_location, 2, 120)
+        && isBoundedString(data.external_dimensions, 160)
+        && isBoundedString(data.internal_dimensions, 160)
+        && isBoundedString(data.door_opening, 160)
+        && isBoundedString(data.tare_weight, 80)
+        && isBoundedString(data.payload_capacity, 80)
+        && isBoundedString(data.max_gross_weight, 80)
+        && isBoundedString(data.cubic_capacity, 80)
+        && isBoundedString(data.description, 4000)
+        && data.image_urls is list && data.image_urls.size() >= 1 && data.image_urls.size() <= 10
+        && data.image_urls[0] is string
+        && data.grading_checklist is list && data.grading_checklist.size() <= 20
+        && data.is_featured is bool
+        && data.is_archived is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrder(data) {
+      return data.keys().hasAll([
+          'order_number', 'tracking_key', 'ownerId', 'customer_name', 'customer_email',
+          'customer_phone', 'delivery_address', 'delivery_postcode', 'site_access_notes',
+          'delivery_method', 'line_items', 'subtotal', 'delivery_fee', 'tax', 'total_amount',
+          'payment_method', 'payment_status', 'order_status', 'delivery_date', 'tracking_notes',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'order_number', 'tracking_key', 'ownerId', 'customer_name', 'customer_email',
+          'customer_phone', 'delivery_address', 'delivery_postcode', 'site_access_notes',
+          'delivery_method', 'line_items', 'subtotal', 'delivery_fee', 'tax', 'total_amount',
+          'payment_method', 'payment_status', 'order_status', 'delivery_date', 'tracking_notes',
+          'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.order_number, 5, 40)
+        && isNonEmptyString(data.tracking_key, 32, 128)
+        && isNonEmptyString(data.ownerId, 1, 128)
+        && isNonEmptyString(data.customer_name, 2, 120)
+        && isNonEmptyString(data.customer_email, 5, 160)
+        && isNonEmptyString(data.customer_phone, 6, 40)
+        && isNonEmptyString(data.delivery_address, 4, 300)
+        && isNonEmptyString(data.delivery_postcode, 3, 16)
+        && isBoundedString(data.site_access_notes, 1000)
+        && data.delivery_method in ['Tilt-Tray Drop', 'Side-Loader Drop', 'Depot Pickup']
+        && data.line_items is list && data.line_items.size() >= 1 && data.line_items.size() <= 25
+        && data.line_items[0] is map
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 5000000
+        && data.delivery_fee is number && data.delivery_fee >= 0 && data.delivery_fee <= 500000
+        && data.tax is number && data.tax >= 0 && data.tax <= 500000
+        && data.total_amount is number && data.total_amount >= 0 && data.total_amount <= 6000000
+        && data.payment_method in ['Bank Wire / Invoice', 'Stripe Card (Pending Keys)']
+        && data.payment_status in ['Pending', 'Awaiting Wire', 'Awaiting Stripe', 'Paid', 'Refunded']
+        && data.order_status in [
+          'Pending Payment',
+          'Confirmed',
+          'Scheduled for Dispatch',
+          'Delivered',
+          'Cancelled'
+        ]
+        && isBoundedString(data.delivery_date, 40)
+        && isBoundedString(data.tracking_notes, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderTracking(data) {
+      return data.keys().hasAll([
+          'order_number', 'ownerId', 'order_status', 'payment_status', 'delivery_method',
+          'delivery_date', 'tracking_notes', 'depot_location', 'item_summaries',
+          'subtotal', 'delivery_fee', 'tax', 'total_amount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'order_number', 'ownerId', 'order_status', 'payment_status', 'delivery_method',
+          'delivery_date', 'tracking_notes', 'depot_location', 'item_summaries',
+          'subtotal', 'delivery_fee', 'tax', 'total_amount', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.order_number, 5, 40)
+        && isNonEmptyString(data.ownerId, 1, 128)
+        && data.order_status in [
+          'Pending Payment',
+          'Confirmed',
+          'Scheduled for Dispatch',
+          'Delivered',
+          'Cancelled'
+        ]
+        && data.payment_status in ['Pending', 'Awaiting Wire', 'Awaiting Stripe', 'Paid', 'Refunded']
+        && data.delivery_method in ['Tilt-Tray Drop', 'Side-Loader Drop', 'Depot Pickup']
+        && isBoundedString(data.delivery_date, 40)
+        && isBoundedString(data.tracking_notes, 1000)
+        && isBoundedString(data.depot_location, 120)
+        && data.item_summaries is list && data.item_summaries.size() >= 1 && data.item_summaries.size() <= 25
+        && data.item_summaries[0] is map
+        && data.subtotal is number && data.subtotal >= 0
+        && data.delivery_fee is number && data.delivery_fee >= 0
+        && data.tax is number && data.tax >= 0
+        && data.total_amount is number && data.total_amount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll([
+          'ownerId', 'display_name', 'email', 'phone', 'company_name',
+          'default_address', 'default_postcode', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'display_name', 'email', 'phone', 'company_name',
+          'default_address', 'default_postcode', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 1, 128)
+        && isBoundedString(data.display_name, 120)
+        && isBoundedString(data.email, 160)
+        && isBoundedString(data.phone, 40)
+        && isBoundedString(data.company_name, 140)
+        && isBoundedString(data.default_address, 300)
+        && isBoundedString(data.default_postcode, 16)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'ownerId', 'product_sku', 'product_title', 'customer_name', 'customer_email',
+          'customer_phone', 'company_name', 'quantity', 'delivery_postcode',
+          'modification_notes', 'status', 'admin_response', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'product_sku', 'product_title', 'customer_name', 'customer_email',
+          'customer_phone', 'company_name', 'quantity', 'delivery_postcode',
+          'modification_notes', 'status', 'admin_response', 'createdAt', 'updatedAt'
+        ])
+        && isNonEmptyString(data.ownerId, 1, 128)
+        && isBoundedString(data.product_sku, 64)
+        && isBoundedString(data.product_title, 160)
+        && isNonEmptyString(data.customer_name, 2, 120)
+        && isNonEmptyString(data.customer_email, 5, 160)
+        && isBoundedString(data.customer_phone, 40)
+        && isBoundedString(data.company_name, 140)
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 500
+        && isBoundedString(data.delivery_postcode, 16)
+        && isNonEmptyString(data.modification_notes, 5, 2000)
+        && data.status in ['New', 'Quoted', 'Follow-Up', 'Closed']
+        && isBoundedString(data.admin_response, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Public catalog products (admin-only writes)
+    match /products/{productId} {
+      allow get, list: if true;
+      allow create: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Private customer orders (contains PII)
+    match /orders/{orderId} {
+      allow get: if isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().order_status == 'Pending Payment'
+        && incoming().payment_status in ['Pending', 'Awaiting Wire', 'Awaiting Stripe']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(orderId)
+        && isValidOrder(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().order_number == existing().order_number
+        && incoming().tracking_key == existing().tracking_key
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Non-PII single-document order tracking lookup (list strictly disabled)
+    match /orderTracking/{trackingId} {
+      allow get: if isValidId(trackingId);
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(trackingId)
+        && isValidOrderTracking(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().order_status == 'Pending Payment'
+        && incoming().payment_status in ['Pending', 'Awaiting Wire', 'Awaiting Stripe']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(trackingId)
+        && isValidOrderTracking(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().order_number == existing().order_number
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Saved customer profiles (no client-side role/admin flags)
+    match /customers/{userId} {
+      allow get: if isAdmin() || (isSignedIn() && request.auth.uid == userId);
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidCustomer(incoming())
+        && incoming().ownerId == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isValidCustomer(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && ((isVerifiedUser() && request.auth.uid == userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Bulk & custom modification inquiries
+    match /inquiries/{inquiryId} {
+      allow get: if isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow list: if isAdmin() || (isSignedIn() && existing().ownerId == request.auth.uid);
+      allow create: if isVerifiedUser()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'New'
+        && incoming().admin_response == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Read-only admin membership registry
+    match /admins/{adminUid} {
+      allow get: if (isSignedIn() && request.auth.uid == adminUid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // Admin-only one-time seed sentinel
+    match /meta/{docId} {
+      allow get: if docId == 'seed' && isAdmin();
+      allow list: if false;
+      allow create, update: if docId == 'seed'
+        && isAdmin()
+        && incoming().keys().hasAll(['seeded', 'count', 'seededAt', 'seededBy'])
+        && incoming().keys().hasOnly(['seeded', 'count', 'seededAt', 'seededBy'])
+        && incoming().seeded is bool
+        && incoming().count is int
+        && incoming().seededAt == request.time
+        && incoming().seededBy == request.auth.uid;
+      allow delete: if false;
+    }
+  }
+}

@@ -359,18 +359,31 @@ export function applyRouteSeo(route: PageRoute): void {
     title = 'Shipping Container Cost & Finance Calculator (AUD) | AIMSHIPPINGCONTAINERSPRO';
     description =
       'Compare shipping container prices and calculate AUD repayments for buying a 10ft, 20ft, 40ft container or custom unit in Australia.';
-  } else if (route.name === 'track') {
-    title = 'Track Shipping Container Transport Australia | AIMSHIPPINGCONTAINERSPRO';
-    description =
-      'Check live depot inspection and tilt-tray or side-loader shipping container transport status across Australia.';
-  } else if (route.name === 'invoices') {
-    title = 'Australian Tax Invoices (ABN 52 861 734 813) | AIM SHIPPING CONTAINERS PRO';
-    description =
-      'View and print official Australian GST Tax Invoices in AUD with AIM SHIPPING CONTAINERS PRO (ABN 52 861 734 813).';
   } else if (route.name === 'about') {
     title = 'About AIMSHIPPINGCONTAINERSPRO | Australian Container Supplier';
     description =
       'Victoria HQ (ABN 52 861 734 813). Supplying new one-trip & mini containers, container hire, forklift attachments, transportable buildings, and custom container homes Australia-wide.';
+  } else if (route.name === 'reviews') {
+    const totalReviewsCount = AUSTRALIAN_CUSTOMER_REVIEWS.length;
+    const avgRatingValue = (
+      AUSTRALIAN_CUSTOMER_REVIEWS.reduce((sum, r) => sum + r.stars, 0) /
+      Math.max(1, totalReviewsCount)
+    ).toFixed(1);
+    title = 'Customer Reviews & Ratings Australia | AIMSHIPPINGCONTAINERSPRO';
+    description = `Read ${totalReviewsCount} Australian customer reviews (${avgRatingValue}/5 average) for AIM Shipping Containers Pro deliveries, 10ft–40ft containers, reefers, container homes, and forklift gear.`;
+    schema = {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'AIMSHIPPINGCONTAINERSPRO',
+      url: canonicalUrl,
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: avgRatingValue,
+        reviewCount: totalReviewsCount,
+        bestRating: '5',
+        worstRating: '1',
+      },
+    };
   } else if (route.name === 'blog') {
     const article = route.slug
       ? BLOG_ARTICLES.find((a) => a.slug === selectedSlugSafe(route.slug))
@@ -412,9 +425,9 @@ export function applyRouteSeo(route: PageRoute): void {
       })),
     };
   } else if (route.name === 'shipping-returns') {
-    title = 'Shipping and Return Policies | Returns & Refunds Policy | AIMSHIPPINGCONTAINERSPRO';
+    title = 'Shipping, Delivery & Refund Policies Australia | AIMSHIPPINGCONTAINERSPRO';
     description =
-      'Read our Shipping and Return Policies: final sale general terms, 5-day faulty/not-fit-for-purpose reporting, 20% discretionary restocking fee, local pickup and shipped return methods, and 14-business-day refunds.';
+      'Read our Shipping & Delivery Policy (3–7 working days nationwide, free depot pickup, 48-hour transit damage reporting) and Refund & Returns Policy (7-day return window, 7–14 business day refunds, ACL rights).';
     schema = {
       '@context': 'https://schema.org',
       '@type': 'WebPage',
@@ -426,12 +439,7 @@ export function applyRouteSeo(route: PageRoute): void {
         '@type': 'MerchantReturnPolicy',
         applicableCountry: 'AU',
         returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
-        merchantReturnDays: 5,
-        restockingFee: {
-          '@type': 'MonetaryAmount',
-          value: 20,
-          unitCode: 'P1',
-        },
+        merchantReturnDays: 7,
         returnMethod: [
           'https://schema.org/ReturnInStore',
           'https://schema.org/ReturnByMail',

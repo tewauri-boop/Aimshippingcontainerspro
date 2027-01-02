@@ -7,6 +7,7 @@ import {
   getCategoryMetaBySlug,
   isCategorySlug,
 } from '../../data/catalog';
+import { SEED_PRODUCTS } from '../../data/ecommerceSeed';
 
 interface CatchAllPageProps {
   params: Promise<{ slug?: string[] }>;
@@ -39,10 +40,14 @@ const VALID_SUBCATEGORY_IDS = new Set([
 ]);
 
 const SINGLE_SEGMENT_STATIC_ROUTES = new Set([
+  'cart',
+  'checkout',
+  'account',
+  'admin',
   'wholesale',
   'finance',
-  'track',
   'about',
+  'reviews',
   'faq',
   'shipping-and-return-policies',
   'shipping-policy',
@@ -75,7 +80,16 @@ function isValidAppRoute(parts: string[]): boolean {
   }
 
   if (head === 'product' && parts.length === 2) {
-    return CONTAINER_PRODUCTS.some((p) => p.slug === second);
+    // Allow catalog seed slugs, legacy catalog slugs, or Firestore doc IDs
+    return (
+      CONTAINER_PRODUCTS.some((p) => p.slug === second) ||
+      SEED_PRODUCTS.some(
+        (p) =>
+          p.slug === second ||
+          p.sku.toLowerCase().replace(/[^a-z0-9_-]/g, '-') === second.toLowerCase()
+      ) ||
+      /^[a-zA-Z0-9_-]{4,64}$/.test(second)
+    );
   }
 
   if (head === 'blog') {
@@ -84,10 +98,6 @@ function isValidAppRoute(parts: string[]): boolean {
       return BLOG_ARTICLES.some((a) => a.slug === second);
     }
     return false;
-  }
-
-  if (head === 'invoices') {
-    return parts.length === 1 || parts.length === 2;
   }
 
   return false;
@@ -110,20 +120,31 @@ const STATIC_ROUTE_META: Record<string, { title: string; description: string }> 
     description:
       'Estimate weekly and monthly finance repayments on new shipping containers, container homes, forklifts, and transportable buildings across Australia.',
   },
-  track: {
-    title: 'Track Your Shipping Container Order | AIMSHIPPINGCONTAINERSPRO',
-    description:
-      'Check live dispatch, depot inspection, and delivery status for your AIMSHIPPINGCONTAINERSPRO order across Australia.',
+  cart: {
+    title: 'Shopping Cart | AIM Shipping Containers Pro',
+    description: 'Review your selected shipping containers and calculate freight across Australia.',
   },
-  invoices: {
-    title: 'Australian GST Tax Invoices | AIMSHIPPINGCONTAINERSPRO',
-    description:
-      'Generate, review, and print ABN-verified Australian GST tax invoices for your shipping container and equipment orders.',
+  checkout: {
+    title: 'Checkout | AIM Shipping Containers Pro',
+    description: 'Complete your shipping container order with Tilt-Tray, Side-Loader, or Depot Pickup delivery.',
+  },
+  account: {
+    title: 'Customer Account | AIM Shipping Containers Pro',
+    description: 'View your container order history, saved profile, and custom quote inquiries.',
+  },
+  admin: {
+    title: 'Admin Dashboard | AIM Shipping Containers Pro',
+    description: 'Internal operations dashboard for inventory, orders, and quote management.',
   },
   about: {
     title: 'About AIMSHIPPINGCONTAINERSPRO | Registered Australian Supplier (ABN 52 861 734 813)',
     description:
       'Australian-owned supplier of shipping containers, container homes, transportable buildings, and forklift equipment with depots serving VIC, QLD, NSW, SA, and WA.',
+  },
+  reviews: {
+    title: 'Customer Reviews & Ratings Australia | AIMSHIPPINGCONTAINERSPRO',
+    description:
+      'Read verified Australian customer reviews and ratings for AIM Shipping Containers Pro deliveries, 10ft–40ft containers, reefers, container homes, and forklift gear.',
   },
   blog: {
     title: 'Shipping Container Guides, Pricing & Delivery News Australia | AIMSHIPPINGCONTAINERSPRO',
@@ -136,9 +157,9 @@ const STATIC_ROUTE_META: Record<string, { title: string; description: string }> 
       'Answers on Australian shipping container prices, grading, weekly hire, site delivery access, crypto & bank transfer payments, and GST tax invoicing.',
   },
   'shipping-and-return-policies': {
-    title: 'Shipping, Delivery & Return Policies Australia | AIMSHIPPINGCONTAINERSPRO',
+    title: 'Shipping, Delivery & Refund Policies Australia | AIMSHIPPINGCONTAINERSPRO',
     description:
-      'Review nationwide tilt-tray, Hiab crane, and side-loader delivery terms, inspection guarantees, and return policies.',
+      'Nationwide Australian delivery timeframes (3–7 working days), depot pickup, 48-hour transit damage reporting, 7-day return window, 7–14 business day refunds, and Australian Consumer Law rights.',
   },
   contact: {
     title: 'Contact & Request a Quote | AIMSHIPPINGCONTAINERSPRO Australia',
@@ -249,7 +270,11 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
 
   if (staticMeta) {
     const canonicalPath = isPolicyAlias ? '/shipping-and-return-policies' : rawPath;
-    const isPrivateUtility = head === 'track' || head === 'invoices';
+    const isPrivateUtility =
+      head === 'cart' ||
+      head === 'checkout' ||
+      head === 'account' ||
+      head === 'admin';
     return {
       title: staticMeta.title,
       description: staticMeta.description,

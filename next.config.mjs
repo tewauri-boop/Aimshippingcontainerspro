@@ -1,5 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  allowedDevOrigins: [
+    '**.run.app',
+    '**.aistudio.google.com',
+    'aistudio.google.com',
+    'aimshippingcontainerspro.com',
+    '**.aimshippingcontainerspro.com',
+    '127.0.0.1',
+    '0.0.0.0',
+  ],
   agentRules: false,
   images: {
     unoptimized: true,

@@ -170,15 +170,6 @@ export function Footer({ onNavigate }: FooterProps) {
                   AUD Finance Calculator
                 </button>
               </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'invoices' })}
-                  className="hover:text-[#F0D78C] transition-colors text-left"
-                >
-                  Australian Tax Invoices
-                </button>
-              </li>
             </ul>
           </div>
 
@@ -195,6 +186,15 @@ export function Footer({ onNavigate }: FooterProps) {
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   About Us
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => onNavigate({ name: 'reviews' })}
+                  className="hover:text-[#F0D78C] transition-colors"
+                >
+                  Customer Reviews
                 </button>
               </li>
               <li>
@@ -222,15 +222,6 @@ export function Footer({ onNavigate }: FooterProps) {
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Shipping &amp; Return Policies
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'track' })}
-                  className="hover:text-[#F0D78C] transition-colors"
-                >
-                  Track an Order
                 </button>
               </li>
               <li>

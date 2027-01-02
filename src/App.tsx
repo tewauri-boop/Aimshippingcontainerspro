@@ -1,34 +1,27 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { CartDrawer } from './components/CartDrawer';
+import { AccountView } from './components/AccountView';
+import { AdminDashboardView } from './components/AdminDashboardView';
+import { CartPageView } from './components/CartPageView';
+import { CheckoutView } from './components/CheckoutView';
 import { AboutView, BlogView, ContactView, FaqView, ShippingReturnPolicyView } from './components/EditorialViews';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { FinanceCalculatorView } from './components/FinanceCalculatorView';
+import { FirebaseProvider } from './components/FirebaseProvider';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
-import { OrderTrackingView } from './components/OrderTrackingView';
 import { ProductDetailView } from './components/ProductDetailView';
-import { ShopCatalogView } from './components/ShopCatalogView';
-import { TaxInvoiceView } from './components/TaxInvoiceView';
+import { ReviewsView } from './components/ReviewsView';
+import { StoreCartDrawer } from './components/StoreCartDrawer';
+import { StoreCatalogView } from './components/StoreCatalogView';
+import { StoreProvider, useStore } from './components/StoreContext';
+import { StoreProductDetailView } from './components/StoreProductDetailView';
 import { WholesaleView } from './components/WholesaleView';
-import { CONTAINER_PRODUCTS, INITIAL_TRACKING_ORDERS, isCategorySlug } from './data/catalog';
-import {
-  CartItem,
-  CategoryId,
-  ContainerProduct,
-  DepotLocation,
-  OrderRecord,
-  PageRoute,
-  SubcategoryId,
-} from './types';
-import {
-  buildWhatsAppUrl,
-  loadCartFromStorage,
-  loadOrdersFromStorage,
-  saveCartToStorage,
-  saveOrderToStorage,
-} from './utils/orders';
+import { CONTAINER_PRODUCTS, isCategorySlug } from './data/catalog';
+import { CategoryId, PageRoute, SubcategoryId } from './types';
+import { buildWhatsAppUrl } from './utils/orders';
 import { applyRouteSeo } from './utils/seo';
 
 declare global {
@@ -45,6 +38,11 @@ function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
   if (!active) return { name: 'home' };
   const parts = active.split('/').filter(Boolean);
   const head = parts[0];
+
+  if (head === 'cart') return { name: 'cart' };
+  if (head === 'checkout') return { name: 'checkout' };
+  if (head === 'account') return { name: 'account' };
+  if (head === 'admin') return { name: 'admin' };
 
   if (isCategorySlug(head)) {
     return { name: 'shop', categorySlug: head };
@@ -65,9 +63,8 @@ function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
   }
   if (head === 'wholesale') return { name: 'wholesale' };
   if (head === 'finance') return { name: 'finance' };
-  if (head === 'track') return { name: 'track' };
-  if (head === 'invoices') return { name: 'invoices', orderNumber: parts[1] };
   if (head === 'about') return { name: 'about' };
+  if (head === 'reviews') return { name: 'reviews' };
   if (head === 'blog') return { name: 'blog', slug: parts[1] };
   if (head === 'faq') return { name: 'faq' };
   if (
@@ -85,21 +82,23 @@ function serializeRouteToPath(route: PageRoute): string {
   switch (route.name) {
     case 'home':
       return '/';
+    case 'cart':
+      return '/cart';
+    case 'checkout':
+      return '/checkout';
+    case 'account':
+      return '/account';
+    case 'admin':
+      return '/admin';
     case 'shop':
-      if (route.categorySlug) {
-        return `/${route.categorySlug}`;
-      }
+      if (route.categorySlug) return `/${route.categorySlug}`;
       if (route.category === 'new-containers') return '/new-shipping-containers';
       if (route.category === 'container-homes') return '/container-homes';
       if (route.category === 'container-hire') return '/shipping-container-hire';
       if (route.category === 'forklift-attachments') return '/forklift-attachments-for-sale';
       if (route.category === 'transportable-buildings') return '/transportable-buildings-for-sale';
-      if (route.category && route.subcategory) {
-        return `/shop/${route.category}/${route.subcategory}`;
-      }
-      if (route.category) {
-        return `/shop/${route.category}`;
-      }
+      if (route.category && route.subcategory) return `/shop/${route.category}/${route.subcategory}`;
+      if (route.category) return `/shop/${route.category}`;
       return '/shop';
     case 'product':
       return `/product/${route.slug}`;
@@ -107,12 +106,10 @@ function serializeRouteToPath(route: PageRoute): string {
       return '/wholesale';
     case 'finance':
       return '/finance';
-    case 'track':
-      return '/track';
-    case 'invoices':
-      return route.orderNumber ? `/invoices/${route.orderNumber}` : '/invoices';
     case 'about':
       return '/about';
+    case 'reviews':
+      return '/reviews';
     case 'blog':
       return route.slug ? `/blog/${route.slug}` : '/blog';
     case 'faq':
@@ -129,23 +126,14 @@ interface AppProps {
   initialSearchQuery?: string;
 }
 
-export default function App({ initialPathname = '/', initialSearchQuery = '' }: AppProps) {
+function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) {
+  const { products, cartCount, setCartOpen } = useStore();
   const [route, setRoute] = useState<PageRoute>(() => parseRouteFromPath(initialPathname));
-  const [cart, setCart] = useState<CartItem[]>([]);
-  const [orders, setOrders] = useState<OrderRecord[]>(INITIAL_TRACKING_ORDERS);
-  const [storageReady, setStorageReady] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [trackQuery, setTrackQuery] = useState('');
   const [shopSearchInit, setShopSearchInit] = useState<string>(initialSearchQuery);
-  const [shopDepotInit, setShopDepotInit] = useState<DepotLocation | 'all'>('all');
-  const [addedNotice, setAddedNotice] = useState<string | null>(null);
+  const [shopDepotInit, setShopDepotInit] = useState<string>('all');
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
   useEffect(() => {
-    setCart(loadCartFromStorage());
-    setOrders(loadOrdersFromStorage());
-    setStorageReady(true);
-
     if (window.location.hash) {
       setRoute(parseRouteFromPath(window.location.pathname, window.location.hash));
     }
@@ -156,21 +144,10 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
     window.gm_authFailure = () => {
       window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
     };
-
-    const origConsoleError = console.error;
-    console.error = (...args: unknown[]) => {
-      origConsoleError.apply(console, args);
-      const msg = args.map((a) => String(a)).join(' ');
-      if (msg.includes('OverQuotaMapError') || msg.includes('QuotaExceededError')) {
-        window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
-      }
-    };
-
     const onQuotaExceeded = () => setGmpQuotaExceeded(true);
     window.addEventListener('gmp-quota-exceeded', onQuotaExceeded);
     return () => {
       window.removeEventListener('gmp-quota-exceeded', onQuotaExceeded);
-      console.error = origConsoleError;
     };
   }, []);
 
@@ -188,11 +165,6 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
   }, []);
 
   useEffect(() => {
-    if (!storageReady) return;
-    saveCartToStorage(cart);
-  }, [cart, storageReady]);
-
-  useEffect(() => {
     applyRouteSeo(route);
   }, [route]);
 
@@ -205,136 +177,20 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const addItemToCart = (params: {
-    product: ContainerProduct;
-    variantId: string;
-    depot: DepotLocation;
-    quantity: number;
-    openDrawer?: boolean;
-  }) => {
-    if (params.product.isQuoteOnly) {
-      navigate({ name: 'contact' });
-      return;
-    }
-
-    const variant =
-      params.product.variants.find((v) => v.id === params.variantId) || params.product.variants[0];
-
-    setCart((prev) => {
-      const existingIdx = prev.findIndex(
-        (item) =>
-          item.productId === params.product.id &&
-          item.variantId === variant.id &&
-          item.depot === params.depot
-      );
-      if (existingIdx >= 0) {
-        const next = [...prev];
-        next[existingIdx] = {
-          ...next[existingIdx],
-          quantity: next[existingIdx].quantity + params.quantity,
-        };
-        return next;
-      }
-      return [
-        ...prev,
-        {
-          productId: params.product.id,
-          slug: params.product.slug,
-          name: params.product.name,
-          sku: params.product.sku,
-          image: params.product.image,
-          variantId: variant.id,
-          variantLabel: variant.label,
-          depot: params.depot,
-          unitPriceAud: variant.priceAud,
-          quantity: params.quantity,
-        },
-      ];
-    });
-
-    if (params.openDrawer) {
-      setCartOpen(true);
-    } else {
-      setAddedNotice(`${params.product.name} added to Quote Bag`);
-      window.setTimeout(() => setAddedNotice(null), 3200);
-    }
-  };
-
-  const handleQuickAdd = (product: ContainerProduct) => {
-    if (product.isQuoteOnly) {
-      navigate({ name: 'product', slug: product.slug });
-      return;
-    }
-    addItemToCart({
-      product,
-      variantId: product.variants[0].id,
-      depot: product.depots[0],
-      quantity: 1,
-      openDrawer: false,
-    });
-  };
-
-  const handleUpdateQty = (
-    productId: string,
-    variantId: string,
-    depot: string,
-    delta: number
-  ) => {
-    setCart((prev) =>
-      prev
-        .map((item) => {
-          if (
-            item.productId === productId &&
-            item.variantId === variantId &&
-            item.depot === depot
-          ) {
-            return { ...item, quantity: item.quantity + delta };
-          }
-          return item;
-        })
-        .filter((item) => item.quantity > 0)
-    );
-  };
-
-  const handleRemoveItem = (productId: string, variantId: string, depot: string) => {
-    setCart((prev) =>
-      prev.filter(
-        (item) =>
-          !(
-            item.productId === productId &&
-            item.variantId === variantId &&
-            item.depot === depot
-          )
-      )
-    );
-  };
-
-  const handleOrderCreated = (order: OrderRecord) => {
-    const updated = saveOrderToStorage(order);
-    setOrders(updated);
-    setTrackQuery(order.orderNumber);
-  };
-
-  const totalCartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-
   const renderMainContent = () => {
     switch (route.name) {
       case 'home':
         return (
           <HomeView
             onNavigate={(nextRoute, depot) => {
-              if (depot) {
-                setShopDepotInit(depot);
-              } else if (nextRoute.name === 'shop') {
-                setShopDepotInit('all');
-              }
+              setShopDepotInit(depot || 'all');
               navigate(nextRoute);
             }}
           />
         );
       case 'shop':
         return (
-          <ShopCatalogView
+          <StoreCatalogView
             initialCategorySlug={route.categorySlug}
             initialCategory={route.category}
             initialSubcategory={route.subcategory}
@@ -343,66 +199,81 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
             onSelectCategorySlug={(slug) =>
               navigate(slug ? { name: 'shop', categorySlug: slug } : { name: 'shop' })
             }
-            onSelectProduct={(slug) => {
+            onSelectProduct={(slugOrId) => {
               setShopSearchInit('');
-              navigate({ name: 'product', slug });
+              navigate({ name: 'product', slug: slugOrId });
             }}
-            onQuickAdd={handleQuickAdd}
             onGoToContact={() => navigate({ name: 'contact' })}
           />
         );
       case 'product': {
-        const product =
-          CONTAINER_PRODUCTS.find((p) => p.slug === route.slug) || CONTAINER_PRODUCTS[0];
+        const storeProd = products.find(
+          (p) => p.slug === route.slug || p.id === route.slug || p.sku.toLowerCase() === route.slug.toLowerCase()
+        );
+        if (storeProd) {
+          return (
+            <StoreProductDetailView
+              product={storeProd}
+              onBackToShop={() => navigate({ name: 'shop' })}
+              onGoToCart={() => navigate({ name: 'cart' })}
+            />
+          );
+        }
+        const legacyProduct = CONTAINER_PRODUCTS.find((p) => p.slug === route.slug);
+        if (legacyProduct) {
+          return (
+            <ProductDetailView
+              product={legacyProduct}
+              onBackToShop={() => navigate({ name: 'shop' })}
+              onAddToCart={() => navigate({ name: 'shop' })}
+              onGoToFinance={() => navigate({ name: 'finance' })}
+              onGoToContact={() => navigate({ name: 'contact' })}
+            />
+          );
+        }
         return (
-          <ProductDetailView
-            product={product}
-            onBackToShop={() => navigate({ name: 'shop' })}
-            onAddToCart={(p) => addItemToCart({ ...p, openDrawer: true })}
-            onGoToFinance={() => navigate({ name: 'finance' })}
+          <StoreCatalogView
+            onSelectProduct={(slugOrId) => navigate({ name: 'product', slug: slugOrId })}
             onGoToContact={() => navigate({ name: 'contact' })}
           />
         );
       }
+      case 'cart':
+        return (
+          <CartPageView
+            onGoToShop={() => navigate({ name: 'shop' })}
+            onGoToCheckout={() => navigate({ name: 'checkout' })}
+            onSelectProduct={(slug) => navigate({ name: 'product', slug })}
+          />
+        );
+      case 'checkout':
+        return <CheckoutView onGoToShop={() => navigate({ name: 'shop' })} />;
+      case 'account':
+        return (
+          <AccountView
+            onGoToAdmin={() => navigate({ name: 'admin' })}
+            onGoToShop={() => navigate({ name: 'shop' })}
+          />
+        );
+      case 'admin':
+        return <AdminDashboardView />;
       case 'wholesale':
         return <WholesaleView />;
       case 'finance':
         return <FinanceCalculatorView />;
-      case 'track':
-        return (
-          <OrderTrackingView
-            orders={orders}
-            initialOrderQuery={trackQuery}
-            onOpenInvoice={(orderNum) => navigate({ name: 'invoices', orderNumber: orderNum })}
-          />
-        );
-      case 'invoices':
-        return (
-          <TaxInvoiceView
-            orders={orders}
-            initialOrderNumber={route.orderNumber}
-            onCreateOrder={handleOrderCreated}
-            onTrackOrder={(orderNum) => {
-              setTrackQuery(orderNum);
-              navigate({ name: 'track' });
-            }}
-          />
-        );
       case 'about':
         return <AboutView onNavigate={navigate} />;
+      case 'reviews':
+        return <ReviewsView onNavigate={navigate} />;
       case 'blog':
         return (
           <BlogView
             selectedSlug={route.slug}
             onNavigate={(nextRoute, depot) => {
-              if (depot) {
-                setShopDepotInit(depot);
-              } else if (nextRoute.name === 'shop') {
-                setShopDepotInit('all');
-              }
+              setShopDepotInit(depot || 'all');
               navigate(nextRoute);
             }}
-            onQuickAdd={handleQuickAdd}
+            onQuickAdd={() => navigate({ name: 'shop' })}
           />
         );
       case 'faq':
@@ -422,85 +293,43 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F5F0] text-[#111827]">
+    <div className="min-h-screen flex flex-col bg-slate-50 text-[#0f172a]">
       {gmpQuotaExceeded && (
-        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2.5 text-xs md:text-sm text-center sticky top-0 z-50 shadow-sm">
-          <span>
-            Google Maps Platform quota reached. If you are the app owner, visit{' '}
-            <a
-              href="https://developers.google.com/maps/ai/ai-studio?utm_campaign=gmp_mcp_codeassist_v1_aistudio#quota_exceeded_errors"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline font-semibold text-amber-950 hover:text-amber-800"
-            >
-              maps developer site
-            </a>{' '}
-            for instructions to update your account.
-          </span>
+        <div className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-xs text-center">
+          Google Maps Platform quota reached.
         </div>
       )}
+
       <Header
         currentRoute={route}
         onNavigate={navigate}
-        cartCount={totalCartCount}
+        cartCount={cartCount}
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <main className="flex-1">{renderMainContent()}</main>
+      <main className="flex-1">
+        <ErrorBoundary>{renderMainContent()}</ErrorBoundary>
+      </main>
 
       <Footer onNavigate={navigate} />
 
-      <CartDrawer
-        isOpen={cartOpen}
-        onClose={() => setCartOpen(false)}
-        items={cart}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={() => setCart([])}
-        onOrderCreated={handleOrderCreated}
-        onTrackOrder={(orderNum) => {
-          setTrackQuery(orderNum);
-          navigate({ name: 'track' });
-        }}
-        onOpenInvoice={(orderNum) => navigate({ name: 'invoices', orderNumber: orderNum })}
-        onOpenShippingPolicy={() => {
-          setCartOpen(false);
-          navigate({ name: 'shipping-returns' });
-        }}
+      <StoreCartDrawer
+        onGoToCart={() => navigate({ name: 'cart' })}
+        onGoToCheckout={() => navigate({ name: 'checkout' })}
+        onGoToShop={() => navigate({ name: 'shop' })}
       />
 
-      {/* Non-blocking Cart Added Feedback Toast */}
-      {addedNotice && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="no-print fixed bottom-5 left-4 sm:left-6 z-40 obsidian-glass text-white px-5 py-3.5 rounded-lg flex items-center gap-4 text-xs sm:text-sm"
-        >
-          <span>{addedNotice}</span>
-          <button
-            type="button"
-            onClick={() => {
-              setAddedNotice(null);
-              setCartOpen(true);
-            }}
-            className="font-semibold text-[#F0D78C] hover:text-white underline underline-offset-4 whitespace-nowrap transition-colors"
-          >
-            Open Quote Bag
-          </button>
-        </div>
-      )}
-
-      {/* Zero-JS Direct WhatsApp Channel Button */}
+      {/* Official WhatsApp Button */}
       <div className="no-print fixed bottom-4 right-4 z-30">
         <a
           href={buildWhatsAppUrl(
-            'Hello AIMSHIPPINGCONTAINERSPRO, I would like a quote on shipping containers.'
+            'Hello AIM Shipping Containers Pro, I would like a quote on shipping containers.'
           )}
           target="_blank"
           rel="noopener noreferrer"
-          title="Chat on WhatsApp (Fastest Response)"
-          aria-label="Chat on WhatsApp (Fastest Response) +61 401 667 279"
-          className="h-10 w-10 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white inline-flex items-center justify-center shadow-lg transition-all duration-200 hover:scale-105 active:scale-95"
+          title="Chat on WhatsApp"
+          aria-label="Chat on WhatsApp +61 401 667 279"
+          className="h-11 w-11 rounded-full bg-[#25D366] hover:bg-[#20BD5A] text-white inline-flex items-center justify-center shadow-lg transition-transform hover:scale-105"
         >
           <svg
             viewBox="0 0 24 24"
@@ -513,5 +342,15 @@ export default function App({ initialPathname = '/', initialSearchQuery = '' }: 
         </a>
       </div>
     </div>
+  );
+}
+
+export default function App(props: AppProps) {
+  return (
+    <FirebaseProvider>
+      <StoreProvider>
+        <AppShell {...props} />
+      </StoreProvider>
+    </FirebaseProvider>
   );
 }

@@ -27,6 +27,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${baseUrl}/wholesale`, lastModified, changeFrequency: 'monthly', priority: 0.8 },
     { url: `${baseUrl}/finance`, lastModified, changeFrequency: 'monthly', priority: 0.75 },
     { url: `${baseUrl}/about`, lastModified, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/reviews`, lastModified, changeFrequency: 'weekly', priority: 0.75 },
     { url: `${baseUrl}/blog`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
     { url: `${baseUrl}/faq`, lastModified, changeFrequency: 'monthly', priority: 0.75 },
     {

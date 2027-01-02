@@ -1,0 +1,294 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Shipping container SKU listing stored in Firestore catalog.",
+      "type": "object",
+      "properties": {
+        "sku": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 180 },
+        "size": {
+          "type": "string",
+          "enum": ["10ft", "20ft", "40ft", "40ft High Cube", "45ft"]
+        },
+        "condition": {
+          "type": "string",
+          "enum": [
+            "New / One-Trip",
+            "Cargo Worthy (CW)",
+            "Wind & Watertight (WWT)",
+            "Modified / Refrigerated"
+          ]
+        },
+        "price": { "type": "number", "minimum": 0 },
+        "sale_price": { "type": ["number", "null"], "minimum": 0 },
+        "stock_quantity": { "type": "integer", "minimum": 0 },
+        "depot_location": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "external_dimensions": { "type": "string", "maxLength": 160 },
+        "internal_dimensions": { "type": "string", "maxLength": 160 },
+        "door_opening": { "type": "string", "maxLength": 160 },
+        "tare_weight": { "type": "string", "maxLength": 80 },
+        "payload_capacity": { "type": "string", "maxLength": 80 },
+        "max_gross_weight": { "type": "string", "maxLength": 80 },
+        "cubic_capacity": { "type": "string", "maxLength": 80 },
+        "description": { "type": "string", "maxLength": 4000 },
+        "image_urls": { "type": "array", "items": { "type": "string" }, "minItems": 1, "maxItems": 10 },
+        "grading_checklist": { "type": "array", "items": { "type": "string" }, "maxItems": 20 },
+        "is_featured": { "type": "boolean" },
+        "is_archived": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "sku",
+        "title",
+        "slug",
+        "size",
+        "condition",
+        "price",
+        "stock_quantity",
+        "depot_location",
+        "external_dimensions",
+        "internal_dimensions",
+        "door_opening",
+        "tare_weight",
+        "payload_capacity",
+        "max_gross_weight",
+        "cubic_capacity",
+        "description",
+        "image_urls",
+        "grading_checklist",
+        "is_featured",
+        "is_archived",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Private customer container purchase order containing PII.",
+      "type": "object",
+      "properties": {
+        "order_number": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "tracking_key": { "type": "string", "minLength": 32, "maxLength": 128 },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "customer_name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customer_email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "customer_phone": { "type": "string", "minLength": 6, "maxLength": 40 },
+        "delivery_address": { "type": "string", "minLength": 4, "maxLength": 300 },
+        "delivery_postcode": { "type": "string", "minLength": 3, "maxLength": 16 },
+        "site_access_notes": { "type": "string", "maxLength": 1000 },
+        "delivery_method": {
+          "type": "string",
+          "enum": ["Tilt-Tray Drop", "Side-Loader Drop", "Depot Pickup"]
+        },
+        "line_items": { "type": "array", "minItems": 1, "maxItems": 25 },
+        "subtotal": { "type": "number", "minimum": 0 },
+        "delivery_fee": { "type": "number", "minimum": 0 },
+        "tax": { "type": "number", "minimum": 0 },
+        "total_amount": { "type": "number", "minimum": 0 },
+        "payment_method": {
+          "type": "string",
+          "enum": ["Bank Wire / Invoice", "Stripe Card (Pending Keys)"]
+        },
+        "payment_status": {
+          "type": "string",
+          "enum": ["Pending", "Awaiting Wire", "Awaiting Stripe", "Paid", "Refunded"]
+        },
+        "order_status": {
+          "type": "string",
+          "enum": ["Pending Payment", "Confirmed", "Scheduled for Dispatch", "Delivered", "Cancelled"]
+        },
+        "delivery_date": { "type": "string", "maxLength": 40 },
+        "tracking_notes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order_number",
+        "tracking_key",
+        "ownerId",
+        "customer_name",
+        "customer_email",
+        "customer_phone",
+        "delivery_address",
+        "delivery_postcode",
+        "site_access_notes",
+        "delivery_method",
+        "line_items",
+        "subtotal",
+        "delivery_fee",
+        "tax",
+        "total_amount",
+        "payment_method",
+        "payment_status",
+        "order_status",
+        "delivery_date",
+        "tracking_notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderTracking": {
+      "title": "OrderTracking",
+      "description": "Non-PII dispatch tracking view keyed by SHA-256(order_number:email) for single-doc get lookup.",
+      "type": "object",
+      "properties": {
+        "order_number": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "order_status": { "type": "string" },
+        "payment_status": { "type": "string" },
+        "delivery_method": { "type": "string" },
+        "delivery_date": { "type": "string" },
+        "tracking_notes": { "type": "string" },
+        "depot_location": { "type": "string" },
+        "item_summaries": { "type": "array", "maxItems": 25 },
+        "subtotal": { "type": "number" },
+        "delivery_fee": { "type": "number" },
+        "tax": { "type": "number" },
+        "total_amount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "order_number",
+        "ownerId",
+        "order_status",
+        "payment_status",
+        "delivery_method",
+        "delivery_date",
+        "tracking_notes",
+        "depot_location",
+        "item_summaries",
+        "subtotal",
+        "delivery_fee",
+        "tax",
+        "total_amount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Saved buyer profile for authenticated customers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "display_name": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 160 },
+        "phone": { "type": "string", "maxLength": 40 },
+        "company_name": { "type": "string", "maxLength": 140 },
+        "default_address": { "type": "string", "maxLength": 300 },
+        "default_postcode": { "type": "string", "maxLength": 16 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "display_name",
+        "email",
+        "phone",
+        "company_name",
+        "default_address",
+        "default_postcode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Bulk container order or custom modification quote inquiry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string" },
+        "product_sku": { "type": "string", "maxLength": 64 },
+        "product_title": { "type": "string", "maxLength": 160 },
+        "customer_name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "customer_email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "customer_phone": { "type": "string", "maxLength": 40 },
+        "company_name": { "type": "string", "maxLength": 140 },
+        "quantity": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "delivery_postcode": { "type": "string", "maxLength": 16 },
+        "modification_notes": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Quoted", "Follow-Up", "Closed"]
+        },
+        "admin_response": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "product_sku",
+        "product_title",
+        "customer_name",
+        "customer_email",
+        "customer_phone",
+        "company_name",
+        "quantity",
+        "delivery_postcode",
+        "modification_notes",
+        "status",
+        "admin_response",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted admin role assignment doc managed out-of-band.",
+      "type": "object",
+      "properties": {
+        "grantedAt": { "type": "string", "format": "date-time" },
+        "email": { "type": "string" }
+      }
+    },
+    "SeedSentinel": {
+      "title": "SeedSentinel",
+      "description": "Sentinel document ensuring initial catalog seed runs at most once.",
+      "type": "object",
+      "properties": {
+        "seeded": { "type": "boolean" },
+        "count": { "type": "integer" },
+        "seededAt": { "type": "string", "format": "date-time" },
+        "seededBy": { "type": "string" }
+      },
+      "required": ["seeded", "count", "seededAt", "seededBy"]
+    }
+  },
+  "auth": {
+    "providers": ["google.com"]
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable shipping container catalog; admin-only writes."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Private customer orders with PII; owner read/create, admin full management."
+    },
+    "/orderTracking/{trackingId}": {
+      "schema": { "$ref": "#/entities/OrderTracking" },
+      "description": "Non-PII single-doc get tracking view keyed by SHA-256(orderNumber:email)."
+    },
+    "/customers/{userId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Saved customer profiles; owner read/write (no privilege fields), admin read/manage."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Bulk/custom modification quote inquiries; owner read/create, admin respond/update."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Read-only admin role membership docs."
+    },
+    "/meta/{docId}": {
+      "schema": { "$ref": "#/entities/SeedSentinel" },
+      "description": "Admin-only seed sentinel metadata."
+    }
+  }
+}

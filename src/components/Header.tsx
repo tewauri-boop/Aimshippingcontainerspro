@@ -1,6 +1,9 @@
-import { Menu, ShoppingBag, X } from 'lucide-react';
+'use client';
+
+import { Menu, Shield, ShoppingCart, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { PageRoute } from '../types';
+import { useFirebaseAuth } from './FirebaseProvider';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -11,21 +14,27 @@ interface HeaderProps {
 
 export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { user, isAdmin } = useFirebaseAuth();
 
   const primaryLinks: { label: string; route: PageRoute; activeNames: string[] }[] = [
     { label: 'Shop', route: { name: 'shop' }, activeNames: ['shop', 'product'] },
     { label: 'Wholesale', route: { name: 'wholesale' }, activeNames: ['wholesale'] },
     { label: 'Finance', route: { name: 'finance' }, activeNames: ['finance'] },
-    { label: 'Invoices', route: { name: 'invoices' }, activeNames: ['invoices'] },
-    { label: 'Track Order', route: { name: 'track' }, activeNames: ['track'] },
+    { label: 'About', route: { name: 'about' }, activeNames: ['about'] },
+    { label: 'Reviews', route: { name: 'reviews' }, activeNames: ['reviews'] },
+    { label: 'FAQ', route: { name: 'faq' }, activeNames: ['faq'] },
+    {
+      label: 'Shipping & Returns',
+      route: { name: 'shipping-returns' },
+      activeNames: ['shipping-returns'],
+    },
     { label: 'Contact', route: { name: 'contact' }, activeNames: ['contact'] },
   ];
 
   const secondaryMobileLinks: { label: string; route: PageRoute }[] = [
-    { label: 'About Us', route: { name: 'about' } },
-    { label: 'Buying Guides', route: { name: 'blog' } },
-    { label: 'FAQ', route: { name: 'faq' } },
-    { label: 'Shipping & Refund Policy', route: { name: 'shipping-returns' } },
+    { label: 'Account', route: { name: 'account' } },
+    ...(isAdmin ? [{ label: 'Admin Dashboard', route: { name: 'admin' } as PageRoute }] : []),
+    { label: 'Shopping Cart', route: { name: 'cart' } },
   ];
 
   const handleNav = (route: PageRoute) => {
@@ -34,13 +43,13 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0B0F17]/95 backdrop-blur-md border-b border-[#D4AF37]/30 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.75)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-6">
-        {/* Zone 1: Single-line Brand Wordmark */}
+    <header className="sticky top-0 z-40 bg-[#0f172a] border-b border-slate-800 shadow-md no-print">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        {/* Brand Logo & Wordmark */}
         <button
           type="button"
           onClick={() => handleNav({ name: 'home' })}
-          className="flex items-center gap-3 text-left whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] rounded-sm group"
+          className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 rounded-sm group"
         >
           <img
             src="/src/assets/images/aim_logo_emblem_1798679295947.jpg"
@@ -48,18 +57,15 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
             width={36}
             height={36}
             referrerPolicy="no-referrer"
-            className="w-9 h-9 rounded-[4px] object-cover border border-[#D4AF37]/40 shrink-0 transition-transform duration-200 group-hover:scale-105"
+            className="w-9 h-9 rounded-[4px] object-cover border border-slate-700 shrink-0"
           />
-          <span className="font-display font-extrabold text-sm sm:text-base tracking-wide text-white whitespace-nowrap shrink-0">
-            AIM <span className="text-gold-gradient font-bold">Shipping Containers</span>
+          <span className="font-sans font-black text-sm sm:text-base tracking-tight text-white whitespace-nowrap shrink-0">
+            AIM <span className="text-[#ea580c]">Containers Pro</span>
           </span>
         </button>
 
-        {/* Zone 2: Single-line navigation links with champagne gold active underlines */}
-        <nav
-          aria-label="Primary Navigation"
-          className="hidden lg:flex items-center gap-6"
-        >
+        {/* Single-line Desktop Navigation */}
+        <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3 xl:gap-5">
           {primaryLinks.map((item) => {
             const isActive = item.activeNames.includes(currentRoute.name);
             return (
@@ -67,28 +73,53 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
                 key={item.label}
                 type="button"
                 onClick={() => handleNav(item.route)}
-                className={`text-xs xl:text-sm font-bold tracking-wide whitespace-nowrap shrink-0 py-1.5 border-b transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] ${
+                className={`text-[12px] xl:text-sm font-bold whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors ${
                   isActive
-                    ? 'border-[#D4AF37] text-[#F0D78C]'
-                    : 'border-transparent text-slate-300 hover:text-white hover:border-[#D4AF37]/50'
+                    ? 'border-[#ea580c] text-white'
+                    : 'border-transparent text-slate-300 hover:text-white hover:border-slate-500'
                 }`}
               >
                 {item.label}
               </button>
             );
           })}
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => handleNav({ name: 'admin' })}
+              className={`inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors ${
+                currentRoute.name === 'admin'
+                  ? 'border-[#ea580c] text-[#ea580c]'
+                  : 'border-transparent text-orange-300 hover:text-white'
+              }`}
+            >
+              <Shield className="w-3.5 h-3.5" />
+              Admin
+            </button>
+          )}
         </nav>
 
-        {/* Zone 3: 1 Primary Action + Mobile Menu Trigger */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        {/* Account + Cart Actions */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => handleNav({ name: 'account' })}
+            className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap transition-colors"
+          >
+            <User className="w-4 h-4" />
+            <span>{user ? 'Account' : 'Sign In'}</span>
+          </button>
+
           <button
             type="button"
             onClick={onOpenCart}
-            className="btn-gold-shimmer inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-bold rounded-md whitespace-nowrap shrink-0 min-h-[40px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F0D78C]"
+            className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-extrabold rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white whitespace-nowrap shrink-0 min-h-[40px] transition-colors shadow-sm"
           >
-            <ShoppingBag className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Quote Bag</span>
-            <span className="font-mono tabular-nums">({cartCount})</span>
+            <ShoppingCart className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Cart</span>
+            <span className="font-mono tabular-nums bg-black/20 px-1.5 py-0.5 rounded text-[11px]">
+              {cartCount}
+            </span>
           </button>
 
           <button
@@ -96,22 +127,22 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-md border border-[#D4AF37]/30 text-[#F0D78C] hover:bg-white/10 transition-colors"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Menu */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#D4AF37]/20 bg-[#0B0F17] px-4 py-4 space-y-1">
+        <div className="lg:hidden border-t border-slate-800 bg-[#0f172a] px-4 py-3 space-y-1">
           {[...primaryLinks, ...secondaryMobileLinks].map((item) => (
             <button
               key={item.label}
               type="button"
               onClick={() => handleNav(item.route)}
-              className="w-full text-left px-3 py-2.5 text-sm font-bold text-slate-200 hover:bg-white/10 hover:text-[#F0D78C] rounded-md transition-colors min-h-[44px]"
+              className="w-full text-left px-3 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-800 hover:text-white rounded-md min-h-[44px]"
             >
               {item.label}
             </button>

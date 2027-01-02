@@ -52,15 +52,18 @@ export type PageRoute =
       subcategory?: SubcategoryId;
     }
   | { name: 'product'; slug: string }
+  | { name: 'cart' }
+  | { name: 'checkout' }
+  | { name: 'account' }
+  | { name: 'admin' }
   | { name: 'wholesale' }
   | { name: 'finance' }
-  | { name: 'track' }
   | { name: 'about' }
   | { name: 'blog'; slug?: string }
   | { name: 'faq' }
+  | { name: 'reviews' }
   | { name: 'shipping-returns' }
-  | { name: 'contact' }
-  | { name: 'invoices'; orderNumber?: string };
+  | { name: 'contact' };
 
 export interface CategorySeoMeta {
   slug: CategorySlug;
