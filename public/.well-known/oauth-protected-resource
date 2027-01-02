@@ -1,0 +1,11 @@
+{
+  "resource": "https://www.aimshippingcontainerspro.com",
+  "resource_name": "AIM Shipping Containers Pro public catalogue",
+  "authorization_servers": [],
+  "scopes_supported": [],
+  "bearer_methods_supported": [],
+  "resource_documentation": "https://www.aimshippingcontainerspro.com/auth.md",
+  "resource_policy_uri": "https://www.aimshippingcontainerspro.com/shipping-and-return-policies",
+  "tls_client_certificate_bound_access_tokens": false,
+  "note": "Public resources need no OAuth token."
+}

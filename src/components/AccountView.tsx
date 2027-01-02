@@ -239,7 +239,7 @@ export function AccountView({ onGoToAdmin, onGoToShop }: AccountViewProps) {
                           {formatCurrencyAud(ord.total_amount)}
                         </p>
                         <a
-                          href={`mailto:sales@aimshippingcontainerspro.com?subject=${encodeURIComponent(
+                          href={`mailto:sales%40aimshippingcontainerspro.com?subject=${encodeURIComponent(
                             `Invoice / Payment Request — Order ${ord.order_number}`
                           )}`}
                           className="text-xs font-bold text-[#ea580c] hover:underline"

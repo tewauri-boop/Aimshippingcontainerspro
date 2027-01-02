@@ -2,6 +2,7 @@ import { ArrowUpRight, CheckCircle2, MessageCircle, Plus } from 'lucide-react';
 import { ContainerProduct } from '../types';
 import { formatAud } from '../utils/orders';
 import { SafeImage } from './SafeImage';
+import { RouteLink } from './RouteLink';
 
 interface ProductCardProps {
   product: ContainerProduct;
@@ -15,9 +16,9 @@ export function ProductCard({ product, onSelectProduct, onQuickAdd }: ProductCar
   return (
     <article className="luxury-card group rounded-lg overflow-hidden flex flex-col">
       {/* 4:3 Uniform Equipment Product Image */}
-      <button
-        type="button"
-        onClick={() => onSelectProduct(product.slug)}
+      <RouteLink
+ route={{ name: 'product', slug: product.slug }}
+ onNavigate={() => onSelectProduct(product.slug)}
         className="relative aspect-[4/3] w-full bg-[#101723] overflow-hidden text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37]"
       >
         <SafeImage
@@ -30,7 +31,7 @@ export function ProductCard({ product, onSelectProduct, onQuickAdd }: ProductCar
           aria-hidden="true"
           className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#0B0F17]/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
         />
-      </button>
+      </RouteLink>
 
       {/* Card Body */}
       <div className="p-5 flex-1 flex flex-col justify-between gap-4">
@@ -52,15 +53,15 @@ export function ProductCard({ product, onSelectProduct, onQuickAdd }: ProductCar
             </span>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onSelectProduct(product.slug)}
+          <RouteLink
+ route={{ name: 'product', slug: product.slug }}
+ onNavigate={() => onSelectProduct(product.slug)}
             className="text-left block w-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#D4AF37] rounded-md"
           >
             <h3 className="product-title-box font-display font-extrabold text-[17px] sm:text-lg leading-snug tracking-tight px-3.5 py-2.5 rounded-md">
               {product.name}
             </h3>
-          </button>
+          </RouteLink>
 
           <p className="text-xs font-mono font-bold text-slate-700 truncate">
             {product.specs.externalDimensions} · {product.specs.cubicCapacity}
@@ -102,14 +103,14 @@ export function ProductCard({ product, onSelectProduct, onQuickAdd }: ProductCar
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => onSelectProduct(product.slug)}
+            <RouteLink
+ route={{ name: 'product', slug: product.slug }}
+ onNavigate={() => onSelectProduct(product.slug)}
               className="px-3 py-2 text-xs font-semibold text-[#0B0F17] border border-[#0B0F17]/20 hover:border-[#C8A24D] hover:bg-[#FAF7EF] rounded-md transition-colors inline-flex items-center gap-1 whitespace-nowrap shrink-0 min-h-[40px]"
             >
               <span>Specs</span>
               <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+            </RouteLink>
             <button
               type="button"
               onClick={() => onQuickAdd(product)}

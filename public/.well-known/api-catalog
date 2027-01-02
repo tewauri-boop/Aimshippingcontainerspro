@@ -1,0 +1,63 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/",
+      "https://www.iana.org/assignments/link-relations/service-doc": [
+        {
+          "href": "https://www.aimshippingcontainerspro.com/faq"
+        }
+      ],
+      "title": "AIM Shipping Containers Pro"
+    },
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/api/products",
+      "type": "application/json",
+      "service-doc": [
+        {
+          "href": "https://www.aimshippingcontainerspro.com/auth.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/api/categories",
+      "type": "application/json",
+      "service-doc": [
+        {
+          "href": "https://www.aimshippingcontainerspro.com/auth.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/api/search",
+      "type": "application/json",
+      "service-doc": [
+        {
+          "href": "https://www.aimshippingcontainerspro.com/auth.md",
+          "type": "text/markdown"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/api/mcp",
+      "type": "application/json",
+      "service-desc": [
+        {
+          "href": "https://www.aimshippingcontainerspro.com/.well-known/mcp/server-card.json",
+          "type": "application/json"
+        }
+      ]
+    },
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/shop",
+      "type": "text/html",
+      "title": "Product catalogue"
+    },
+    {
+      "anchor": "https://www.aimshippingcontainerspro.com/wholesale",
+      "type": "text/html",
+      "title": "Wholesale"
+    }
+  ]
+}

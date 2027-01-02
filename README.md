@@ -8,7 +8,7 @@ Next.js (App Router) storefront for shipping containers, container homes, transp
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/postcss`)
 - **API Route:** `/api/trustpilot/reviews` (optional server-side Trustpilot reviews integration)
 - **Maps:** Google Maps Embed API (`Maps Embed API v1`) with a keyless fallback
-- **SEO:** Dynamic App Router `metadata`, `robots.ts`, `sitemap.ts`, and Schema.org JSON-LD
+- **SEO:** Dynamic App Router `metadata`, generated `robots.txt` and split sitemaps, and Schema.org JSON-LD
 
 ## Getting Started
 
@@ -43,9 +43,9 @@ Next.js (App Router) storefront for shipping containers, container homes, transp
 
 | Variable | Required | Description |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Canonical production domain (e.g. `https://yourdomain.com.au`) |
 | `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY` | Optional | Google Maps browser key for Embed API v1 maps and in-map driving routes |
-| `NEXT_PUBLIC_WEB3FORMS_KEY` | Optional | Web3Forms access key for inquiry forms |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM` | Yes, for forms | Mail server used by `/api/contact` |
+| `CONTACT_TO` | Optional | Inbox for enquiries (defaults to `SMTP_USER`) |
 | `TRUSTPILOT_API_KEY` | Optional | Server-side Trustpilot API key |
 | `TRUSTPILOT_BUSINESS_UNIT_ID` | Optional | Server-side Trustpilot business unit ID |
 | `TRUSTPILOT_PROFILE_URL` | Optional | Public Trustpilot profile URL |
@@ -56,3 +56,12 @@ Next.js (App Router) storefront for shipping containers, container homes, transp
 2. Import the repository in Vercel (`vercel.json` is preconfigured with `"framework": "nextjs"`).
 3. Add any optional environment variables from `.env.example` in **Project Settings → Environment Variables**.
 4. Deploy.
+
+## Checks
+
+```
+npm run build
+npm run crosscheck
+```
+
+`build` regenerates robots.txt, sitemaps, llms.txt, `.well-known` files and `vercel.json` from `src/config/site.js`. `crosscheck` starts the built site locally and tests every page.

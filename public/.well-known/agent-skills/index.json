@@ -1,0 +1,43 @@
+{
+  "$schema": "https://agentskills.io/schema/v0.2.0/index.json",
+  "name": "AIM Shipping Containers Pro",
+  "url": "https://www.aimshippingcontainerspro.com",
+  "description": "Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Prices in AUD inc GST with Australia-wide delivery.",
+  "skills": [
+    {
+      "name": "browse-products",
+      "type": "navigation",
+      "description": "Browse or search the full catalogue by category, size or price",
+      "url": "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/browse-products/SKILL.md",
+      "sha256": "bb2cd0dfc9c0810586388dee2a879e9c323da8539685c66561443eaa1632c36b"
+    },
+    {
+      "name": "order-via-whatsapp",
+      "type": "commerce",
+      "description": "Prepare a WhatsApp enquiry. A person must send it and agree to the quote",
+      "url": "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/order-via-whatsapp/SKILL.md",
+      "sha256": "36d6ed0120805f1f2df6b2d17b22096ebb0950bcf220dd30d378132902fb31fd"
+    },
+    {
+      "name": "wholesale-inquiry",
+      "type": "commerce",
+      "description": "Find out how to request bulk container pricing",
+      "url": "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/wholesale-inquiry/SKILL.md",
+      "sha256": "f940397e18a57e564d281373d7fc2e09d97882867394524af9a69dc002c094f4"
+    },
+    {
+      "name": "container-guides",
+      "type": "content",
+      "description": "Guides to container prices, grades, sizes and delivery",
+      "url": "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/container-guides/SKILL.md",
+      "sha256": "d361e8adaba230d1c78404147985569f4dee8cad49be3979086327415d5b82f2"
+    },
+    {
+      "name": "contact",
+      "type": "support",
+      "description": "Contact the sales desk about products, orders or delivery",
+      "url": "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/contact/SKILL.md",
+      "sha256": "0b2d4301d68a9ad088002d132bda9c522aa9d8dc5a62db5259bc427611133f29"
+    }
+  ]
+}

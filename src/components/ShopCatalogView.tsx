@@ -16,6 +16,9 @@ import {
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
 import { ProductCard } from './ProductCard';
 import { SafeImage } from './SafeImage';
+import { RouteLink } from './RouteLink';
+import { EmailText } from './EmailText';
+import { CATEGORY_PAGES } from '../config/pages';
 
 type SortOption = 'featured' | 'price-asc' | 'price-desc';
 
@@ -126,7 +129,7 @@ export function ShopCatalogView({
               </h1>
               <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
                 {activeSlugMeta
-                  ? activeSlugMeta.introCopy
+                  ? CATEGORY_PAGES[activeSlugMeta.slug].intro
                   : 'Browse inspected 10ft, 20ft & 40ft containers, heavy-duty forklift loading ramps & jibs, plus transportable site offices, glass sales pods, ablution blocks & worker dongas across Perth WA, Melbourne VIC, Brisbane QLD, Sydney NSW & Adelaide SA.'}
               </p>
             </div>
@@ -191,10 +194,10 @@ export function ShopCatalogView({
                   ).length;
 
                   return (
-                    <button
+                    <RouteLink
                       key={catMeta.slug}
-                      type="button"
-                      onClick={() => handlePickCategorySlug(catMeta.slug)}
+ route={{ name: 'shop', categorySlug: catMeta.slug }}
+ onNavigate={() => handlePickCategorySlug(catMeta.slug)}
                       className={`w-full text-left px-4 py-3 transition-colors space-y-0.5 ${
                         isActive
                           ? 'bg-[#0B0F17] text-white'
@@ -220,7 +223,7 @@ export function ShopCatalogView({
                       >
                         {catMeta.priceSummary}
                       </p>
-                    </button>
+                    </RouteLink>
                   );
                 })}
               </div>
@@ -273,7 +276,7 @@ export function ShopCatalogView({
               </p>
               <a
                 href={buildWhatsAppUrl(
-                  'Hello AIMSHIPPINGCONTAINERSPRO, I would like current stock pricing and transport delivery rates.'
+                  'Hello AIM Shipping Containers Pro, I would like current stock pricing and transport delivery rates.'
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -285,12 +288,12 @@ export function ShopCatalogView({
               <a
                 href={buildMailtoUrl(
                   'Bulk Fleet & Delivery Rate Inquiry',
-                  'Hello AIMSHIPPINGCONTAINERSPRO,\n\nI would like current stock pricing and transport delivery rates.'
+                  'Hello AIM Shipping Containers Pro,\n\nI would like current stock pricing and transport delivery rates.'
                 )}
                 className="w-full h-10 px-4 text-xs font-semibold text-[#F0D78C] border border-[#D4AF37]/50 hover:bg-white/10 rounded-md inline-flex items-center justify-center gap-1.5 transition-colors"
               >
                 <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span className="truncate">{BUSINESS_INFO.email}</span>
+                <span className="truncate"><EmailText /></span>
               </a>
             </div>
           </aside>
@@ -342,10 +345,10 @@ export function ShopCatalogView({
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5">
                   {CATEGORY_SEO_DIRECTORY.map((cat) => (
-                    <button
+                    <RouteLink
                       key={cat.slug}
-                      type="button"
-                      onClick={() => handlePickCategorySlug(cat.slug)}
+ route={{ name: 'shop', categorySlug: cat.slug }}
+ onNavigate={() => handlePickCategorySlug(cat.slug)}
                       className="luxury-card group rounded-lg overflow-hidden text-left flex flex-col"
                     >
                       <div className="aspect-[16/10] w-full bg-[#101723] overflow-hidden">
@@ -370,7 +373,7 @@ export function ShopCatalogView({
                           {cat.priceSummary}
                         </p>
                       </div>
-                    </button>
+                    </RouteLink>
                   ))}
                 </div>
               </div>

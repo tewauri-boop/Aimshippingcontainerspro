@@ -1,0 +1,31 @@
+{
+  "issuer": "https://www.aimshippingcontainerspro.com",
+  "authorization_endpoint": null,
+  "token_endpoint": null,
+  "jwks_uri": null,
+  "grant_types_supported": [],
+  "response_types_supported": [],
+  "scopes_supported": [],
+  "note": "AIM Shipping Containers Pro has no protected agent APIs.",
+  "public_resources": [
+    "https://www.aimshippingcontainerspro.com/shop",
+    "https://www.aimshippingcontainerspro.com/blog",
+    "https://www.aimshippingcontainerspro.com/faq",
+    "https://www.aimshippingcontainerspro.com/wholesale",
+    "https://www.aimshippingcontainerspro.com/api/products",
+    "https://www.aimshippingcontainerspro.com/llms.txt",
+    "https://www.aimshippingcontainerspro.com/.well-known/api-catalog",
+    "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/index.json",
+    "https://www.aimshippingcontainerspro.com/.well-known/mcp/server-card.json"
+  ],
+  "agent_auth": {
+    "register_uri": null,
+    "identity_types_supported": [
+      "none"
+    ],
+    "credential_types_supported": [
+      "none"
+    ],
+    "notes": "No authentication required. All resources are public."
+  }
+}

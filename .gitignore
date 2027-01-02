@@ -26,3 +26,6 @@ coverage/
 *.log
 .gmp_cache/
 .aistudio/
+
+# Internal notes: this repository is public
+/docs/

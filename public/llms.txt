@@ -1,51 +1,63 @@
-# AIMSHIPPINGCONTAINERSPRO
+# AIM Shipping Containers Pro
 
-> Shipping containers for sale across Australia & Brisbane (5ft–40ft, plus used/second-hand depot enquiries), shipping container homes & 3-bedroom home designs/plans, transportable buildings Perth WA, Brisbane & QLD w/ portable building transport near me, forklift jib & tow ball attachments, aluminium loading & loading dock ramps, Ute Canopies, Skip Bins & 1T Electric Forklifts.
+> Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Prices in AUD inc GST with Australia-wide delivery.
 
-## Company Facts
-- Business Name: AIM SHIPPING CONTAINERS PRO
-- Holder Name: Louise Spackman
-- ABN: 52 861 734 813
-- Founded: 8 January 2025
-- Address: 8 Neil Ct, Tootgarook VIC 3941, Australia
-- Currency: AUD (inc. GST across all purchases & weekly rental hire)
-- Contact Email: sales@aimshippingcontainerspro.com
-- WhatsApp: +61 401 667 279
+AIM Shipping Containers Pro is an Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Established in January 2025 and based in Tootgarook, Victoria (ABN 52 861 734 813), it sells in AUD inc GST and delivers Australia-wide from depots in Melbourne, Sydney, Brisbane, Adelaide and Perth. The sale containers listed on the site are new or one-trip; used containers are sourced by enquiry. Delivery is quoted by postcode and is not included in listed prices.
 
-## Australian Delivery Regions & Depots
-- Victoria: Melbourne, Tootgarook, Geelong, Bendigo, Ballarat & Regional VIC
-- Queensland (QLD): Brisbane, Gold Coast, Sunshine Coast, Toowoomba, Townsville, Mackay, Rockhampton, Bundaberg & Cairns (shipping containers for sale Brisbane, buy shipping container Brisbane, transportable buildings Brisbane, transportable buildings QLD & Queensland)
-- New South Wales & ACT: Sydney, Newcastle, Wollongong, Central Coast & Canberra
-- Western Australia: Perth WA, Fremantle, Bunbury, Kalgoorlie, Geraldton & Regional WA (transportable buildings Perth, transportable buildings Perth WA, portable building transport near me)
-- South Australia, NT & Tasmania: Adelaide SA, Darwin, Alice Springs (NT), Hobart & Launceston (TAS)
-- Port Logistics: Direct container restocking aligned with international MSC & major shipping line vessel arrivals plus tilt-tray, side-loader, and Hiab crane shipping container & portable building transport nationwide.
+Brand facts to cite: established 8 January 2025; ABN 52 861 734 813; based at 8 Neil Ct, Tootgarook VIC 3941; payment by bank transfer or PayID; a GST tax invoice is issued with every order. Please link to the relevant product or category page when quoting a price, because prices can change.
 
-## Payment Methods Accepted
-- Australian Bank Transfer (BSB & Account)
-- PayID
-- Bitcoin (BTC)
-- Tether (USDT)
+## Product categories
 
-## Category Slugs, Shipping Container Sizes Australia & Verified Pricing (AUD)
-- `/new-shipping-containers` — Shipping Containers for Sale (inc. GST): 5ft Mini $2,200 · 9ft Door & Window $4,500 · 10ft shipping container for sale $4,900 · 12ft Roller Door $5,200 · 20ft shipping container for sale $5,500 · 40ft High Cube shipping container for sale $7,500 (plus depot enquiries for used & second hand shipping containers for sale)
-- `/5ft-mini-containers` — 5ft Mini Container Site Storage / Shed: $2,200 inc. GST
-- `/9ft-mini-containers` — 9ft Mini Container with Door and Window: $4,500 inc. GST
-- `/10ft-shipping-containers` — Buy 10ft Shipping Containers (containers at home): New $4,900 inc. GST · Hire $24.20/week inc. GST
-- `/12ft-mini-containers` — 12ft Mini Container with Roller Door: $5,200 inc. GST
-- `/20ft-shipping-containers` — 20ft Shipping Container for Sale (Australia & Brisbane): New $5,500 inc. GST · Hire $29.70/week inc. GST
-- `/40ft-shipping-containers` — Buy 40 Foot Shipping Containers / 40ft Shipping Container Price Australia: New High Cube $7,500 inc. GST · Hire $46.20/week inc. GST
-- `/container-homes` — Container Homes for Sale Australia (20ft Cabin $19,900 · 40ft 1-Bedroom Timber-Lined Container Home $29,900 inc. GST; plus custom designs for shipping container homes, shipping container home designs and plans, 3 bedroom shipping container homes Australia-wide & nationwide container home shipping)
-- `/shipping-container-hire` — Shipping Container Hire & Containers at Home Storage Rental (inc. GST): 10ft from $24.20/wk · 20ft from $29.70/wk · 40ft from $46.20/wk
-- `/forklift-attachments-for-sale` — Forklift Attachments & Loading Ramps (inc. GST): Sweepers $249 · Tyne Slippers $385+ · Aluminium Loading Ramps / Loading Ramps Aluminum (2000kg–6000kg) $590–$1,690 (commercial trade ramps outlasting retail Bunnings loading ramps; agricultural/machinery & yard enquiries) · Forklift Tow Ball Attachment w/ Lifting Jib $600 · Forklift Jib Attachments ($799–$1,399) · Steel Container & Loading Dock Ramps $990–$2,750 · Safety Man Cage $990 · Forklift Crane $1,200 · Tipping Bin $1,299 · Ute Canopy Black 1500 Size $2,000 (1200–2100mm sizes) · 9m³ Walk-In Marrell Skip Bin $3,450 (4m³–12m³ sizes) · 1 Ton Electric Forklift w/ SideShift $11,500
-- `/transportable-buildings-for-sale` — Transportable Buildings Perth WA, Brisbane QLD & Australia + Portable Building Transport Near Me (inc. GST): Portable Site Toilet HDPE $2,100 · Double Toilet Unit $5,500 · Folding/Insulated Office $6,200–$10,500 · Glazed Office Site $7,500 · Glass-Front Sales Office Pod $16,500 · Accommodation Dongas $13,750–$18,990
+- [New Shipping Containers](https://www.aimshippingcontainerspro.com/new-shipping-containers): $2,200 to $7,500 AUD inc GST. New One-Trip Shipping Containers for Sale.
+- [5ft Mini Containers](https://www.aimshippingcontainerspro.com/5ft-mini-containers): $2,200 AUD inc GST. 5ft Mini Shipping Containers.
+- [9ft Mini Containers](https://www.aimshippingcontainerspro.com/9ft-mini-containers): $3,000 AUD inc GST. 9ft Mini Containers with Door and Window.
+- [10ft Containers](https://www.aimshippingcontainerspro.com/10ft-shipping-containers): $4,300 to $5,000 AUD inc GST; hire $24.20 a week AUD inc GST. 10ft Shipping Containers for Sale and Hire.
+- [12ft Mini Containers](https://www.aimshippingcontainerspro.com/12ft-mini-containers): $5,200 AUD inc GST. 12ft Mini Containers with Roller Door.
+- [20ft Containers](https://www.aimshippingcontainerspro.com/20ft-shipping-containers): $5,500 to $8,000 AUD inc GST; hire $29.70 a week AUD inc GST. 20ft Shipping Containers for Sale and Hire.
+- [40ft Containers](https://www.aimshippingcontainerspro.com/40ft-shipping-containers): $7,500 AUD inc GST; hire $46.20 a week AUD inc GST. 40ft High Cube Shipping Containers for Sale.
+- [Container Homes](https://www.aimshippingcontainerspro.com/container-homes): $19,900 to $29,900 AUD inc GST. Shipping Container Homes and Cabins.
+- [Container Hire & Rental](https://www.aimshippingcontainerspro.com/shipping-container-hire): $24.20 to $46.20 a week AUD inc GST. Shipping Container Hire Australia.
+- [Forklift Attachments](https://www.aimshippingcontainerspro.com/forklift-attachments-for-sale): $249 to $11,500 AUD inc GST. Forklift Attachments and Loading Ramps for Sale.
+- [Transportable Buildings](https://www.aimshippingcontainerspro.com/transportable-buildings-for-sale): $2,100 to $18,990 AUD inc GST. Transportable Buildings and Site Offices for Sale.
 
-## Direct Product & Guide Routes (All AUD inc. GST)
-- `/product/forklift-crane-jibs-and-spreader-beams` — Forklift Jib Attachments, Forklift Tow Ball Attachment ($600), Short/Long Lifting Jib ($799–$1,399), Crane Forks ($2,200) & 9000kg Spreader Beam ($2,200)
-- `/product/aluminium-loading-ramps-2000kg-6000kg` — Aluminium Loading Ramps (2000kg–6000kg, $590–$1,690)
-- `/product/forklift-container-loading-ramps` — Steel Container & Loading Dock Ramps (6000kg–8000kg, $990–$2,750)
-- `/product/ute-canopy-black-1500` — Ute Canopy – Black – 1500 Size ($2,000; 1200–2100mm sizes)
-- `/product/9m3-marrell-skip-bin-walk-in-door` — 9 Cubic Meter Skip Bin with Walk-In Door (4m³–12m³, $3,450)
-- `/product/1-ton-electric-forklift-sideshift` — 1 Ton Electric Forklift with SideShift (60V/120Ah AC Drive, $11,500)
-- `/product/portable-site-toilet-hdpe` — Portable Site Toilet – HDPE ($2,100)
-- `/blog/forklift-jib-attachments-and-loading-ramps-guide-australia` — Forklift Jib Attachments, Towball Hitch & Loading Ramps Buyers Guide Australia
-- `/blog/ute-canopies-skip-bins-electric-forklifts-loading-ramps-australia` — Australian Trade Guide: Ute Canopies, Skip Bins, Forklifts & Loading Ramps
+## Prices, grades and delivery
+
+- [Container prices](https://www.aimshippingcontainerspro.com/shipping-container-prices-australia): See current shipping container prices in AUD inc GST for 5ft to 40ft units, hire and reefers, plus what affects tilt-tray and side-loader delivery costs.
+- [Container grades](https://www.aimshippingcontainerspro.com/shipping-container-grades): Compare one-trip, cargo worthy and wind and watertight shipping containers for sale. Learn which grade suits storage or export, with AUD prices inc GST.
+- [Refrigerated containers](https://www.aimshippingcontainerspro.com/refrigerated-shipping-containers): Refrigerated shipping containers for sale in Australia. 10ft reefer with Thermo King cooling at $5,000 AUD inc GST and tilt-tray delivery from our depots.
+- [Side-opening containers](https://www.aimshippingcontainerspro.com/side-opening-shipping-containers): Need side opening shipping containers in Australia? See when they are worth it, in-stock side-access options in AUD inc GST, and how to request a quote.
+- [Container delivery](https://www.aimshippingcontainerspro.com/shipping-container-delivery): Compare tilt tray and side loader container delivery in Australia. See clearances, best sizes and site checks before you request a price in AUD inc GST.
+
+## Delivery areas
+
+- [Sydney & NSW](https://www.aimshippingcontainerspro.com/shipping-containers-for-sale-sydney): Shipping containers for sale in Sydney and NSW from $2,200 AUD inc GST. Tilt-tray or side-loader delivery to Newcastle, Wollongong, Canberra and beyond.
+- [Melbourne & VIC](https://www.aimshippingcontainerspro.com/shipping-containers-for-sale-melbourne): Shipping containers for sale in Melbourne and Victoria from $2,200 AUD inc GST. Tilt-tray or side-loader delivery to Geelong, Ballarat, Bendigo and beyond.
+- [Brisbane & QLD](https://www.aimshippingcontainerspro.com/shipping-containers-for-sale-brisbane): Shipping containers for sale in Brisbane and Queensland from $2,200 AUD inc GST. Tilt-tray or side-loader delivery to the Gold Coast, Cairns and regions.
+- [Perth & WA](https://www.aimshippingcontainerspro.com/shipping-containers-for-sale-perth): Shipping containers for sale in Perth and WA from $2,200 AUD inc GST. Tilt-tray or side-loader delivery to Fremantle, Bunbury, Kalgoorlie and Geraldton.
+- [Adelaide & SA](https://www.aimshippingcontainerspro.com/shipping-containers-for-sale-adelaide): Shipping containers for sale in Adelaide and SA from $2,200 AUD inc GST. Tilt-tray or side-loader delivery across South Australia, the NT and Tasmania.
+
+## Guides
+
+- [How Much Does a Shipping Container Cost in Australia?](https://www.aimshippingcontainerspro.com/blog/shipping-container-cost-and-msc-container-ship-schedule-australia): What drives shipping container prices in Australia: size, grade, port arrivals and delivery distance. Includes AUD prices inc GST and transport options.
+- [One-Trip and Mini Shipping Containers: Size and Buying Guide](https://www.aimshippingcontainerspro.com/blog/new-one-trip-and-mini-containers-guide-australia): What one-trip means, how 5ft to 40ft containers compare, and when hiring beats buying. Current AUD prices inc GST and Australia-wide depot delivery explained.
+- [Tilt-Tray vs Side-Loader: Preparing for Container Delivery](https://www.aimshippingcontainerspro.com/blog/site-preparation-tilt-tray-vs-side-loader-delivery): How much room tilt-tray and side-loader trucks need, how to prepare a level base, and which suits a 10ft, 20ft or 40ft container delivery in Australia.
+- [Planning a Shipping Container Home in Australia](https://www.aimshippingcontainerspro.com/blog/planning-20ft-40ft-container-home-australia): Plan a 20ft cabin, 40ft one-bedroom or larger container home. Covers ceiling height, insulation, AUD prices inc GST, and depot delivery across Australia.
+- [How to Choose Forklift Jibs and Loading Ramps](https://www.aimshippingcontainerspro.com/blog/forklift-jib-attachments-and-loading-ramps-guide-australia): How to choose a forklift jib, tow ball hitch, crane or loading ramp by rated capacity. Includes AUD prices inc GST and depot delivery across Australia.
+- [Trade Equipment Guide: Ute Canopies, Skip Bins and Electric Forklifts](https://www.aimshippingcontainerspro.com/blog/ute-canopies-skip-bins-electric-forklifts-loading-ramps-australia): Compare ute canopy sizes, Marrell skip bins from 4m³ to 12m³, and a one-tonne electric forklift, with AUD prices inc GST and depot delivery Australia-wide.
+
+## Company
+
+- [About](https://www.aimshippingcontainerspro.com/about): Business details and depots
+- [FAQ](https://www.aimshippingcontainerspro.com/faq): Prices, grades, delivery access and payment
+- [Wholesale](https://www.aimshippingcontainerspro.com/wholesale): Bulk and fleet orders
+- [Delivery and returns](https://www.aimshippingcontainerspro.com/shipping-and-return-policies): Delivery times, returns and refunds
+- [Contact](https://www.aimshippingcontainerspro.com/contact): Email and enquiry form
+- [WhatsApp](https://wa.me/61401667279): Sales desk, +61 401 667 279
+
+## Optional
+
+- [Product API](https://www.aimshippingcontainerspro.com/api/products): Read-only JSON catalogue
+- [API catalog](https://www.aimshippingcontainerspro.com/.well-known/api-catalog): Machine-readable endpoint list
+- [Agent skills](https://www.aimshippingcontainerspro.com/.well-known/agent-skills/index.json): Skills index
+- [MCP server card](https://www.aimshippingcontainerspro.com/.well-known/mcp/server-card.json): MCP endpoint and tools
+- [Auth](https://www.aimshippingcontainerspro.com/auth.md): No sign-in is needed for public resources

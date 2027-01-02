@@ -25,6 +25,7 @@ import { DeliveryMethod, StorePaymentMethod } from '../types/store';
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
 import { useFirebaseAuth } from './FirebaseProvider';
 import { useStore } from './StoreContext';
+import { EmailText } from './EmailText';
 
 interface CheckoutViewProps {
   onGoToShop: () => void;
@@ -197,7 +198,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
               <p className="font-extrabold text-[#0f172a]">{BUSINESS_INFO.brandName}</p>
               <p className="text-slate-600">ABN {BUSINESS_INFO.abn}</p>
               <p className="text-slate-600">{BUSINESS_INFO.streetAddress}</p>
-              <p className="text-slate-600">{BUSINESS_INFO.email}</p>
+              <p className="text-slate-600"><EmailText /></p>
             </div>
             <div className="space-y-1">
               <p className="text-xs font-extrabold uppercase text-slate-500">Delivery &amp; Payment</p>
@@ -566,7 +567,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                   <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
                   <p>
                     <strong>Secure offline settlement:</strong> No direct online payment or card charge is processed on this website. Your order is saved securely under your verified account, and payment details are sent strictly via email or official GST invoice from{' '}
-                    <span className="font-bold text-[#0f172a]">{BUSINESS_INFO.email}</span>.
+                    <span className="font-bold text-[#0f172a]"><EmailText /></span>.
                   </p>
                 </div>
 

@@ -1,7 +1,9 @@
 import { Mail, MessageCircle } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { PageRoute } from '../types';
-import { buildWhatsAppUrl } from '../utils/orders';
+import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
+import { RouteLink } from './RouteLink';
+import { EmailText } from './EmailText';
 
 interface FooterProps {
   onNavigate: (route: PageRoute) => void;
@@ -9,7 +11,7 @@ interface FooterProps {
 
 export function Footer({ onNavigate }: FooterProps) {
   const whatsappGeneralUrl = buildWhatsAppUrl(
-    'Hello AIMSHIPPINGCONTAINERSPRO, I would like information on available shipping containers in Australia.'
+    'Hello AIM Shipping Containers Pro, I would like information on available shipping containers in Australia.'
   );
 
   return (
@@ -58,117 +60,103 @@ export function Footer({ onNavigate }: FooterProps) {
             </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shop' })}
+                <RouteLink
+ route={{ name: 'shop' }}
+ onNavigate={() => onNavigate({ name: 'shop' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   All Shipping Containers
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: 'new-shipping-containers' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: 'new-shipping-containers' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   New Containers (10ft, 20ft, 40ft)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: '5ft-mini-containers' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: '5ft-mini-containers' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: '5ft-mini-containers' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   5ft Mini Site Storage / Shed ($2,200 inc. GST)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: '9ft-mini-containers' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: '9ft-mini-containers' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: '9ft-mini-containers' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   9ft Mini w/ Door &amp; Window ($3,000 inc. GST)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: '12ft-mini-containers' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: '12ft-mini-containers' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: '12ft-mini-containers' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   12ft Mini Roller Door ($5,200 inc. GST)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shop', categorySlug: 'container-homes' })}
+                <RouteLink
+ route={{ name: 'shop', categorySlug: 'container-homes' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: 'container-homes' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Container Homes &amp; Cabins ($19,900+ inc. GST)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'shipping-container-hire' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: 'shipping-container-hire' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: 'shipping-container-hire' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Container Hire ($24.20–$46.20/wk inc. GST)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: 'forklift-attachments-for-sale' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: 'forklift-attachments-for-sale' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Forklift Attachments &amp; Ramps ($249+)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() =>
-                    onNavigate({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' })
-                  }
+                <RouteLink
+ route={{ name: 'shop', categorySlug: 'transportable-buildings-for-sale' }}
+ onNavigate={() => onNavigate({ name: 'shop', categorySlug: 'transportable-buildings-for-sale' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Transportable Buildings ($2,100+)
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'wholesale' })}
+                <RouteLink
+ route={{ name: 'wholesale' }}
+ onNavigate={() => onNavigate({ name: 'wholesale' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   Wholesale &amp; Fleet Orders
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'finance' })}
+                <RouteLink
+ route={{ name: 'finance' }}
+ onNavigate={() => onNavigate({ name: 'finance' })}
                   className="hover:text-[#F0D78C] transition-colors text-left"
                 >
                   AUD Finance Calculator
-                </button>
+                </RouteLink>
               </li>
             </ul>
           </div>
@@ -180,58 +168,58 @@ export function Footer({ onNavigate }: FooterProps) {
             </h2>
             <ul className="space-y-2.5 text-sm text-slate-300">
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'about' })}
+                <RouteLink
+ route={{ name: 'about' }}
+ onNavigate={() => onNavigate({ name: 'about' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   About Us
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'reviews' })}
+                <RouteLink
+ route={{ name: 'reviews' }}
+ onNavigate={() => onNavigate({ name: 'reviews' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Customer Reviews
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'blog' })}
+                <RouteLink
+ route={{ name: 'blog' }}
+ onNavigate={() => onNavigate({ name: 'blog' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Buying &amp; Site Prep Guides
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'faq' })}
+                <RouteLink
+ route={{ name: 'faq' }}
+ onNavigate={() => onNavigate({ name: 'faq' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Frequently Asked Questions
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'shipping-returns' })}
+                <RouteLink
+ route={{ name: 'shipping-returns' }}
+ onNavigate={() => onNavigate({ name: 'shipping-returns' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Shipping &amp; Return Policies
-                </button>
+                </RouteLink>
               </li>
               <li>
-                <button
-                  type="button"
-                  onClick={() => onNavigate({ name: 'contact' })}
+                <RouteLink
+ route={{ name: 'contact' }}
+ onNavigate={() => onNavigate({ name: 'contact' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
                   Contact Sales Desk
-                </button>
+                </RouteLink>
               </li>
             </ul>
           </div>
@@ -257,16 +245,16 @@ export function Footer({ onNavigate }: FooterProps) {
             </div>
             <div>
               <a
-                href={`mailto:${BUSINESS_INFO.email}`}
+                href={buildMailtoUrl('')}
                 className="inline-flex items-center gap-2 text-sm text-slate-200 hover:text-[#F0D78C] transition-colors break-all"
               >
                 <Mail className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
-                <span>{BUSINESS_INFO.email}</span>
+                <span><EmailText /></span>
               </a>
             </div>
             <div className="pt-3 border-t border-[#D4AF37]/20 text-xs text-slate-400 space-y-1.5">
               <p>Currency: AUD (Tax invoices issued)</p>
-              <p>Accepted: Bank Transfer · PayID · BTC · USDT</p>
+              <p>Accepted: Bank Transfer · PayID</p>
             </div>
           </div>
         </div>
@@ -275,13 +263,13 @@ export function Footer({ onNavigate }: FooterProps) {
           <p>
             © {new Date().getFullYear()} {BUSINESS_INFO.brandName} · ABN {BUSINESS_INFO.abn} ·{' '}
             {BUSINESS_INFO.streetAddress} ·{' '}
-            <button
-              type="button"
-              onClick={() => onNavigate({ name: 'shipping-returns' })}
+            <RouteLink
+ route={{ name: 'shipping-returns' }}
+ onNavigate={() => onNavigate({ name: 'shipping-returns' })}
               className="text-[#F0D78C] underline underline-offset-2 hover:text-white transition-colors"
             >
               Shipping &amp; Return Policies
-            </button>
+            </RouteLink>
           </p>
           <p className="text-left sm:text-right">
             Perth, Fremantle &amp; Bunbury WA · Melbourne, Geelong, Ballarat &amp; Bendigo VIC ·

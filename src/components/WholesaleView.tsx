@@ -2,7 +2,7 @@ import { CheckCircle2, Mail, MessageCircle } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { DepotLocation, PaymentMethod } from '../types';
-import { buildMailtoUrl, buildWhatsAppUrl, submitToWeb3Forms } from '../utils/orders';
+import { buildMailtoUrl, buildWhatsAppUrl, submitEnquiry } from '../utils/orders';
 
 export function WholesaleView() {
   const [companyName, setCompanyName] = useState('');
@@ -15,10 +15,11 @@ export function WholesaleView() {
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('Bank Transfer');
   const [notes, setNotes] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [failed, setFailed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const whatsappText = [
-    'Hello AIMSHIPPINGCONTAINERSPRO Wholesale Desk,',
+    'Hello AIM Shipping Containers Pro Wholesale Desk,',
     `Company: ${companyName || 'Commercial Inquiry'}`,
     `Contact: ${contactName} (${phone})`,
     `Unit Requirement: ${quantity}x ${unitSize}`,
@@ -32,7 +33,8 @@ export function WholesaleView() {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
-    await submitToWeb3Forms({
+    setFailed(false);
+    const delivered = await submitEnquiry({
       subject: `Wholesale Container Inquiry — ${quantity}x ${unitSize}`,
       name: companyName.trim() ? `${contactName} (${companyName.trim()})` : contactName,
       email: email.trim(),
@@ -45,7 +47,8 @@ export function WholesaleView() {
       },
     });
     setSubmitting(false);
-    setSubmitted(true);
+    setSubmitted(delivered);
+    setFailed(!delivered);
   };
 
   return (
@@ -56,7 +59,7 @@ export function WholesaleView() {
             Commercial &amp; Multi-Unit Supply · Australia-Wide
           </p>
           <h1 className="font-display font-extrabold text-3xl sm:text-4xl text-[#0B0F17]">
-            Wholesale &amp; Fleet Container Supply
+            Wholesale Shipping Containers Australia
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
             Direct depot allocation for self-storage operators, agricultural co-ops, civil
@@ -70,7 +73,7 @@ export function WholesaleView() {
             </h2>
             <p className="text-slate-300">Batch allocations of 3 to 50+ units in 10ft, 20ft, and 40ft High Cube grades.</p>
             <p className="text-slate-300">Pre-dispatch condition photos and serial manifest supplied per lot.</p>
-            <p className="text-slate-300">Settlement in AUD via Bank Transfer, PayID, BTC, or USDT.</p>
+            <p className="text-slate-300">Settlement in AUD via Bank Transfer or PayID.</p>
           </div>
         </div>
 
@@ -162,7 +165,7 @@ export function WholesaleView() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="procurement@company.com.au"
+                    placeholder="you@example.com.au"
                     className="w-full h-11 px-3 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#C8A24D]"
                   />
                 </div>
@@ -269,7 +272,13 @@ export function WholesaleView() {
               </div>
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                <button
+                {failed && (
+                <p role="alert" className="text-sm font-bold text-red-700">
+                  We could not send your message. Please contact us on WhatsApp at{' '}
+                  {BUSINESS_INFO.whatsappDisplay} instead.
+                </p>
+              )}
+              <button
                   type="submit"
                   disabled={submitting}
                   className="btn-gold-shimmer h-11 px-6 text-sm font-bold rounded-md disabled:opacity-60"

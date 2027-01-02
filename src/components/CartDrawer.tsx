@@ -17,7 +17,7 @@ import {
   buildWhatsAppUrl,
   formatAud,
   generateOrderNumber,
-  submitToWeb3Forms,
+  submitEnquiry,
 } from '../utils/orders';
 import { SafeImage } from './SafeImage';
 
@@ -104,7 +104,7 @@ export function CartDrawer({
       notes: newOrder.notes,
     });
 
-    await submitToWeb3Forms({
+    const delivered = await submitEnquiry({
       subject: `Container Order Request ${newOrder.orderNumber}`,
       name: newOrder.customerName,
       email: newOrder.customerEmail,
@@ -116,6 +116,11 @@ export function CartDrawer({
         subtotalAud: String(newOrder.subtotalAud),
       },
     });
+    if (!delivered) {
+      setFormError(`We could not send your order. Please message us on WhatsApp at ${BUSINESS_INFO.whatsappDisplay}.`);
+      setSubmitting(false);
+      return;
+    }
 
     onOrderCreated(newOrder);
     onClearCart();
@@ -159,7 +164,7 @@ export function CartDrawer({
               Quote Bag &amp; Checkout
             </h2>
             <p className="text-xs text-slate-300">
-              AUD pricing · Bank Transfer, PayID, BTC &amp; USDT
+              AUD pricing · Bank Transfer &amp; PayID
             </p>
           </div>
           <button
@@ -440,7 +445,7 @@ export function CartDrawer({
                     type="email"
                     value={customerEmail}
                     onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="you@company.com.au"
+                    placeholder="you@example.com.au"
                     className="w-full h-10 px-3 text-sm border border-slate-300 rounded-md focus:outline-none focus:border-[#C8A24D]"
                   />
                 </div>

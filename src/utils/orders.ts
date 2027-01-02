@@ -1,3 +1,4 @@
+import { SITE } from '../config/site';
 import { BUSINESS_INFO, INITIAL_TRACKING_ORDERS } from '../data/catalog';
 import { CartItem, DepotLocation, OrderRecord, PaymentMethod } from '../types';
 
@@ -93,7 +94,8 @@ export function buildMailtoUrl(subject: string, body?: string): string {
   if (subject) params.set('subject', subject);
   if (body) params.set('body', body);
   const query = params.toString().replace(/\+/g, '%20');
-  return `mailto:${BUSINESS_INFO.email}${query ? `?${query}` : ''}`;
+  // %40 keeps the address out of the HTML. App.tsx restores the @ when the link is clicked.
+  return `mailto:${BUSINESS_INFO.email.replace('@', '%40')}${query ? `?${query}` : ''}`;
 }
 
 export function buildOrderWhatsAppMessage(params: {
@@ -108,7 +110,7 @@ export function buildOrderWhatsAppMessage(params: {
   notes?: string;
 }): string {
   const lines = [
-    `Hello AIMSHIPPINGCONTAINERSPRO,`,
+    `Hello AIM Shipping Containers Pro,`,
     `New Order / Quote Request: ${params.orderNumber}`,
     ``,
     `Items:`,
@@ -137,7 +139,7 @@ export function buildQuickProductWhatsAppMessage(params: {
   priceAud: number;
 }): string {
   return [
-    `Hello AIMSHIPPINGCONTAINERSPRO,`,
+    `Hello AIM Shipping Containers Pro,`,
     `I would like a delivery quote for:`,
     `- Unit: ${params.productName} (${params.variantLabel})`,
     `- Preferred Depot: ${params.depot}`,
@@ -155,36 +157,17 @@ export interface FormSubmitPayload {
   metadata?: Record<string, string>;
 }
 
-export async function submitToWeb3Forms(
-  payload: FormSubmitPayload
-): Promise<{ deliveredLive: boolean; mode: 'web3forms' | 'local-recorded' }> {
-  const key = BUSINESS_INFO.web3formsKey;
-  if (!key || key === 'pending') {
-    return { deliveredLive: false, mode: 'local-recorded' };
-  }
+/** Sends an enquiry through /api/contact. Resolves to false when it was not delivered. */
+export async function submitEnquiry(payload: FormSubmitPayload): Promise<boolean> {
   try {
-    const res = await fetch('https://api.web3forms.com/submit', {
+    const res = await fetch(SITE.forms.endpoint, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify({
-        access_key: key,
-        subject: payload.subject,
-        from_name: payload.name,
-        email: payload.email,
-        phone: payload.phone || '',
-        message: payload.message,
-        ...payload.metadata,
-      }),
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
     });
     const data = await res.json();
-    if (data && data.success) {
-      return { deliveredLive: true, mode: 'web3forms' };
-    }
-    return { deliveredLive: false, mode: 'local-recorded' };
+    return Boolean(res.ok && data?.ok);
   } catch {
-    return { deliveredLive: false, mode: 'local-recorded' };
+    return false;
   }
 }

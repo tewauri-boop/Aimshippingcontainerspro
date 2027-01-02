@@ -1,0 +1,126 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/server-card/v1.json",
+  "serverInfo": {
+    "name": "AIM Shipping Containers Pro",
+    "version": "1.0.0",
+    "description": "Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Prices in AUD inc GST with Australia-wide delivery.",
+    "homepage": "https://www.aimshippingcontainerspro.com",
+    "contact": {
+      "url": "https://www.aimshippingcontainerspro.com/contact",
+      "whatsapp": "+61 401 667 279"
+    }
+  },
+  "transport": {
+    "type": "streamable-http",
+    "endpoint": "https://www.aimshippingcontainerspro.com/api/mcp"
+  },
+  "capabilities": {
+    "tools": [
+      {
+        "name": "search_products",
+        "description": "Search the AIM Shipping Containers Pro catalogue. Prices are in AUD including GST.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string",
+              "description": "Words to match, for example \"20ft container\""
+            },
+            "category": {
+              "type": "string",
+              "description": "Category slug from list_categories"
+            },
+            "max_price": {
+              "type": "number",
+              "description": "Maximum price in AUD"
+            }
+          }
+        }
+      },
+      {
+        "name": "get_product",
+        "description": "Get full details, specifications and variants for one product.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "slug": {
+              "type": "string",
+              "description": "Product slug"
+            }
+          },
+          "required": [
+            "slug"
+          ]
+        }
+      },
+      {
+        "name": "list_categories",
+        "description": "List product categories and how many products each contains.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "get_policies",
+        "description": "Get delivery, returns, payment and contact information.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      {
+        "name": "create_order_draft",
+        "description": "Prepare a WhatsApp message with items and an estimated subtotal. Nothing is ordered or paid until a person sends it.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string",
+                    "description": "Product slug"
+                  },
+                  "quantity": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "slug"
+                ]
+              }
+            },
+            "notes": {
+              "type": "string",
+              "description": "Delivery postcode or other notes"
+            }
+          },
+          "required": [
+            "items"
+          ]
+        }
+      }
+    ],
+    "resources": [],
+    "commerce": {
+      "ordering": "human-assisted via WhatsApp or enquiry form",
+      "payment": [
+        "bank-transfer",
+        "payid"
+      ],
+      "currency": "AUD",
+      "ships": "Australia"
+    }
+  },
+  "legal": {
+    "age_restriction": "none",
+    "region": "Australia",
+    "ships_to": "Australia",
+    "product_type": "Shipping containers, transportable buildings and equipment",
+    "compliance": "Prices include GST. Australian Consumer Law applies."
+  }
+}

@@ -1,18 +1,16 @@
 import {
-  BlogArticle,
   CategoryId,
   CategorySeoMeta,
   CategorySlug,
   ContainerProduct,
   DepotLocation,
-  FaqItem,
   OrderRecord,
   PaymentMethod,
   SubcategoryId,
 } from '../types';
 
 export const BUSINESS_INFO = {
-  brandName: 'AIM SHIPPING CONTAINERS PRO',
+  brandName: 'AIM Shipping Containers Pro',
   shortMark: 'AIM',
   holderName: 'Louise Spackman',
   abn: '52 861 734 813',
@@ -27,7 +25,7 @@ export const BUSINESS_INFO = {
   foundedDate: '8 January 2025',
   country: 'Australia',
   currency: 'AUD',
-  paymentMethods: ['Bank Transfer', 'PayID', 'BTC', 'USDT'] as PaymentMethod[],
+  paymentMethods: ['Bank Transfer', 'PayID'] as PaymentMethod[],
   depots: [
     'Melbourne (VIC)',
     'Brisbane (QLD)',
@@ -35,7 +33,6 @@ export const BUSINESS_INFO = {
     'Adelaide (SA)',
     'Perth (WA)',
   ] as DepotLocation[],
-  web3formsKey: process.env.NEXT_PUBLIC_WEB3FORMS_KEY || '',
 };
 
 export const HERO_IMAGE = '/src/assets/images/hero_luxury_container_showcase_1797903107596.jpg';
@@ -62,272 +59,6 @@ export const HERO_SLIDESHOW_IMAGES: HeroSlideImage[] = [
   },
 ];
 
-export const AUSTRALIAN_SEO_KEYWORDS: string[] = [
-  'shipping containers for sale australia',
-  'shipping containers for sale near me',
-  'sea containers for sale australia',
-  'sea container prices australia',
-  'shipping container prices australia',
-  'shipping container cost',
-  'buy shipping containers australia',
-  'buying a shipping container australia',
-  'purchase shipping container',
-  'new shipping containers for sale',
-  'one trip shipping containers australia',
-  'cargo shipping containers for sale',
-  'shipping container sales australia',
-  'shipping container transport australia',
-  'tilt tray container delivery',
-  'side loader container delivery',
-  'msc container ship schedule',
-  'shipping containers for sale perth',
-  'shipping containers for sale perth wa',
-  'buy sea container perth',
-  'shipping containers fremantle',
-  'shipping containers bunbury',
-  'shipping containers kalgoorlie',
-  'shipping containers for sale melbourne',
-  'buy shipping container melbourne',
-  'shipping containers for sale victoria',
-  'shipping containers for sale bendigo',
-  'shipping containers geelong',
-  'shipping containers ballarat',
-  'shipping containers for sale brisbane',
-  'buy shipping container brisbane',
-  'shipping containers for sale qld',
-  '20ft shipping container for sale qld',
-  'shipping containers for sale gold coast',
-  'shipping containers for sale sunshine coast',
-  'shipping containers for sale toowoomba',
-  'shipping containers for sale townsville',
-  'shipping container for sale mackay',
-  'shipping containers for sale cairns',
-  'shipping containers rockhampton',
-  'shipping containers bundaberg',
-  'shipping containers for sale sydney',
-  'shipping containers for sale nsw',
-  'shipping containers for sale newcastle',
-  'shipping containers wollongong',
-  'shipping containers central coast',
-  'shipping containers canberra',
-  'shipping containers act',
-  'shipping containers for sale adelaide',
-  'buy shipping container adelaide',
-  'shipping containers for sale south australia',
-  'shipping containers darwin',
-  'shipping containers alice springs',
-  'shipping containers for sale tasmania',
-  'shipping containers hobart',
-  'shipping containers launceston',
-  '5ft mini container site storage shed',
-  '5ft shipping container for sale australia',
-  '5ft site storage container perth',
-  'mini steel tool shed container',
-  '9ft mini container with door and window',
-  '9ft shipping container office perth',
-  '9ft portable site container australia',
-  '10ft shipping containers for sale',
-  '10ft shipping container for sale australia',
-  '10ft storage container australia',
-  'small shipping containers australia',
-  '12ft mini container with roller door',
-  '12ft shipping container for sale australia',
-  '12ft storage container perth',
-  'roller door shipping container for sale',
-  'mini storage container with roller door',
-  '20ft shipping container for sale',
-  '20ft new shipping container price australia',
-  '20ft sea container perth melbourne brisbane sydney',
-  '40ft shipping container for sale',
-  '40 foot shipping containers for sale',
-  'buy 40 foot shipping containers',
-  '40ft high cube shipping container australia',
-  '40ft shipping container price australia',
-  'shipping container rental australia',
-  'shipping container hire australia',
-  'shipping containers for hire',
-  'shipping container hire perth melbourne brisbane sydney adelaide',
-  'cheap shipping container hire',
-  'short term storage container rental',
-  'container homes australia',
-  'affordable container homes australia',
-  'cheap container homes australia',
-  'shipping container houses',
-  'cargo shipping container house',
-  'shipping container homes perth',
-  'shipping container homes melbourne sydney brisbane adelaide',
-  'shipping container granny flat australia',
-  'container granny flat prices australia',
-  '20ft container cabin price australia',
-  '40ft container home for sale australia',
-  'tiny home shipping container australia',
-  'forklift attachments for sale australia',
-  'forklift container loading ramp perth',
-  'container loading ramp 6000kg 8000kg australia',
-  'container loading ramps melbourne brisbane sydney adelaide',
-  'aluminium loading ramps 2000kg 6000kg australia',
-  'aluminium excavator machinery loading ramps perth melbourne brisbane',
-  'aluminium plant trailer ramps 2.5m 3.5m 4.5m australia',
-  'forklift tyne extensions slippers australia',
-  'forklift tyne slippers 1600mm 2400mm for sale',
-  'forklift crane',
-  'forklift crane jib attachment australia',
-  'forklift crane jibs towball hitch spreader beam 9000kg',
-  'forklift safety man cage work platform australia',
-  'forklift man cage $990 inc gst',
-  'forklift tipping bin skip 1000kg australia',
-  'self dumping forklift tipping bin melbourne perth brisbane sydney',
-  'forklift magnetic yard sweeper australia',
-  'forklift 3 point linkage attachment australia',
-  '1 ton electric forklift sideshift australia',
-  'electric forklift for sale australia',
-  '60v 120ah ac drive electric forklift perth melbourne brisbane sydney',
-  '1000kg warehouse electric forklift $11500 inc gst',
-  '9 cubic meter skip bin walk in door australia',
-  'marrell skip bin for sale inc gst',
-  'walk in skip bins 4m3 6m3 8m3 9m3 10m3 12m3 australia',
-  'australian standard marrell skip bin 4mm floor 3mm walls',
-  'skip bins for sale perth melbourne brisbane sydney adelaide',
-  'ute canopy black 1500 australia',
-  'ute canopy 1500mm 1770x1500x860 for sale',
-  'powder coated ute canopy single dual cab australia',
-  'black aluminium steel ute tray canopy perth melbourne brisbane sydney',
-  'ute canopy 1200 1500 1700 1800 2100 whale tail locks',
-  'portable site toilet hdpe australia',
-  'self contained portable site toilet $2100 inc gst',
-  'uv stabilized portable toilet construction workshop farm perth melbourne brisbane',
-  'transportable buildings for sale australia',
-  'transportable buildings for sale perth',
-  'transportable buildings for sale melbourne',
-  'transportable buildings for sale brisbane',
-  'transportable buildings for sale sydney',
-  'transportable buildings for sale adelaide',
-  'portable site office for sale australia',
-  'transportable office site',
-  'demountable site office australia',
-  'transportable office crib room',
-  'folding portable building flat pack office',
-  'double transportable toilet unit',
-  'portable site toilet hdpe australia',
-  'portable toilet block for sale australia',
-  'site ablution block australia',
-  'glass front sales office pod',
-  'portable display suite pod australia',
-  'mining donga accommodation australia',
-  'donga for sale perth qld australia',
-  'relocatable buildings australia',
-  'forklift attachments',
-  'forklift jib attachments',
-  'forklift jib attachment',
-  'jib attachment forklift',
-  'forklift lifting jib attachment',
-  'forklift tow ball attachment',
-  'forklift attachments for sale',
-  'jib attachment for forklift',
-  'attachments for forklifts',
-  'forklift jib attachment for sale',
-  'portable building transport',
-  'transportable buildings',
-  'portable building transport near me',
-  'transportable buildings perth',
-  'transportable buildings qld',
-  'transportable building',
-  'transportable buildings brisbane',
-  'transportable buildings perth wa',
-  'transportable buildings queensland',
-  'transportable buildings australia',
-  'loading ramps',
-  'aluminium loading ramps',
-  'cattle loading ramp',
-  'loading ramps bunnings',
-  'aluminium loading ramp',
-  'bunnings loading ramps',
-  'loading dock ramps',
-  'loading ramps aluminum',
-  'container homes',
-  'containers at home',
-  'shipping container homes',
-  'container home shipping',
-  'container home',
-  'container homes for sale',
-  'designs for shipping container homes',
-  'shipping container home designs and plans',
-  'shipping container homes australia',
-  '3 bedroom shipping container homes australia',
-  'shipping containers for sale',
-  '20ft shipping container',
-  'used shipping containers for sale',
-  '10ft shipping container for sale',
-  '20ft shipping container for sale',
-  '40ft shipping container for sale',
-  'second hand shipping containers for sale',
-  'shipping container is for sale',
-  'shipping containers for sale brisbane',
-  'how much does a shipping container cost',
-  'cost of shipping container',
-  'buy shipping container',
-  'buy a shipping container',
-  'buy 40 foot shipping containers',
-  'buy shipping container brisbane',
-  'buying a shipping container',
-  'buy 10ft shipping containers',
-  '40ft shipping container price australia',
-  'shipping container sizes australia',
-  '10ft refrigerated container australia',
-  '10ft reefer container for sale',
-  '10ft refrigerated shipping container price australia',
-  'reefer container for sale australia',
-  'refrigerated shipping container australia',
-  'thermo king reefer container australia',
-  'portable cold room container australia',
-  'shipping container cool room for sale',
-  'cold storage container perth melbourne brisbane sydney adelaide',
-  '10ft freezer container australia',
-  'refrigerated sea container for sale',
-  'mobile cold room container qld vic wa nsw sa',
-  'food grade reefer container australia',
-  'r452a refrigerated container',
-  '20ft container swimming pool australia',
-  'shipping container swimming pool for sale australia',
-  'container pool price australia',
-  'above ground shipping container pool',
-  'shipping container pool perth melbourne brisbane sydney adelaide',
-  'plunge pool shipping container australia',
-  'backyard shipping container pool',
-  'turnkey container pool with timber deck',
-  '20ft sea container pool qld vic wa nsw',
-  'container pool with stairs and cover reel',
-  '20ft shipping container office australia',
-  '20 foot office in refurbished shipping container',
-  '20ft container office for sale australia',
-  'refurbished shipping container office',
-  'air conditioned container office australia',
-  'insulated 20ft site office container',
-  'portable office container perth melbourne brisbane sydney adelaide',
-  'shipping container site office price australia',
-  'turnkey container office with split system ac',
-  'construction site office container australia',
-  'backyard shipping container office australia',
-  '20ft high cube fixed glazing observation container',
-  '20ft high cube observation container australia',
-  'observation container for sale australia',
-  'shipping container gatehouse australia',
-  'security guardhouse container for sale',
-  'weighbridge control room container australia',
-  'observation booth container with roller shutters',
-  'panoramic glass shipping container office',
-  'container observation room perth melbourne brisbane sydney',
-  'event vip observation container australia',
-  '20ft mobile office container with trailer australia',
-  'towable shipping container office australia',
-  'trailer mounted site office australia',
-  'mobile site office trailer for sale',
-  'portable office on tandem axle trailer',
-  'wheeled container office perth melbourne brisbane sydney adelaide',
-  'civil site mobile office trailer australia',
-  'towable crib room office container',
-];
-
 export interface AustralianDeliveryRegion {
   id: string;
   regionLabel: string;
@@ -345,7 +76,7 @@ export const AUSTRALIAN_DELIVERY_REGIONS: AustralianDeliveryRegion[] = [
     dispatchDepot: 'Melbourne (VIC)',
     transportWindow: '1–3 business days',
     highlightCopy:
-      'Buy a shipping container across Melbourne, Geelong & Bendigo—all Australian shipping container sizes (5ft–40ft), container homes for sale, portable building transport, 1T electric forklifts, aluminium loading ramps, ute canopies & skip bins.',
+      'Containers, transportable buildings and forklift gear for metro Melbourne, the Mornington Peninsula and regional Victoria.',
   },
   {
     id: 'qld-brisbane-se',
@@ -354,7 +85,7 @@ export const AUSTRALIAN_DELIVERY_REGIONS: AustralianDeliveryRegion[] = [
     dispatchDepot: 'Brisbane (QLD)',
     transportWindow: '1–3 business days',
     highlightCopy:
-      'Shipping containers for sale Brisbane & QLD: buy shipping container Brisbane (10ft, 20ft & 40ft), transportable buildings Brisbane & Queensland, portable building transport near me, container homes, electric forklifts & forklift attachments.',
+      'Metro and hinterland deliveries by tilt-tray, side-loader or crane truck from the Brisbane depot.',
   },
   {
     id: 'qld-north',
@@ -363,7 +94,7 @@ export const AUSTRALIAN_DELIVERY_REGIONS: AustralianDeliveryRegion[] = [
     dispatchDepot: 'Brisbane (QLD)',
     transportWindow: '3–6 business days',
     highlightCopy:
-      'Cyclone-rated 20ft & 40ft shipping containers for sale, transportable buildings QLD & Queensland, portable building transport, aluminium & loading dock ramps (2000kg–6000kg) & mining site units dispatched north.',
+      'Longer-haul loads to coastal and inland Queensland, scheduled with your site contact before dispatch.',
   },
   {
     id: 'nsw-act',
@@ -372,7 +103,7 @@ export const AUSTRALIAN_DELIVERY_REGIONS: AustralianDeliveryRegion[] = [
     dispatchDepot: 'Sydney (NSW)',
     transportWindow: '1–4 business days',
     highlightCopy:
-      'Full NSW & Canberra delivery when buying a shipping container, shipping container homes, portable building transport, HDPE site toilets, black 1500 ute canopies, Marrell skip bins & forklift jib attachments.',
+      'Deliveries to Sydney, the Hunter, the Illawarra and the ACT, with photos checked first for tight access.',
   },
   {
     id: 'wa-perth',
@@ -381,7 +112,7 @@ export const AUSTRALIAN_DELIVERY_REGIONS: AustralianDeliveryRegion[] = [
     dispatchDepot: 'Perth (WA)',
     transportWindow: '1–4 business days',
     highlightCopy:
-      'Transportable buildings Perth & Perth WA depot stock, portable building transport near me, forklift attachments for sale, 1T electric forklifts, loading ramps, ute canopies, skip bins & container homes for sale.',
+      'Stock dispatched within WA, including site offices and storage for building, farm and mining projects.',
   },
   {
     id: 'sa-nt-tas',
@@ -390,7 +121,7 @@ export const AUSTRALIAN_DELIVERY_REGIONS: AustralianDeliveryRegion[] = [
     dispatchDepot: 'Adelaide (SA)',
     transportWindow: '2–7 business days',
     highlightCopy:
-      'Buy shipping containers, compare 40ft shipping container price Australia-wide, order electric forklifts, ute canopies, walk-in skip bins & aluminium loading ramps in Adelaide SA, Darwin NT & Tasmania.',
+      'South Australian deliveries, plus coordinated freight to Darwin, Alice Springs and Tasmania.',
   },
 ];
 
@@ -399,14 +130,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: 'new-shipping-containers',
     path: '/new-shipping-containers',
     label: 'New Shipping Containers',
-    targetKeywords:
-      'shipping containers for sale, buy shipping container, buy a shipping container, buying a shipping container, how much does a shipping container cost, cost of shipping container, shipping container sizes australia, used shipping containers for sale, second hand shipping containers for sale, shipping container is for sale, new shipping containers for sale australia',
     priceSummary: '10ft $4,300 · 20ft $5,500 · 40ft HC $7,500 (inc. GST)',
-    seoTitle: 'Shipping Containers for Sale Australia | Sizes, Cost & Prices Inc. GST',
-    seoDescription:
-      'Buy a shipping container anywhere in Australia. Compare shipping container sizes Australia-wide & transparent cost of shipping container stock: 5ft $2,200, 10ft $4,300, 20ft $5,500 & 40ft $7,500 inc. GST (plus used/second-hand enquiries).',
-    introCopy:
-      'New one-trip & mini shipping containers for sale Australia-wide—plus depot enquiries if you are comparing used shipping containers for sale or second hand shipping containers for sale. Check transparent shipping container sizes Australia-wide and exact cost of shipping container stock: 5ft $2,200, 9ft $3,000, 10ft $4,300, 12ft $5,200, 20ft $5,500, and 40ft High Cube $7,500 AUD inc. GST.',
     image: '/assets/aistudio/20ft2_d9bfdd7f.jpeg',
     imageAlt: 'New one-trip 20ft beige steel shipping container CICU 769575 in Australian depot yard',
   },
@@ -414,14 +138,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: '5ft-mini-containers',
     path: '/5ft-mini-containers',
     label: '5ft Mini Containers',
-    targetKeywords:
-      '5ft mini container site storage shed, 5ft shipping container for sale australia, mini steel tool shed container, compact site lockup perth melbourne sydney brisbane',
     priceSummary: 'Site Storage / Shed · $2,200 inc. GST',
-    seoTitle: '5ft Mini Container – Site Storage / Shed $2,200 inc. GST',
-    seoDescription:
-      'Heavy-duty 5ft Mini Container Site Storage / Shed ($2,200 AUD inc. GST) with double cargo doors, welded steel lockbox, marine plywood floor & forklift pockets across Perth, Melbourne, Brisbane, Sydney & Adelaide.',
-    introCopy:
-      'Ultra-compact 5ft Mini Container engineered for jobsite tool lockup, tight backyard shed storage, and equipment yards — $2,200 AUD inc. GST. Features Corten corrugated steel walls, double cargo doors with welded security lockbox, air vents, dark marine plywood flooring, and integrated base forklift pockets.',
     image: '/assets/aistudio/5ft1_6ef10a8c.jpeg',
     imageAlt: '5ft Mini Container Site Storage Shed LYP5-10222 with double cargo doors and welded lockbox',
   },
@@ -429,14 +146,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: '9ft-mini-containers',
     path: '/9ft-mini-containers',
     label: '9ft Mini Containers',
-    targetKeywords:
-      '9ft mini container with door and window, 9ft shipping container for sale australia, mini site office container, portable gatehouse container perth melbourne brisbane sydney',
     priceSummary: 'Door & Window · $3,000 inc. GST',
-    seoTitle: 'New 9ft Mini Container with Door & Window $3,000 inc. GST',
-    seoDescription:
-      'New 9ft Mini Container ($3,000 AUD inc. GST) with personnel access door, security-barred sliding glass window, twin cargo end doors, marine plywood floor & forklift pockets across Perth, Melbourne, Brisbane, Sydney & Adelaide.',
-    introCopy:
-      'New 9ft Mini Container fitted with a lockable personnel access door, security-grilled sliding glass window, and twin full-end cargo doors (13 m³ capacity) — $3,000 AUD inc. GST. Built with sand beige Corten corrugated steel walls, white painted interior, dark marine plywood floor, and side/end forklift pockets.',
     image: '/assets/aistudio/9ft1_e6eb9942.jpeg',
     imageAlt:
       'New 9ft mini container GMPU 906209 with side personnel door, barred sliding window, cargo doors, and forklift pockets',
@@ -445,14 +155,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: '10ft-shipping-containers',
     path: '/10ft-shipping-containers',
     label: '10ft Containers',
-    targetKeywords:
-      '10ft shipping container for sale, buy 10ft shipping containers, 10ft shipping containers for sale australia, 10ft sea container for sale, small shipping containers perth melbourne brisbane sydney adelaide, 10ft storage container hire, 10ft refrigerated container australia, 10ft reefer container for sale, thermo king reefer, portable cold room container',
     priceSummary: 'New $4,300 inc. GST · Hire from $24.20/wk (inc. GST)',
-    seoTitle: '10ft Shipping Container for Sale Australia | Buy 10ft Containers $4,300 inc GST',
-    seoDescription:
-      'Buy 10ft shipping containers for sale for tight driveways and urban storage across Brisbane, Melbourne, Sydney, Perth & Adelaide. New one-trip $4,300 AUD inc. GST, or hire from $24.20/wk inc. GST.',
-    introCopy:
-      'Compact 10ft shipping container for sale built for tight driveways, containers at home storage, and site tool lockups. Buy 10ft shipping containers new one-trip at $4,300 inc. GST plus weekly rental from $24.20/wk inc. GST.',
     image: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_03.47.49_857f4d5a.jpeg',
     imageAlt: 'Sand beige 10ft small corrugated steel storage container with double cargo doors and steel lockbox',
   },
@@ -460,14 +163,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: '12ft-mini-containers',
     path: '/12ft-mini-containers',
     label: '12ft Mini Containers',
-    targetKeywords:
-      '12ft mini container with roller door, 12ft shipping container for sale australia, 12ft storage container perth melbourne brisbane sydney, roller door shipping container',
     priceSummary: 'New 12ft Roller Door $5,200 inc. GST',
-    seoTitle: 'New 12ft Mini Container with Roller Door for Sale Australia | $5,200 inc GST',
-    seoDescription:
-      'Buy a brand-new 12ft Mini Container with full-width roller door for $5,200 inc. GST. Heavy-duty corrugated steel, marine plywood floor, and front/rear forklift pockets across Perth, Melbourne, Brisbane, Sydney & Adelaide.',
-    introCopy:
-      'New 12ft Mini Container with easy-lift corrugated steel roller door at A$5,200 inc. GST. Compact residential & trade footprint with front and rear forklift pockets, corner crane lugs, and dark marine plywood flooring ready for immediate dispatch.',
     image: '/assets/aistudio/12ft1_f83205ba.jpeg',
     imageAlt: 'New 12ft mini container LYP12-11303 with white roller door and front forklift pockets',
   },
@@ -475,29 +171,15 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: '20ft-shipping-containers',
     path: '/20ft-shipping-containers',
     label: '20ft Containers',
-    targetKeywords:
-      '20ft shipping container, 20ft shipping container for sale, shipping containers for sale brisbane, buy shipping container brisbane, buy a shipping container, how much does a shipping container cost, cost of shipping container, 20ft sea container price, 20ft container swimming pool australia, 20ft shipping container office australia, refurbished container office, 20ft mobile office container with trailer, 20ft observation container',
     priceSummary: 'New $5,500 inc. GST · Hire from $29.70/wk (inc. GST)',
-    seoTitle: '20ft Shipping Container for Sale Australia & Brisbane | $5,500 inc GST',
-    seoDescription:
-      'Buy a 20ft shipping container in Brisbane QLD, Melbourne VIC, Sydney NSW, Adelaide SA & Perth WA. New one-trip 20ft shipping container for sale $5,500 AUD inc. GST, or hire from $29.70/wk inc. GST.',
-    introCopy:
-      'Australia’s #1 6m 20ft shipping container for sale—ideal when looking to buy shipping container Brisbane, Perth, Melbourne, Sydney & Adelaide stock. New one-trip 20ft $5,500 inc. GST and rental from $29.70/wk inc. GST.',
     image: '/assets/aistudio/20ft1_933b04b0.jpeg',
-    imageAlt: '20ft General Purpose new one-trip container CICU 769623 with galvanized locking bars and lockbox',
+    imageAlt: '20ft General Purpose new one-trip container CICU 769623 with galvanised locking bars and lockbox',
   },
   {
     slug: '40ft-shipping-containers',
     path: '/40ft-shipping-containers',
     label: '40ft Containers',
-    targetKeywords:
-      '40ft shipping container for sale, buy 40 foot shipping containers, 40ft shipping container price australia, 40 foot shipping containers for sale, 40ft high cube shipping container australia, shipping container sizes australia',
     priceSummary: 'New 40ft HC $7,500 inc. GST · Hire from $46.20/wk (inc. GST)',
-    seoTitle: '40ft Shipping Container for Sale & Price Australia | Buy 40 Foot $7,500 inc GST',
-    seoDescription:
-      'Compare 40ft shipping container price Australia-wide and buy 40 foot shipping containers with PA door & LED lights. New 40ft High Cube shipping container for sale $7,500 AUD inc. GST or hire from $46.20/wk inc. GST.',
-    introCopy:
-      'High-volume 12.19m 40ft shipping container for sale across every Australian depot—the benchmark 40ft shipping container price Australia buyers choose when ready to buy 40 foot shipping containers at $7,500 inc. GST (or hire $46.20/wk inc. GST).',
     image: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_03.42.12_70a9018b.jpeg',
     imageAlt: 'Beige 40ft New High Cube shipping container with personnel door and forklift pockets in depot yard',
   },
@@ -505,14 +187,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: 'container-homes',
     path: '/container-homes',
     label: 'Container Homes',
-    targetKeywords:
-      'container homes, container home, containers at home, shipping container homes, container home shipping, container homes for sale, designs for shipping container homes, shipping container home designs and plans, shipping container homes australia, 3 bedroom shipping container homes australia',
     priceSummary: 'From $19,900 inc. GST (20ft Cabin $19,900 · 40ft Home $29,900)',
-    seoTitle: 'Shipping Container Homes Australia | Designs, Plans & 1–3 Bed Builds From $19,900',
-    seoDescription:
-      'Affordable container homes for sale in Australia: 20ft Cabin $19,900 inc. GST, 40ft 1-Bedroom Home $29,900 inc. GST, custom designs for shipping container homes, plans & 3 bedroom shipping container homes Australia-wide with full container home shipping.',
-    introCopy:
-      'Turnkey container homes for sale across Perth, Melbourne, Brisbane, Sydney, Adelaide & regional Australia. Choose a ready-built 20ft Cabin ($19,900 inc. GST) or 40ft 1-Bedroom Home ($29,900 inc. GST), or enquire for custom designs for shipping container homes, stamped shipping container home designs and plans, multi-module 3 bedroom shipping container homes Australia-wide, and complete container home shipping.',
     image: '/assets/aistudio/conhome6_b1db76f0.jpg',
     imageAlt:
       'Matte-white 40ft corrugated shipping container home exterior featuring two black-framed sliding glass patio doors, central entry door, and carriage wall lights',
@@ -521,14 +196,7 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: 'shipping-container-hire',
     path: '/shipping-container-hire',
     label: 'Container Hire & Rental',
-    targetKeywords:
-      'shipping container hire australia, shipping container rental australia, containers at home, shipping container hire perth melbourne brisbane sydney adelaide, cheap container rental, rent storage container',
     priceSummary: '10ft from $24.20/wk · 20ft from $29.70/wk · 40ft from $46.20/wk (inc. GST)',
-    seoTitle: 'Shipping Container Hire & Rental Australia | $24.20–$46.20/wk Inc. GST',
-    seoDescription:
-      'Flexible shipping container hire and containers at home rental across Australia. Rent 10ft from $24.20/week, 20ft from $29.70/week, and 40ft from $46.20/week, all inc. GST.',
-    introCopy:
-      'Flexible short- and long-term shipping container hire and containers at home storage rental across Australia. Rent clean, wind & watertight storage containers: 10ft from $24.20/week, 20ft from $29.70/week, and 40ft from $46.20/week, all inc. GST.',
     image: '/assets/aistudio/cont_rentals_6bbce8eb.jpeg',
     imageAlt: 'Stacked sand-beige 10ft, 20ft and 40ft shipping containers lined in Australian rental depot yard',
   },
@@ -536,15 +204,8 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: 'forklift-attachments-for-sale',
     path: '/forklift-attachments-for-sale',
     label: 'Forklift Attachments',
-    targetKeywords:
-      'forklift attachments, forklift jib attachments, forklift jib attachment, jib attachment forklift, forklift lifting jib attachment, forklift tow ball attachment, forklift attachments for sale, jib attachment for forklift, attachments for forklifts, forklift jib attachment for sale, loading ramps, aluminium loading ramps, aluminium loading ramp, loading ramps aluminum, loading dock ramps, cattle loading ramp, loading ramps bunnings, bunnings loading ramps',
     priceSummary:
       'Sweepers $249 · Slippers $385+ · Alloy Ramps $590+ · Jibs $600+ · Ute Canopy $2,000 · 9m³ Skip $3,450 · 1T Forklift $11,500 (inc. GST)',
-    seoTitle: 'Forklift Attachments, Jibs, Towball Hitch, Loading Ramps & Forklifts Australia',
-    seoDescription:
-      'Heavy-duty forklift attachments for sale Australia-wide: forklift jib attachment ($600–$1,399), forklift tow ball attachment ($600), Forklift Crane ($1,200), aluminium loading ramps 2000kg–6000kg ($590–$1,690), steel loading dock ramps ($990–$2,750), tyne slippers ($385+), man cages ($990), Ute Canopy 1500 ($2,000), 9m³ Skip Bin ($3,450) & 1T Electric Forklift ($11,500) inc. GST.',
-    introCopy:
-      'Australia\'s trade destination for forklift attachments for sale and attachments for forklifts: galvanised forklift jib attachments ($600–$1,399 inc. GST), forklift tow ball attachment ($600), Forklift Crane ($1,200), heavy-duty aluminium loading ramps 2000kg–6000kg ($590–$1,690), steel container & loading dock ramps ($990–$2,750), tyne slippers ($385–$829), Black 1500 Ute Canopies ($2,000), 9m³ Walk-In Skip Bins ($3,450) & 1T Electric Forklifts ($11,500 inc. GST).',
     image: '/assets/aistudio/forklift2_1ef4a368.jpeg',
     imageAlt: 'Galvanised telescopic forklift crane jib attachment mounted on forklift tynes with red swivel hook',
   },
@@ -552,16 +213,8 @@ export const CATEGORY_SEO_DIRECTORY: CategorySeoMeta[] = [
     slug: 'transportable-buildings-for-sale',
     path: '/transportable-buildings-for-sale',
     label: 'Transportable Buildings',
-    targetKeywords:
-      'transportable buildings, transportable building, transportable buildings for sale, transportable buildings perth, transportable buildings perth wa, transportable buildings brisbane, transportable buildings qld, transportable buildings queensland, transportable buildings australia, portable building transport, portable building transport near me, 20ft refurbished container office, 20ft high cube observation container, shipping container gatehouse, 20ft mobile office container with trailer, towable site office australia',
     priceSummary:
       'HDPE Site Toilet $2,100 · Double Toilet $5,500 · Folding $6,200–$10,500 · Glass Pods $16,500 (inc. GST)',
-    seoTitle:
-      'Transportable Buildings for Sale Perth WA, Brisbane QLD & Australia | Portable Building Transport',
-    seoDescription:
-      'Buy transportable buildings for sale across Perth WA, Brisbane QLD, Queensland, Melbourne, Sydney & Adelaide—plus nationwide portable building transport near me. HDPE Toilets ($2,100), Folding Offices ($6,200–$10,500), Glazed Site Offices ($7,500), Sales Pods ($16,500) & Dongas ($13,750+) inc. GST.',
-    introCopy:
-      'Turnkey transportable buildings for sale and coordinated portable building transport near me across Perth WA, Brisbane, Queensland, Melbourne, Sydney, Adelaide & regional Australia. Stocking UV-stabilised HDPE portable site toilets ($2,100 inc. GST), double toilet blocks ($5,500), folding & insulated site offices ($6,200–$10,500), glazed office site cabins ($7,500), glass-front pods ($16,500), and dongas ($13,750–$18,990 inc. GST).',
     image: '/assets/aistudio/office1_04ca21ed.jpeg',
     imageAlt:
       'Charcoal steel framed Transportable Office Site cabin with insulated white panels and full-height sliding glass doors',
@@ -697,9 +350,9 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       '20ft New One-Trip shipping container for A$5,500 (inc. GST). New one-trip cargo container across Melbourne, Brisbane QLD, Sydney, Adelaide & Perth WA.',
     fullDescription:
-      'Ideal when buying a new 20ft shipping container in QLD, Victoria, NSW, SA, or Perth WA at A$5,500 inc. GST. Arrives off international shipping lines on a single cargo trip with factory steel lockbox, easy-open doors, and 28mm marine plywood floor.',
+      'New 20ft shipping container for sale at A$5,500 inc. GST. It arrives in Australia after a single cargo trip, with a factory steel lockbox, easy-open doors and a 28mm marine plywood floor.',
     image: '/assets/aistudio/20ft1_933b04b0.jpeg',
-    imageAlt: 'New one-trip 20ft beige corrugated steel shipping container CICU 769623 with galvanized door gear and lockbox',
+    imageAlt: 'New one-trip 20ft beige corrugated steel shipping container CICU 769623 with galvanised door gear and lockbox',
     gallery: [
       {
         src: '/assets/aistudio/20ft1_933b04b0.jpeg',
@@ -755,7 +408,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       'Architectural 20ft Shipping Container Swimming Pool finished in matte charcoal steel with composite timber decking, recessed entry steps, stainless ladder, manual cover reel, and ventilated pump-room doors — A$6,500 inc. GST.',
     fullDescription:
-      'Ready-to-deliver 20ft Shipping Container Swimming Pool priced at A$6,500 AUD inc. GST across Perth WA, Melbourne VIC, Brisbane QLD, Sydney NSW & Adelaide SA. Engineered inside a heavy-duty corrugated steel 20ft container shell finished in matte anthracite charcoal, paired with a sky-blue waterproof pool basin, composite timber top coping, integrated deck platform, and recessed side timber entry steps. Complete with a polished stainless steel pool ladder with non-slip treads, wall skimmer box, return jets, exterior weatherproof power outlet, end-mounted stainless manual pool cover roller reel with hand wheel, and lockable original double cargo doors converted into a louvered plant & filtration room with galvanized cam-locking bars. Compact above-ground footprint designed for quick crane/tilt-tray placement in backyards, coastal homes, Airbnbs, and modular developments (buyers should confirm local Australian council pool fencing requirements prior to filling).',
+      'Ready-to-deliver 20ft Shipping Container Swimming Pool priced at A$6,500 AUD inc. GST. Engineered inside a heavy-duty corrugated steel 20ft container shell finished in matte anthracite charcoal, paired with a sky-blue waterproof pool basin, composite timber top coping, integrated deck platform, and recessed side timber entry steps. Complete with a polished stainless steel pool ladder with non-slip treads, wall skimmer box, return jets, exterior weatherproof power outlet, end-mounted stainless manual pool cover roller reel with hand wheel, and lockable original double cargo doors converted into a louvered plant & filtration room with galvanised cam-locking bars. Compact above-ground footprint designed for quick crane/tilt-tray placement in backyards, coastal homes, Airbnbs, and modular developments (buyers should confirm local Australian council pool fencing requirements prior to filling).',
     image: '/assets/aistudio/20Ft-Container-Swimming-Pools_ed515fc5.webp',
     imageAlt:
       'Charcoal 20ft container swimming pool featuring recessed timber steps, deck platform, stainless ladder, and louvered equipment room doors',
@@ -774,7 +427,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         src: '/assets/aistudio/20Ft-Container-Swimming-Pools3_564149da.webp',
-        alt: 'Close-up of repurposed double steel container doors forming a lockable louvered pump and filtration equipment bay with galvanized locking bars',
+        alt: 'Close-up of repurposed double steel container doors forming a lockable louvered pump and filtration equipment bay with galvanised locking bars',
       },
       {
         src: '/assets/aistudio/20Ft-Container-Swimming-Pools4_16ed0448.webp',
@@ -801,7 +454,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       cubicCapacity: '14,500 L (approx. water volume)',
       flooring: 'Smooth Sky-Blue Waterproof Pool Liner & Shell',
       steelGrade: 'Matte Charcoal Corrugated Steel w/ Composite Timber Trim',
-      lockBox: 'Galvanized Cam-Locking Plant Room Bars',
+      lockBox: 'Galvanised Cam-Locking Plant Room Bars',
     },
     specOverrides: [
       { label: 'Product Type', value: 'Above-Ground 20ft Shipping Container Swimming Pool' },
@@ -902,7 +555,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       '10ft New One-Trip shipping container for A$4,300 (inc. GST). Small storage shipping container with factory lockbox and forklift pockets.',
     fullDescription:
-      'Dedicated factory-built 10ft small shipping container for sale in Australia at A$4,300 inc. GST. Ideal for tight residential driveways, Bendigo/Melbourne alleys, Brisbane urban blocks, and site tool lockups.',
+      'Factory-built 10ft shipping container at A$4,300 inc. GST. Its short footprint suits tight residential driveways, narrow urban blocks and lockable tool storage on building sites.',
     image: '/assets/aistudio/WhatsApp_Image_2026-12-11_at_03.47.49_857f4d5a.jpeg',
     imageAlt: 'Sand beige 10ft corrugated steel shipping container MWLU 350004 with double cargo doors, locking bars, and steel lockbox',
     depots: ['Melbourne (VIC)', 'Brisbane (QLD)', 'Sydney (NSW)', 'Adelaide (SA)', 'Perth (WA)'],
@@ -946,7 +599,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       '10ft Refrigerated Container (Reefer) fitted with a Thermo King cooling unit, digital temperature controller, R452A refrigerant, stainless insulated interior, and aluminium T-bar airflow floor — A$5,000 inc. GST.',
     fullDescription:
-      'Compact 10ft Refrigerated Shipping Container (ISO Type 12R1, Unit ID ALLU 900634 7) priced at A$5,000 AUD inc. GST across Perth WA, Melbourne VIC, Brisbane QLD, Sydney NSW & Adelaide SA. Powered by a front-mounted Thermo King refrigeration plant with digital control panel, coiled shore-power cable, and R452A refrigerant. Built with clean white insulated panels, heavy-duty twin rear doors with four galvanized locking bars and black weather-tight rubber seals, a food-grade stainless steel interior baffle wall, extruded aluminium T-bar floor for even cold-air circulation, ISO corner castings, and integrated base forklift pockets. Offers 12.5 m³ (441 cu.ft) internal capacity with a 10,160 kg max gross rating and 8,100 kg net payload — ideal for hospitality cold rooms, catering, farms, seafood/produce storage, florists, pharmaceuticals, and mobile event refrigeration.',
+      'Compact 10ft Refrigerated Shipping Container (ISO Type 12R1, Unit ID ALLU 900634 7) priced at A$5,000 AUD inc. GST. Powered by a front-mounted Thermo King refrigeration plant with digital control panel, coiled shore-power cable, and R452A refrigerant. Built with clean white insulated panels, heavy-duty twin rear doors with four galvanised locking bars and black weather-tight rubber seals, a food-grade stainless steel interior baffle wall, extruded aluminium T-bar floor for even cold-air circulation, ISO corner castings, and integrated base forklift pockets. Offers 12.5 m³ (441 cu.ft) internal capacity with a 10,160 kg max gross rating and 8,100 kg net payload — ideal for hospitality cold rooms, catering, farms, seafood/produce storage, florists, pharmaceuticals, and mobile event refrigeration.',
     image: '/assets/aistudio/10ft-reefer2_e48f8337.jpg',
     imageAlt:
       'White 10ft Refrigerated Container Reefer ALLU 900634 7 with Thermo King cooling unit and base forklift pockets',
@@ -992,7 +645,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       cubicCapacity: '12.5 m³ (441 cu.ft)',
       flooring: 'Extruded Aluminium T-Bar Airflow Floor',
       steelGrade: 'Insulated White Panels w/ Stainless Interior Lining',
-      lockBox: '4× Galvanized Locking Bars w/ Rubber Weather Seals',
+      lockBox: '4× Galvanised Locking Bars w/ Rubber Weather Seals',
     },
     specOverrides: [
       { label: 'Unit Type / Code', value: '10ft Refrigerated Container – Reefer (ISO 12R1)' },
@@ -1224,7 +877,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       'Container homes for sale across Australia: 20ft Cabin $19,900 inc. GST & 40ft 1-Bed Home $29,900 inc. GST—plus custom shipping container home designs and plans & 3 bedroom shipping container homes.',
     fullDescription:
-      'Engineered as the most affordable complete container homes, granny flats, and cabins in Australia (AUD inc. GST) with full nationwide container home shipping. Exterior finished in crisp white corrugated ISO steel with two black-framed sliding glass patio doors, central panelled entry door with frosted window, and four matte-black wall sconces. Interior lined floor-to-ceiling in knotty tongue-and-groove pine with waterproof plank flooring, L-shaped matte-black shaker kitchen (butcher-block benchtops, stainless refrigerator, 4-burner electric range/oven, overhead microwave hood, stainless sink & pull-down mixer), recessed hallway laundry nook with stacked front-load washer & dryer, full ensuite bathroom, dual split-system AC units, ceiling fans, LED downlights, and private bedroom with 4-door bi-fold wardrobe. Custom designs for shipping container homes, architectural shipping container home designs and plans, and multi-module 3 bedroom shipping container homes Australia-wide are also quoted on request.',
+      'Complete container homes, granny flats and cabins priced in AUD inc. GST, with delivery arranged Australia-wide. Exterior finished in crisp white corrugated ISO steel with two black-framed sliding glass patio doors, central panelled entry door with frosted window, and four matte-black wall sconces. Interior lined floor-to-ceiling in knotty tongue-and-groove pine with waterproof plank flooring, L-shaped matte-black shaker kitchen (butcher-block benchtops, stainless refrigerator, 4-burner electric range/oven, overhead microwave hood, stainless sink & pull-down mixer), recessed hallway laundry nook with stacked front-load washer & dryer, full ensuite bathroom, dual split-system AC units, ceiling fans, LED downlights, and private bedroom with 4-door bi-fold wardrobe. Custom designs, plans and multi-module three-bedroom homes are quoted on request.',
     image: '/assets/aistudio/conhome6_b1db76f0.jpg',
     imageAlt:
       'Matte-white 40ft shipping container home exterior with dual black sliding glass patio doors, black central entry door, and exterior sconces',
@@ -1401,7 +1054,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       'Rent a 20ft shipping container from A$29.70 per week (inc. GST) for home moves, retail overflow, or commercial construction sites Australia-wide.',
     fullDescription:
-      'Australia’s go-to 20ft shipping container rental for home moves, retail overflow, and commercial sites from A$29.70 per week inc. GST. Flexible minimum terms and fast depot dispatch.',
+      '20ft shipping container hire for home moves, retail overflow, and commercial sites from A$29.70 per week inc. GST. Flexible minimum terms and fast depot dispatch.',
     image: '/assets/aistudio/cont_rentals_6bbce8eb.jpeg',
     imageAlt: '20ft site storage containers available for weekly rental in Australian depot yard',
     depots: ['Melbourne (VIC)', 'Brisbane (QLD)', 'Sydney (NSW)', 'Adelaide (SA)', 'Perth (WA)'],
@@ -1579,7 +1232,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       'Heavy-duty paired Aluminium Loading Ramps rated 2000kg ($590), 3000kg ($790), 4000kg ($1,090), 5000kg ($1,390) & 6000kg ($1,690) per pair inc. GST.',
     fullDescription:
-      'Commercial-grade extruded 6061 structural aluminium loading ramps (also searched as loading ramps aluminum) rated from 2,000 kg up to 6,000 kg per pair—purpose-built trade & loading dock ramps outlasting light hardware-store ramps. Engineered for safe loading of rubber-tracked excavators, skid-steer loaders, scissor lifts, farm tractors, and plant machinery onto trailers, flatbeds, and containers. Each aluminium loading ramp pair features high-traction serrated cross rungs, tapered ground-entry toes, pin-on bridge plates with lock pins, and hazard side decals.',
+      'Commercial-grade extruded 6061 structural aluminium loading ramps rated from 2,000 kg up to 6,000 kg per pair—purpose-built for trade and loading dock use. Engineered for safe loading of rubber-tracked excavators, skid-steer loaders, scissor lifts, farm tractors, and plant machinery onto trailers, flatbeds, and containers. Each aluminium loading ramp pair features high-traction serrated cross rungs, tapered ground-entry toes, pin-on bridge plates with lock pins, and hazard side decals.',
     image: '/assets/aistudio/ramps1_cae545b2.jpeg',
     imageAlt:
       'Stacked pairs of heavy-duty structural aluminium loading ramps (2000kg to 6000kg) beside shipping container with serrated rungs and safety hazard strips',
@@ -1825,7 +1478,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       'Forklift jib attachments & lifting gear: forklift tow ball attachment w/ lifting jib ($600), short jib attachment ($799), long forklift lifting jib attachment ($1,399), crane forks ($2,200) & 9t spreader ($2,200) inc. GST.',
     fullDescription:
-      'Convert any yard or warehouse forklift with heavy-duty forklift jib attachments for sale Australia-wide. Every jib attachment for forklift use slips securely onto standard tynes with heel locking pins: choose our forklift tow ball attachment with lifting jib ($600 inc. GST), short-boom forklift jib attachment ($799 inc. GST), telescopic forklift lifting jib attachment ($1,399 inc. GST), 2200kg crane pallet forks ($2,200 inc. GST), or 9000kg spreader beam ($2,200 inc. GST). Ideal industrial attachments for forklifts across Perth, Brisbane, Melbourne, Sydney & Adelaide.',
+      'Convert any yard or warehouse forklift with heavy-duty forklift jib attachments for sale Australia-wide. Every jib attachment for forklift use slips securely onto standard tynes with heel locking pins: choose our forklift tow ball attachment with lifting jib ($600 inc. GST), short-boom forklift jib attachment ($799 inc. GST), telescopic forklift lifting jib attachment ($1,399 inc. GST), 2200kg crane pallet forks ($2,200 inc. GST), or 9000kg spreader beam ($2,200 inc. GST).',
     image: '/assets/aistudio/forklift2_1ef4a368.jpeg',
     imageAlt:
       'Galvanised extendable forklift crane jib boom attachment mounted on fork pockets with bow shackle and red safety swivel hook',
@@ -2225,7 +1878,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
   {
     id: 'prod-marrell-skip-bin',
     slug: '9m3-marrell-skip-bin-walk-in-door',
-    name: '9 Cubic Meter Skip Bin with Walk-In Door (4m³ – 12m³)',
+    name: '9 Cubic Metre Skip Bin with Walk-In Door (4m³ – 12m³)',
     sku: 'AIM-SKIP-9M3-WLK',
     categoryId: 'forklift-attachments',
     categoryLabel: 'Forklift Attachments',
@@ -2238,16 +1891,16 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     tag: '9m³ Walk-In Skip · $3,450 inc. GST',
     featured: true,
     shortDescription:
-      '9 Cubic Meter Marrell-style skip bin with walk-in door for A$3,450.00 inc. GST (4m³–12m³ sizes in stock). Made to Australian Standard: 4mm floor, 3mm walls & reinforced lifting points.',
+      '9 Cubic Metre Marrell-style skip bin with walk-in door for A$3,450.00 inc. GST (4m³–12m³ sizes in stock). Made to Australian Standard: 4mm floor, 3mm walls & reinforced lifting points.',
     fullDescription:
-      'In stock and ready to go: heavy-duty 9 Cubic Meter skip bin with hinged walk-in door built strictly to Australian Standard. Fabricated with a heavy 4mm steel floor plate, 3mm steel walls, and fully reinforced lifting points, floor channels, and wall gussets. Fitted with Marrell Style Lifting points and reinforced bottom rails for reliable truck hook-up and heavy site use. Available in 4m³, 6m³, 8m³, 9m³ ($3,450.00 inc. GST), 10m³, and 12m³ sizes.',
+      'In stock and ready to go: heavy-duty 9 Cubic Metre skip bin with hinged walk-in door built strictly to Australian Standard. Fabricated with a heavy 4mm steel floor plate, 3mm steel walls, and fully reinforced lifting points, floor channels, and wall gussets. Fitted with Marrell Style Lifting points and reinforced bottom rails for reliable truck hook-up and heavy site use. Available in 4m³, 6m³, 8m³, 9m³ ($3,450.00 inc. GST), 10m³, and 12m³ sizes.',
     image: '/assets/aistudio/skip_a2f31b6a.jpeg',
     imageAlt:
       'In-stock royal-blue Australian Standard Marrell skip bins with walk-in doors, reinforced 4mm bottom rails, welded Marrell lifting lugs, and safety reflective strips',
     gallery: [
       {
         src: '/assets/aistudio/skip_a2f31b6a.jpeg',
-        alt: 'Full yard view of blue Australian Standard 9 Cubic Meter Marrell skip bins with walk-in doors, welded Marrell lifting pins, and reinforced base runners',
+        alt: 'Full yard view of blue Australian Standard 9 Cubic Metre Marrell skip bins with walk-in doors, welded Marrell lifting pins, and reinforced base runners',
       },
       {
         src: '/assets/aistudio/skip1_b3abcd5f.jpeg',
@@ -2262,7 +1915,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     variants: [
       {
         id: 'skip-marrell-9m3',
-        label: '9 Cubic Meter (9m³) Skip Bin w/ Walk-In Door (4,000 × 1,700 × 1,450 mm)',
+        label: '9 Cubic Metre (9m³) Skip Bin w/ Walk-In Door (4,000 × 1,700 × 1,450 mm)',
         condition: 'Forklift Attachment',
         priceAud: 3450,
         priceSuffix: 'inc. GST',
@@ -2270,7 +1923,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         id: 'skip-marrell-4m3',
-        label: '4 Cubic Meter (4m³) Skip Bin w/ Walk-In Door (2,600 × 1,500 × 1,100 mm)',
+        label: '4 Cubic Metre (4m³) Skip Bin w/ Walk-In Door (2,600 × 1,500 × 1,100 mm)',
         condition: 'Forklift Attachment',
         priceAud: 2350,
         priceSuffix: 'inc. GST',
@@ -2278,7 +1931,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         id: 'skip-marrell-6m3',
-        label: '6 Cubic Meter (6m³) Skip Bin w/ Walk-In Door (3,400 × 1,550 × 1,250 mm)',
+        label: '6 Cubic Metre (6m³) Skip Bin w/ Walk-In Door (3,400 × 1,550 × 1,250 mm)',
         condition: 'Forklift Attachment',
         priceAud: 2790,
         priceSuffix: 'inc. GST',
@@ -2286,7 +1939,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         id: 'skip-marrell-8m3',
-        label: '8 Cubic Meter (8m³) Skip Bin w/ Walk-In Door (3,800 × 1,650 × 1,350 mm)',
+        label: '8 Cubic Metre (8m³) Skip Bin w/ Walk-In Door (3,800 × 1,650 × 1,350 mm)',
         condition: 'Forklift Attachment',
         priceAud: 3190,
         priceSuffix: 'inc. GST',
@@ -2294,7 +1947,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         id: 'skip-marrell-10m3',
-        label: '10 Cubic Meter (10m³) Skip Bin w/ Walk-In Door (4,200 × 1,750 × 1,550 mm)',
+        label: '10 Cubic Metre (10m³) Skip Bin w/ Walk-In Door (4,200 × 1,750 × 1,550 mm)',
         condition: 'Forklift Attachment',
         priceAud: 3790,
         priceSuffix: 'inc. GST',
@@ -2302,7 +1955,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         id: 'skip-marrell-12m3',
-        label: '12 Cubic Meter (12m³) Skip Bin w/ Walk-In Door (4,500 × 1,800 × 1,650 mm)',
+        label: '12 Cubic Metre (12m³) Skip Bin w/ Walk-In Door (4,500 × 1,800 × 1,650 mm)',
         condition: 'Forklift Attachment',
         priceAud: 4250,
         priceSuffix: 'inc. GST',
@@ -2562,7 +2215,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       'Turnkey 20ft refurbished shipping container site office finished in clean white steel with split-system air conditioning, insulated lined interior, LED batten lighting, sliding windows, steel entry door, and timber-look flooring — A$7,000 inc. GST.',
     fullDescription:
-      'Plug-and-play 20 Foot Office converted from a refurbished steel shipping container — priced at A$7,000 AUD inc. GST across Perth WA, Melbourne VIC, Brisbane QLD, Sydney NSW & Adelaide SA. Exterior features freshly painted white corrugated steel walls, ISO corner castings, integrated base forklift pockets, a heavy-duty keyed personnel steel door with vision window, exterior LED porch light, multiple aluminum-framed sliding glass windows for natural light and cross-ventilation, an external electrical distribution/disconnect box with weatherproof conduit, and a bracket-mounted outdoor split-system air conditioning condenser. Inside, the workspace is fully lined with insulated smooth white walls and ceiling, dark timber-look vinyl plank flooring with charcoal skirting, dual linear LED ceiling batten lights, a wall-mounted split-system reverse-cycle air conditioner, internal vestibule partition door, and multiple power outlets along both walls — ideal for construction sites, sales offices, mining & rural hubs, freight yards, and backyard home offices.',
+      'Plug-and-play 20 Foot Office converted from a refurbished steel shipping container — priced at A$7,000 AUD inc. GST. Exterior features freshly painted white corrugated steel walls, ISO corner castings, integrated base forklift pockets, a heavy-duty keyed personnel steel door with vision window, exterior LED porch light, multiple aluminium-framed sliding glass windows for natural light and cross-ventilation, an external electrical distribution/disconnect box with weatherproof conduit, and a bracket-mounted outdoor split-system air conditioning condenser. Inside, the workspace is fully lined with insulated smooth white walls and ceiling, dark timber-look vinyl plank flooring with charcoal skirting, dual linear LED ceiling batten lights, a wall-mounted split-system reverse-cycle air conditioner, internal vestibule partition door, and multiple power outlets along both walls — ideal for construction sites, sales offices, mining & rural hubs, freight yards, and backyard home offices.',
     image:
       '/assets/aistudio/20-foot-office-in-refurbished-shipping-container13_cbf32ecc.webp',
     imageAlt:
@@ -2578,7 +2231,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       },
       {
         src: '/assets/aistudio/20-foot-office-in-refurbished-shipping-container15_fabc7995.webp',
-        alt: 'Opposite exterior angle of clean white refurbished 20ft office container with dual aluminum-framed sliding glass windows and forklift pockets',
+        alt: 'Opposite exterior angle of clean white refurbished 20ft office container with dual aluminium-framed sliding glass windows and forklift pockets',
       },
       {
         src: '/assets/aistudio/20-foot-office-in-refurbished-shipping-container21_81e6a290.webp',
@@ -2621,7 +2274,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
       { label: 'Climate Control', value: 'Split-System Air Conditioner (Indoor Head + Bracketed Condenser)' },
       { label: 'Interior Lining', value: 'Insulated Smooth White Walls & Ceiling w/ Vestibule Door' },
       { label: 'Flooring', value: 'Dark Timber-Look Vinyl Plank w/ Charcoal Skirting' },
-      { label: 'Windows & Entry', value: '3× Aluminum Sliding Glass Windows + Steel PA Door w/ Vision Panel' },
+      { label: 'Windows & Entry', value: '3× Aluminium Sliding Glass Windows + Steel PA Door w/ Vision Panel' },
       { label: 'Lighting & Power', value: '2× Linear LED Ceiling Battens, Exterior Light, GPOs & External Breaker Box' },
       { label: 'Transport & Lifting', value: 'ISO Corner Castings & Integrated Base Forklift Pockets' },
     ],
@@ -2644,7 +2297,7 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     shortDescription:
       '20ft High Cube Observation Container with wrap-around fixed glazing, exterior security roller shutters, split-system air conditioning, recessed power inlet, LED lighting, and insulated white interior — A$6,200 inc. GST.',
     fullDescription:
-      'Purpose-built 20ft High Cube Fixed Glazing Observation Container (Unit ID HCSU 349952 8, ISO 25G6) priced at A$6,200 AUD inc. GST across Perth WA, Melbourne VIC, Brisbane QLD, Sydney NSW & Adelaide SA. Designed for 360-degree site visibility, featuring three wide fixed-glazing panoramic windows along each long side plus full-width observation glass at the rear end and a viewing window beside the keyed steel personnel door. Every window is fitted with integrated manual exterior security roller shutters with internal belt controls for full after-hours lock-up and weather protection. Inside, the insulated white lined cabin includes a wall-mounted split-system air conditioner (with lockable mesh-screened condenser compartment integrated below the front window), linear ceiling LED lighting, wall skirting power trunking with dual GPO outlets, recessed external shore-power inlet socket, and a sealed varnished hardwood/marine-plywood floor. Ideal for port & freight gatehouses, weighbridge control rooms, construction supervision, motorsport/event VIP observation boxes, and remote security posts.',
+      'Purpose-built 20ft High Cube Fixed Glazing Observation Container (Unit ID HCSU 349952 8, ISO 25G6) priced at A$6,200 AUD inc. GST. Designed for 360-degree site visibility, featuring three wide fixed-glazing panoramic windows along each long side plus full-width observation glass at the rear end and a viewing window beside the keyed steel personnel door. Every window is fitted with integrated manual exterior security roller shutters with internal belt controls for full after-hours lock-up and weather protection. Inside, the insulated white lined cabin includes a wall-mounted split-system air conditioner (with lockable mesh-screened condenser compartment integrated below the front window), linear ceiling LED lighting, wall skirting power trunking with dual GPO outlets, recessed external shore-power inlet socket, and a sealed varnished hardwood/marine-plywood floor. Ideal for port & freight gatehouses, weighbridge control rooms, construction supervision, motorsport/event VIP observation boxes, and remote security posts.',
     image:
       '/assets/aistudio/20ft-High-Cube-Observation-Container4_18adca88.jpg',
     imageAlt:
@@ -2724,17 +2377,17 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     tag: 'Towable Office · Trailer · $8,000 inc. GST',
     featured: true,
     shortDescription:
-      'Tow-ready 20ft Mobile Shipping Container Office mounted on a heavy-duty tandem-axle trailer chassis with 4 stabilizer jacks, fold-out steel stairs with handrail, barred security windows, wall A/C, and insulated lined interior — A$8,000 inc. GST.',
+      'Tow-ready 20ft Mobile Shipping Container Office mounted on a heavy-duty tandem-axle trailer chassis with 4 stabiliser jacks, fold-out steel stairs with handrail, barred security windows, wall A/C, and insulated lined interior — A$8,000 inc. GST.',
     fullDescription:
-      'Fully mobile 20ft Shipping Container Office mounted directly on a heavy-duty tandem-axle steel trailer chassis — priced at A$8,000 AUD inc. GST across Perth WA, Melbourne VIC, Brisbane QLD, Sydney NSW & Adelaide SA. Built for crews that move between sites without waiting for crane hire, featuring a rugged sand-beige corrugated steel 20ft container body, towbar drawbar hitch, dual-axle trailer with reflective safety tape, four corner drop-down stabilizer jacks for fast on-site levelling, and fold-out black steel 4-step entry stairs with non-slip aluminium treads and safety handrail. Exterior security includes twin sliding windows fitted with vertical steel security bars, a heavy-duty personnel access door with keyed lock and red security lock-bar, and retained end cargo doors. Inside, the insulated cabin is lined with smooth grey walls and ceiling, dark flooring, overhead linear light, multiple wall power outlets, and a through-the-wall air conditioner for year-round comfort — ideal for civil roadworks, regional construction, agriculture, mobile incident command, and remote event management (confirm state road registration/towing compliance prior to highway transit).',
+      'Fully mobile 20ft Shipping Container Office mounted directly on a heavy-duty tandem-axle steel trailer chassis — priced at A$8,000 AUD inc. GST. Built for crews that move between sites without waiting for crane hire, featuring a rugged sand-beige corrugated steel 20ft container body, towbar drawbar hitch, dual-axle trailer with reflective safety tape, four corner drop-down stabiliser jacks for fast on-site levelling, and fold-out black steel 4-step entry stairs with non-slip aluminium treads and safety handrail. Exterior security includes twin sliding windows fitted with vertical steel security bars, a heavy-duty personnel access door with keyed lock and red security lock-bar, and retained end cargo doors. Inside, the insulated cabin is lined with smooth grey walls and ceiling, dark flooring, overhead linear light, multiple wall power outlets, and a through-the-wall air conditioner for year-round comfort — ideal for civil roadworks, regional construction, agriculture, mobile incident command, and remote event management (confirm state road registration/towing compliance prior to highway transit).',
     image:
       '/assets/aistudio/20ft-Mobile-Office-Container-With-Trailer1_1c26075d.jpg',
     imageAlt:
-      'Beige 20ft mobile shipping container office mounted on a tandem-axle trailer with stabilizer jacks, fold-out steel entry stairs, and security-barred windows',
+      'Beige 20ft mobile shipping container office mounted on a tandem-axle trailer with stabiliser jacks, fold-out steel entry stairs, and security-barred windows',
     gallery: [
       {
         src: '/assets/aistudio/20ft-Mobile-Office-Container-With-Trailer1_1c26075d.jpg',
-        alt: 'Three-quarter exterior view of 20ft mobile container office on tandem-axle trailer with corner stabilizer jacks, fold-out black steel stairs, personnel door, barred sliding windows, and rear cargo doors',
+        alt: 'Three-quarter exterior view of 20ft mobile container office on tandem-axle trailer with corner stabiliser jacks, fold-out black steel stairs, personnel door, barred sliding windows, and rear cargo doors',
       },
       {
         src: '/assets/aistudio/IMG_20171025_160402-1_c7409ec7.webp',
@@ -2951,12 +2604,12 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
     tag: 'HDPE Site Toilet · $2,100 inc. GST',
     featured: true,
     shortDescription:
-      'Fully self-contained Portable Site Toilet made from tough, UV-stabilized lightweight HDPE plastic for A$2,100 (inc. GST). Ideal for renovations, workshops, work sites & farms.',
+      'Fully self-contained Portable Site Toilet made from tough, UV-stabilised lightweight HDPE plastic for A$2,100 (inc. GST). Ideal for renovations, workshops, work sites & farms.',
     fullDescription:
-      'Fully self contained Portable Site Toilet – HDPE built from tough, UV-stabilized and lightweight high-density polyethylene plastic. Designed with an integrated waste tank, fresh-water foot-pump toilet flush & hand-wash basin, wall urinal, vent stack pipe, interior mirror, coat hook, spring-assisted self-closing door, OPEN/CLOSE privacy indicator lock, translucent natural-light roof, and galvanised steel fork/tie-down base skid. Great for renovations, workshops, work sites, garages, farms, and events — anywhere you need a durable toilet without the bulk of a full transportable building.',
+      'Fully self contained Portable Site Toilet – HDPE built from tough, UV-stabilised and lightweight high-density polyethylene plastic. Designed with an integrated waste tank, fresh-water foot-pump toilet flush & hand-wash basin, wall urinal, vent stack pipe, interior mirror, coat hook, spring-assisted self-closing door, OPEN/CLOSE privacy indicator lock, translucent natural-light roof, and galvanised steel fork/tie-down base skid. Great for renovations, workshops, work sites, garages, farms, and events — anywhere you need a durable toilet without the bulk of a full transportable building.',
     image: '/assets/aistudio/toilet_32b84679.jpeg',
     imageAlt:
-      'Portable Site Toilet – HDPE exterior view showing UV-stabilized red door, vacant/occupied lock indicator, translucent roof, and galvanised forklift base skid',
+      'Portable Site Toilet – HDPE exterior view showing UV-stabilised red door, vacant/occupied lock indicator, translucent roof, and galvanised forklift base skid',
     gallery: [
       {
         src: '/assets/aistudio/toilet_32b84679.jpeg',
@@ -3274,240 +2927,9 @@ export const INITIAL_TRACKING_ORDERS: OrderRecord[] = [
   },
 ];
 
-export const BLOG_ARTICLES: BlogArticle[] = [
-  {
-    slug: 'shipping-container-cost-and-msc-container-ship-schedule-australia',
-    title: 'Shipping Container Cost, Transport & Port Arrival Schedules in Australia',
-    category: 'Pricing & Logistics',
-    publishedDate: 'March 2025',
-    readTime: '5 min read',
-    excerpt:
-      'How international MSC container ship schedules influence Australian depot stock in Perth WA, Melbourne VIC, Sydney NSW, Brisbane QLD & Adelaide SA—and what drives shipping container cost.',
-    sections: [
-      {
-        heading: 'How Port Arrivals & MSC Container Ship Schedules Affect Depot Prices',
-        body: 'Major international shipping lines—including vessels tracked on the MSC container ship schedule arriving into Fremantle (Perth WA), Port Melbourne, Port Botany (Sydney), Port of Brisbane, and Port Adelaide—discharge one-trip shipping containers every week. When comparing how much does a shipping container cost or checking the cost of shipping container sizes Australia-wide, buying straight off port depots keeps 20ft shipping container prices at A$5,500 and 40ft shipping container price Australia benchmarks at A$7,500 inc. GST.',
-      },
-      {
-        heading: 'Shipping Container Sizes Australia & Used vs. New One-Trip Availability',
-        body: 'Whether buying a shipping container for the first time, searching shipping containers for sale Brisbane, or ready to buy 10ft shipping containers ($4,300) and buy 40 foot shipping containers ($7,500), every shipping container is for sale with transparent GST pricing. Buyers checking used shipping containers for sale or second hand shipping containers for sale can also request current depot stock alongside our dent-free one-trip units (5ft $2,200, 9ft $3,000, 10ft $4,300, 12ft $5,200, 20ft $5,500, 40ft HC $7,500 inc. GST).',
-      },
-      {
-        heading: 'Shipping Container Transport & Portable Building Transport Near Me',
-        body: 'Need portable building transport or shipping container transport to Melbourne, Bendigo, Brisbane, Gold Coast, Sunshine Coast, Toowoomba, Townsville, Mackay, Cairns, Sydney, Newcastle, Canberra, Perth WA, Adelaide, Darwin, or Tasmania? Our dispatch desk coordinates tilt-tray, side-loader, and Hiab crane portable building transport near me directly from regional depots.',
-      },
-    ],
-  },
-  {
-    slug: 'new-one-trip-and-mini-containers-guide-australia',
-    title: 'New One-Trip & Mini Shipping Containers: Complete Size & Buyers Guide',
-    category: 'Buying Guide',
-    publishedDate: 'February 2025',
-    readTime: '4 min read',
-    excerpt:
-      'Compare 5ft, 9ft, 10ft, 12ft mini roller-door units, 20ft New One-Trip, and 40ft High Cube shipping container specifications and AUD pricing.',
-    sections: [
-      {
-        heading: 'What "One-Trip" Actually Means When Buying a Shipping Container',
-        body: 'A new one-trip shipping container is manufactured overseas and loaded with a single cargo consignment bound for Australian ports. When you buy a shipping container one-trip instead of weathered used units, it arrives virtually dent-free with fresh marine paint, intact 28mm plywood flooring, and a factory-welded steel lockbox—with a 20ft shipping container for sale at $5,500 and a 40ft shipping container for sale at $7,500 inc. GST.',
-      },
-      {
-        heading: 'Compact 5ft, 9ft, 10ft & 12ft Containers at Home',
-        body: 'Tight residential driveways and jobsite tool bays suit compact containers at home: 5ft Site Storage / Shed ($2,200 inc. GST), 9ft Mini with PA Door & Security Window ($3,000 inc. GST), 10ft shipping container for sale ($4,300 inc. GST), and 12ft Mini with Roller Door ($5,200 inc. GST).',
-      },
-      {
-        heading: 'Buy Shipping Container Brisbane, Perth, Melbourne, Sydney & Adelaide or Hire Weekly',
-        body: 'Ready to buy shipping container Brisbane, Melbourne, Perth, Sydney, or Adelaide depot stock, or prefer short-term rental? Rent 10ft from $24.20/week, 20ft from $29.70/week, or 40ft from $46.20/week inc. GST with fast tilt-tray dispatch.',
-      },
-    ],
-  },
-  {
-    slug: 'site-preparation-tilt-tray-vs-side-loader-delivery',
-    title: 'Site Preparation Guide: Tilt-Tray vs. Side-Loader Container Delivery',
-    category: 'Logistics & Delivery',
-    publishedDate: 'February 2025',
-    readTime: '5 min read',
-    excerpt:
-      'Measure clearance, ground bearing capacity, and overhead powerlines before scheduling 10ft, 20ft, or 40ft container placement anywhere in Australia.',
-    sections: [
-      {
-        heading: 'Tilt-Tray Truck Requirements (10ft & 20ft)',
-        body: 'Tilt-tray trucks reverse straight onto your pad and slide the container off the rear deck. Allow at least 15 metres of straight-line clearance in front of the placement spot, 3.2m width, and 4.5m overhead clearance free of tree branches or powerlines.',
-      },
-      {
-        heading: 'Side-Loader Delivery (20ft & 40ft)',
-        body: 'Side-loaders carry hydraulic cranes mounted along the trailer chassis and lift containers off sideways. They require a firm, level surface alongside the drop zone with space for stabiliser legs, making them ideal for 40ft containers and tight parallel bays.',
-      },
-      {
-        heading: 'Simple Foundation Options',
-        body: 'Four concrete blocks, railway sleepers, or compacted crushed rock under each corner casting keeps steel off damp soil, levels the doors so they latch smoothly, and prevents moisture wicking.',
-      },
-    ],
-  },
-  {
-    slug: 'planning-20ft-40ft-container-home-australia',
-    title: 'Shipping Container Home Designs, Plans & Transportable Buildings Australia',
-    category: 'Container Homes',
-    publishedDate: 'January 2025',
-    readTime: '5 min read',
-    excerpt:
-      'Explore shipping container homes Australia-wide, designs for shipping container homes, 3 bedroom container plans, container home shipping, plus transportable buildings Perth WA, Brisbane & QLD.',
-    sections: [
-      {
-        heading: 'Designs for Shipping Container Homes & 3 Bedroom Plans',
-        body: 'Whether you want a turnkey 20ft Cabin ($19,900 inc. GST) or 40ft 1-Bedroom Timber-Lined container home ($29,900 inc. GST), or are comparing bespoke designs for shipping container homes, custom shipping container home designs and plans, and multi-module 3 bedroom shipping container homes Australia-wide, starting with 2.896m High Cube ISO Corten frames preserves full 2.4m+ finished ceiling height.',
-      },
-      {
-        heading: 'Container Home Shipping & Thermal Comfort Across Australia',
-        body: 'All container homes for sale include coordinated container home shipping to metropolitan and regional blocks nationwide, plus insulated panel linings and split-system climate control suited to Perth, Brisbane, Melbourne, Sydney & Adelaide summers.',
-      },
-      {
-        heading: 'Transportable Buildings Perth WA, Brisbane, QLD & Portable Building Transport',
-        body: 'In stock across Perth WA, Brisbane, Queensland & Australia: transportable buildings for sale including Portable Site Toilets – HDPE ($2,100 inc. GST), Double Transportable Toilet Units ($5,500), Folding & Insulated Offices ($6,200–$10,500), glazed Transportable Office Sites ($7,500), Glass-Front Sales Pods ($16,500), and Dongas ($13,750–$18,990 inc. GST), backed by reliable portable building transport.',
-      },
-    ],
-  },
-  {
-    slug: 'forklift-jib-attachments-and-loading-ramps-guide-australia',
-    title: 'Forklift Jib Attachments, Towball Hitches & Loading Ramps Buyers Guide Australia',
-    category: 'Trade & Industrial Gear',
-    publishedDate: 'April 2025',
-    readTime: '5 min read',
-    excerpt:
-      'Compare forklift jib attachments, forklift tow ball attachments, loading dock ramps, 2000kg–6000kg aluminium loading ramps, and rural yard vs retail hardware-store ramps.',
-    sections: [
-      {
-        heading: 'Forklift Attachments for Sale: Jib Attachments, Towball Hitch & Cranes',
-        body: 'Choosing safe, compliant attachments for forklifts starts with rated slip-on pockets and safety heel pins. Our forklift attachments for sale include a forklift tow ball attachment with lifting jib ($600 inc. GST), short forklift jib attachment ($799), extendable forklift lifting jib attachment ($1,399), galvanised Forklift Crane ($1,200), crane pallet forks ($2,200), 9t spreader beam ($2,200), safety man cages ($990), 1000kg tipping bins ($1,299), and magnetic sweepers ($249).',
-      },
-      {
-        heading: 'Aluminium Loading Ramps vs. Hardware-Store Ramps & Loading Dock Ramps',
-        body: 'Buyers comparing trade equipment with standard retail hardware-store loading ramps (often searched as loading ramps Bunnings or Bunnings loading ramps) need certified higher axle ratings for earthmoving gear and containers. Our structural extruded aluminium loading ramps (loading ramps aluminum) span 2000kg ($590) through 6000kg ($1,690 inc. GST) per pair, paired with 6000kg–8000kg steel container & loading dock ramps ($990–$2,750 inc. GST).',
-      },
-      {
-        heading: 'Machinery, Farm & Rural Yard Ramps',
-        body: 'While dedicated livestock yards use structural cattle loading ramp races, contractors and property owners hauling bobcats, mini-excavators, tractors, and quad bikes rely on our pin-on serrated 2t–6t aluminium loading ramp pairs for daily tray and container loading across Australia.',
-      },
-    ],
-  },
-  {
-    slug: 'ute-canopies-skip-bins-electric-forklifts-loading-ramps-australia',
-    title: 'Australian Trade Guide: Ute Canopies, 9m³ Skip Bins, Electric Forklifts & Loading Ramps',
-    category: 'Trade & Industrial Gear',
-    publishedDate: 'April 2025',
-    readTime: '5 min read',
-    excerpt:
-      'Compare Australian Standard 4m³–12m³ Marrell walk-in skip bins, black 1500 powder-coated ute canopies, 1 Ton SideShift electric forklifts, 2000kg–6000kg aluminium loading ramps & HDPE portable site toilets.',
-    sections: [
-      {
-        heading: 'Ute Canopy – Black – 1500 Size (1200mm–2100mm) for Single & Dual Cab Trays',
-        body: 'Our Black Semi-Gloss Powder Coated Ute Canopy (1770W × 1500L × 860mmH at $2,000 inc. GST) fits standard Single or Dual Cab ute trays across Australia. Built with a completely open internal bay, dual fully opening doors supported by twin gas shocks, piano hinges, and 2 modern Whale Tail locks per door — also stocked in 1200mm ($1,750), 1700mm ($2,250), 1800mm ($2,390), and 2100mm ($2,690) inc. GST.',
-      },
-      {
-        heading: '9m³ Marrell Walk-In Skip Bins (4m³–12m³ Australian Standard)',
-        body: 'Fabricated to Australian Standard with a heavy 4mm reinforced steel floor, 3mm reinforced walls, and welded Marrell-style lifting lugs. Ready for immediate dispatch in 4m³ ($2,350), 6m³ ($2,790), 8m³ ($3,190), 9m³ ($3,450), 10m³ ($3,790), and 12m³ ($4,250) inc. GST across Perth WA, Melbourne, Brisbane, Sydney & Adelaide.',
-      },
-      {
-        heading: '1 Ton Electric Forklift w/ SideShift, Aluminium Ramps & HDPE Site Toilets',
-        body: 'Workshop and construction buyers can pair the low-maintenance 1 Ton Electric Forklift with SideShift ($11,500 inc. GST, 60V/120Ah AC Drive, 240V single-phase charger & 5 replaceable cells) with Aluminium Loading Ramps (2000kg–6000kg from $590 inc. GST), Steel Container & Loading Dock Ramps ($990+), Tyne Slippers ($385+), Forklift Jib Attachments ($600+), Safety Man Cages ($990), 1000kg Tipping Bins ($1,299), and UV-stabilized Portable Site Toilets – HDPE ($2,100 inc. GST).',
-      },
-    ],
-  },
-];
+export { BLOG_ARTICLES } from './articles';
 
-export const FAQ_ITEMS: FaqItem[] = [
-  {
-    id: 'faq-1',
-    topic: 'Purchasing & Grading',
-    question: 'How much does a shipping container cost across Australian sizes (10ft, 20ft & 40ft prices Australia-wide)?',
-    answer:
-      'Every new shipping container is for sale with transparent GST-inclusive pricing across shipping container sizes Australia-wide: 5ft Mini Site Sheds are A$2,200, 9ft with Door & Window are A$3,000, 10ft shipping container for sale units are A$4,300, 12ft Roller Door Mini Containers are A$5,200, a 20ft shipping container for sale is A$5,500, and the 40ft shipping container price Australia-wide (High Cube w/ PA Door & LEDs) is A$7,500 — all inc. GST.',
-  },
-  {
-    id: 'faq-11',
-    topic: 'Purchasing & Grading',
-    question: 'Do you offer used or second hand shipping containers for sale, and can I buy 10ft, 20ft or 40ft containers in Brisbane or near me?',
-    answer:
-      'Yes. Whether you want to buy a shipping container new one-trip, buy shipping container Brisbane stock, buy 10ft shipping containers ($4,300 inc. GST), buy 40 foot shipping containers ($7,500 inc. GST), or enquire about current used shipping containers for sale and second hand shipping containers for sale at your nearest yard (Brisbane, Perth WA, Melbourne, Sydney & Adelaide), contact our dispatch desk with your postcode.',
-  },
-  {
-    id: 'faq-2',
-    topic: 'Purchasing & Grading',
-    question: 'What comes included when buying a New One-Trip or Mini Storage shipping container?',
-    answer:
-      'All New One-Trip 10ft, 20ft, and 40ft units include SPA-H Corten corrugated steel walls, factory-welded steel lockboxes, easy-open door gear, ventilation louvers, and 28mm marine plywood floors. Our 5ft, 9ft, and 12ft containers at home mini units add forklift pockets, roller doors, or PA doors & barred windows.',
-  },
-  {
-    id: 'faq-3',
-    topic: 'Delivery & Site Access',
-    question: 'Do you supply shipping containers & portable building transport near me across Perth WA, Brisbane QLD, Melbourne VIC, Sydney NSW & Adelaide SA?',
-    answer:
-      'Yes. We supply transportable buildings for sale across Perth WA, Brisbane, Queensland, Melbourne, Sydney & Adelaide and coordinate tilt-tray, side-loader, and Hiab crane portable building transport and shipping container delivery to all metropolitan and regional areas including Bendigo, Geelong, Gold Coast, Sunshine Coast, Toowoomba, Townsville, Mackay, Cairns, Newcastle, Canberra, Darwin NT, and Tasmania.',
-  },
-  {
-    id: 'faq-4',
-    topic: 'Delivery & Site Access',
-    question: 'How should I prepare the ground before tilt-tray or side-loader delivery?',
-    answer:
-      'Ensure firm, level vehicle clearance free of low tree branches or overhead powerlines (minimum ~15m straight clearance for 10ft/20ft tilt-trays). Place concrete pads, timber sleepers, or compacted gravel under all four corner castings so doors swing and latch cleanly.',
-  },
-  {
-    id: 'faq-5',
-    topic: 'Purchasing & Grading',
-    question: 'Do you offer weekly shipping container rental / hire as well as sales?',
-    answer:
-      'Yes. Shipping container hire & rental starts from A$24.20 per week for small 10ft containers, A$29.70 per week for 20ft containers, and A$46.20 per week for 40ft containers, all inc. GST.',
-  },
-  {
-    id: 'faq-6',
-    topic: 'Wholesale & Custom',
-    question: 'What designs for shipping container homes, plans & 3 bedroom shipping container homes are available in Australia?',
-    answer:
-      'Our turnkey container homes for sale start at A$19,900 inc. GST (20ft Cabin / Granny Flat) and A$29,900 inc. GST (complete 40ft 1-Bedroom Timber-Lined Container Home with kitchen, laundry, bath & dual split AC) with full container home shipping across Australia. Custom designs for shipping container homes, shipping container home designs and plans, and multi-module 3 bedroom shipping container homes Australia-wide are also quoted on request.',
-  },
-  {
-    id: 'faq-12',
-    topic: 'Wholesale & Custom',
-    question: 'Do you stock forklift jib attachments, forklift tow ball attachments & attachments for forklifts?',
-    answer:
-      'Yes. Our forklift attachments for sale include a forklift tow ball attachment with lifting jib (A$600 inc. GST), short-boom forklift jib attachment (A$799), extendable forklift lifting jib attachment (A$1,399), galvanised Forklift Crane (A$1,200), crane pallet forks (A$2,200), 9000kg spreader beams (A$2,200), tyne slippers (A$385–$829), safety man cages (A$990), 1000kg tipping bins (A$1,299), 3-point linkage ($1,299), and magnetic sweepers ($249).',
-  },
-  {
-    id: 'faq-13',
-    topic: 'Wholesale & Custom',
-    question: 'How do your 2000kg–6000kg Aluminium Loading Ramps & Loading Dock Ramps compare to Bunnings loading ramps or rural ramps?',
-    answer:
-      'While buyers often compare general hardware store loading ramps (such as Bunnings loading ramps) or rural property ramps alongside livestock cattle loading ramp yards, commercial earthmoving and shipping containers require certified high-tonnage ratings. Our structural extruded aluminium loading ramps (loading ramps aluminum) are rated 2,000kg to 6,000kg per pair ($590–$1,690 inc. GST) for excavators and tractors, paired with 6,000kg–8,000kg steel container & loading dock ramps ($990–$2,750 inc. GST).',
-  },
-  {
-    id: 'faq-7',
-    topic: 'Wholesale & Custom',
-    question: 'Do you stock ute canopies, walk-in skip bins, electric forklifts, loading ramps, and HDPE site toilets?',
-    answer:
-      'Yes. We stock the Ute Canopy Black 1500 Size (1770W×1500L×860mmH, $2,000 inc. GST · 1200–2100mm sizes), 9m³ Marrell Walk-In Skip Bins ($3,450 inc. GST · 4m³–12m³ sizes), 1 Ton Electric Forklift w/ SideShift ($11,500 inc. GST), Aluminium Loading Ramps 2000kg–6000kg ($590–$1,690 inc. GST), Steel Container & Loading Dock Ramps ($990–$2,750), Tyne Slippers ($385–$829), Forklift Crane ($1,200), Crane Jibs & Spreader Beams ($600–$2,200), Safety Man Cages ($990), Tipping Bins ($1,299), Magnetic Sweepers ($249), and Portable Site Toilets – HDPE ($2,100 inc. GST).',
-  },
-  {
-    id: 'faq-9',
-    topic: 'Purchasing & Grading',
-    question: 'What sizes are available for the Black Powder Coated Ute Canopy and Marrell Walk-In Skip Bins?',
-    answer:
-      'Black Semi-Gloss Ute Canopies feature a fully open interior, twin Whale Tail locks, gas-shock doors, and standard Single/Dual Cab tray fitment across 1200mm ($1,750), 1500mm 1770×1500×860mm ($2,000), 1700mm ($2,250), 1800mm ($2,390), and 2100mm ($2,690) inc. GST. Australian Standard Marrell Walk-In Skip Bins (4mm floor, 3mm walls) come in 4m³ ($2,350), 6m³ ($2,790), 8m³ ($3,190), 9m³ ($3,450), 10m³ ($3,790), and 12m³ ($4,250) inc. GST.',
-  },
-  {
-    id: 'faq-10',
-    topic: 'Wholesale & Custom',
-    question: 'What is included with the 1 Ton Electric Forklift ($11,500) and Portable HDPE Site Toilet ($2,100)?',
-    answer:
-      'The 1 Ton Electric Forklift with SideShift ($11,500 inc. GST) features a 60V/120Ah AC drive system (~5hr working time), power steering, lights, reverse buzzer, 5 user-replaceable battery cells, 240V single-phase charger, high/low speed switch, solid tyres, toolkit & grease gun (~1,700kg weight). The Portable Site Toilet – HDPE ($2,100 inc. GST) is fully self-contained in UV-stabilized HDPE with foot-pump flush, hand basin, urinal, and steel base frame.',
-  },
-  {
-    id: 'faq-8',
-    topic: 'Payments & Crypto',
-    question: 'Which payment methods do you accept and do you provide GST Tax Invoices?',
-    answer:
-      'We accept Australian Bank Transfer (BSB & Account), PayID for instant AUD settlement, Bitcoin (BTC), and Tether (USDT). Official Australian Tax Invoices in AUD with AIM SHIPPING CONTAINERS PRO ABN 52 861 734 813 are issued for every order.',
-  },
-];
+export { FAQ_ITEMS } from './faqs';
 
 export function getCategoryMetaBySlug(slug?: CategorySlug): CategorySeoMeta | undefined {
   if (!slug) return undefined;

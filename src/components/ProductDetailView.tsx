@@ -53,7 +53,7 @@ export function ProductDetailView({
   const isQuoteVariant = Boolean(selectedVariant.isQuoteOnly || product.isQuoteOnly);
 
   const inquiryMessage = isQuoteVariant
-    ? `Hello AIMSHIPPINGCONTAINERSPRO, I would like to get a custom quote for: ${product.name} — ${selectedVariant.label} (Dispatch: ${selectedDepot}).`
+    ? `Hello AIM Shipping Containers Pro, I would like to get a custom quote for: ${product.name} — ${selectedVariant.label} (Dispatch: ${selectedDepot}).`
     : buildQuickProductWhatsAppMessage({
         productName: product.name,
         variantLabel: selectedVariant.label,
@@ -378,7 +378,7 @@ export function ProductDetailView({
           )}
 
           <div className="pt-4 border-t border-slate-200 text-xs font-bold text-slate-700 space-y-1">
-            <p>Payment accepted: Bank Transfer, PayID, BTC, USDT</p>
+            <p>Payment accepted: Bank Transfer, PayID</p>
             <p>Tilt-tray &amp; side-loader delivery arranged nationwide across Australia.</p>
           </div>
         </div>

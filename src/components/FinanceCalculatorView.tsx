@@ -2,6 +2,7 @@ import { Mail, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 import { BUSINESS_INFO, CONTAINER_PRODUCTS } from '../data/catalog';
 import { buildMailtoUrl, buildWhatsAppUrl, formatAud } from '../utils/orders';
+import { EmailText } from './EmailText';
 
 const FINANCE_ELIGIBLE_PRODUCTS = CONTAINER_PRODUCTS.filter(
   (p) => !p.isQuoteOnly && p.categoryId !== 'container-hire' && p.priceAud > 0
@@ -44,7 +45,7 @@ export function FinanceCalculatorView() {
 
   const selectedProduct = FINANCE_ELIGIBLE_PRODUCTS.find((p) => p.slug === selectedSlug);
   const whatsappMessage = [
-    'Hello AIMSHIPPINGCONTAINERSPRO,',
+    'Hello AIM Shipping Containers Pro,',
     'I would like to discuss finance options for a container order:',
     `- Model: ${selectedProduct ? selectedProduct.name : 'Custom Unit'} (${formatAud(safePrice)} AUD)`,
     `- Deposit: ${depositPercent}% (${formatAud(depositAud)})`,
@@ -231,7 +232,7 @@ export function FinanceCalculatorView() {
               className="w-full h-11 px-4 text-sm font-semibold text-[#F0D78C] border border-[#D4AF37]/50 hover:bg-white/10 rounded-md inline-flex items-center justify-center gap-2 transition-colors"
             >
               <Mail className="w-4 h-4" aria-hidden="true" />
-              <span>Email Quote ({BUSINESS_INFO.email})</span>
+              <span>Email Quote (<EmailText />)</span>
             </a>
           </div>
 

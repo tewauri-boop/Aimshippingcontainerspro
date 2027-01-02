@@ -1,0 +1,38 @@
+{
+  "protocol": {
+    "name": "acp",
+    "version": "0.1.0"
+  },
+  "name": "AIM Shipping Containers Pro",
+  "description": "Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Prices in AUD inc GST with Australia-wide delivery.",
+  "api_base_url": "https://www.aimshippingcontainerspro.com/api",
+  "homepage": "https://www.aimshippingcontainerspro.com",
+  "transports": [
+    "https"
+  ],
+  "capabilities": {
+    "services": [
+      "product-catalog",
+      "wholesale",
+      "blog",
+      "faq"
+    ],
+    "ordering": "human-assisted-whatsapp",
+    "payment_methods": [
+      "bank-transfer",
+      "payid"
+    ],
+    "currency": "AUD"
+  },
+  "contact": {
+    "whatsapp": "https://wa.me/61401667279",
+    "url": "https://www.aimshippingcontainerspro.com/contact"
+  },
+  "legal": {
+    "age_restriction": "none",
+    "region": "Australia",
+    "ships_to": "Australia",
+    "product_type": "Shipping containers, transportable buildings and equipment",
+    "compliance": "Prices include GST. Australian Consumer Law applies."
+  }
+}

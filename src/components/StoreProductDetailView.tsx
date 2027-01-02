@@ -29,6 +29,7 @@ import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
 import { useFirebaseAuth } from './FirebaseProvider';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreContext';
+import { EmailText } from './EmailText';
 
 interface StoreProductDetailViewProps {
   product: StoreProduct;
@@ -219,6 +220,7 @@ export function StoreProductDetailView({
                 src={activePhoto?.src || product.image_urls[0]}
                 alt={activePhoto?.alt || product.title}
                 fallbackLabel={product.title}
+                priority
                 className="w-full h-full object-cover"
               />
             </div>
@@ -240,6 +242,7 @@ export function StoreProductDetailView({
                       src={photo.src}
                       alt={photo.alt}
                       fallbackLabel={`${product.title} ${idx + 1}`}
+                      sizes="160px"
                       className="w-full h-full object-cover"
                     />
                   </button>
@@ -529,10 +532,10 @@ export function StoreProductDetailView({
               Official GST tax invoice issued via email by {BUSINESS_INFO.brandName} (ABN{' '}
               {BUSINESS_INFO.abn}). Direct inquiries:{' '}
               <a
-                href={`mailto:${BUSINESS_INFO.email}`}
+                href={buildMailtoUrl('')}
                 className="font-bold text-[#0f172a] underline"
               >
-                {BUSINESS_INFO.email}
+                <EmailText />
               </a>
             </div>
           </section>

@@ -4,6 +4,7 @@ import { Menu, Shield, ShoppingCart, User, X } from 'lucide-react';
 import { useState } from 'react';
 import { PageRoute } from '../types';
 import { useFirebaseAuth } from './FirebaseProvider';
+import { RouteLink } from './RouteLink';
 
 interface HeaderProps {
   currentRoute: PageRoute;
@@ -46,9 +47,9 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
     <header className="sticky top-0 z-40 bg-[#0f172a] border-b border-slate-800 shadow-md no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Brand Logo & Wordmark */}
-        <button
-          type="button"
-          onClick={() => handleNav({ name: 'home' })}
+        <RouteLink
+ route={{ name: 'home' }}
+ onNavigate={() => handleNav({ name: 'home' })}
           className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 rounded-sm group"
         >
           <img
@@ -62,17 +63,17 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
           <span className="font-sans font-black text-sm sm:text-base tracking-tight text-white whitespace-nowrap shrink-0">
             AIM <span className="text-[#ea580c]">Containers Pro</span>
           </span>
-        </button>
+        </RouteLink>
 
         {/* Single-line Desktop Navigation */}
         <nav aria-label="Primary Navigation" className="hidden lg:flex items-center gap-3 xl:gap-5">
           {primaryLinks.map((item) => {
             const isActive = item.activeNames.includes(currentRoute.name);
             return (
-              <button
+              <RouteLink
                 key={item.label}
-                type="button"
-                onClick={() => handleNav(item.route)}
+ route={item.route}
+ onNavigate={() => handleNav(item.route)}
                 className={`text-[12px] xl:text-sm font-bold whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors ${
                   isActive
                     ? 'border-[#ea580c] text-white'
@@ -80,13 +81,13 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
                 }`}
               >
                 {item.label}
-              </button>
+              </RouteLink>
             );
           })}
           {isAdmin && (
-            <button
-              type="button"
-              onClick={() => handleNav({ name: 'admin' })}
+            <RouteLink
+ route={{ name: 'admin' }}
+ onNavigate={() => handleNav({ name: 'admin' })}
               className={`inline-flex items-center gap-1.5 text-sm font-bold whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors ${
                 currentRoute.name === 'admin'
                   ? 'border-[#ea580c] text-[#ea580c]'
@@ -95,20 +96,20 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
             >
               <Shield className="w-3.5 h-3.5" />
               Admin
-            </button>
+            </RouteLink>
           )}
         </nav>
 
         {/* Account + Cart Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={() => handleNav({ name: 'account' })}
+          <RouteLink
+ route={{ name: 'account' }}
+ onNavigate={() => handleNav({ name: 'account' })}
             className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold text-slate-200 hover:text-white hover:bg-slate-800 whitespace-nowrap transition-colors"
           >
             <User className="w-4 h-4" />
             <span>{user ? 'Account' : 'Sign In'}</span>
-          </button>
+          </RouteLink>
 
           <button
             type="button"
@@ -138,14 +139,14 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-slate-800 bg-[#0f172a] px-4 py-3 space-y-1">
           {[...primaryLinks, ...secondaryMobileLinks].map((item) => (
-            <button
+            <RouteLink
               key={item.label}
-              type="button"
-              onClick={() => handleNav(item.route)}
+ route={item.route}
+ onNavigate={() => handleNav(item.route)}
               className="w-full text-left px-3 py-2.5 text-sm font-bold text-slate-200 hover:bg-slate-800 hover:text-white rounded-md min-h-[44px]"
             >
               {item.label}
-            </button>
+            </RouteLink>
           ))}
         </div>
       )}

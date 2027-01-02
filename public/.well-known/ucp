@@ -1,0 +1,55 @@
+{
+  "ucp": "1.0",
+  "protocol_version": "1.0",
+  "spec": "https://ucp.dev/specification/overview/",
+  "schema": "https://ucp.dev/schema/v1.json",
+  "site": "https://www.aimshippingcontainerspro.com",
+  "name": "AIM Shipping Containers Pro",
+  "description": "Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Prices in AUD inc GST with Australia-wide delivery.",
+  "services": [
+    {
+      "id": "product-catalog",
+      "type": "catalog",
+      "url": "https://www.aimshippingcontainerspro.com/api/products",
+      "description": "Product catalogue as JSON"
+    },
+    {
+      "id": "order",
+      "type": "commerce",
+      "url": "https://wa.me/61401667279",
+      "description": "Human-assisted orders via WhatsApp"
+    },
+    {
+      "id": "wholesale",
+      "type": "b2b",
+      "url": "https://www.aimshippingcontainerspro.com/wholesale",
+      "description": "Bulk orders"
+    }
+  ],
+  "capabilities": [
+    "browse",
+    "inquiry",
+    "wholesale",
+    "content"
+  ],
+  "endpoints": {
+    "catalog": "https://www.aimshippingcontainerspro.com/api/products",
+    "contact": "https://www.aimshippingcontainerspro.com/contact",
+    "agent_skills": "https://www.aimshippingcontainerspro.com/.well-known/agent-skills/index.json",
+    "mcp_server_card": "https://www.aimshippingcontainerspro.com/.well-known/mcp/server-card.json",
+    "api_catalog": "https://www.aimshippingcontainerspro.com/.well-known/api-catalog",
+    "llms_txt": "https://www.aimshippingcontainerspro.com/llms.txt"
+  },
+  "currency": "AUD",
+  "payment_methods": [
+    "bank-transfer",
+    "payid"
+  ],
+  "legal": {
+    "age_restriction": "none",
+    "region": "Australia",
+    "ships_to": "Australia",
+    "product_type": "Shipping containers, transportable buildings and equipment",
+    "compliance": "Prices include GST. Australian Consumer Law applies."
+  }
+}

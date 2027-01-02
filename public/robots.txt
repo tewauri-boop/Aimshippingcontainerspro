@@ -1,0 +1,143 @@
+User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+# AI crawlers: welcome to index product and content pages
+User-agent: GPTBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: OAI-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: ChatGPT-User
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: ClaudeBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Claude-Web
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Claude-SearchBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: PerplexityBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Applebot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Amazonbot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Bytespider
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: CCBot
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: Meta-ExternalAgent
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+User-agent: cohere-ai
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+Disallow: /api/contact
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+
+Sitemap: https://www.aimshippingcontainerspro.com/sitemap.xml
+
+# Agent-readable resources
+# llms.txt: https://www.aimshippingcontainerspro.com/llms.txt
+# API Catalog: https://www.aimshippingcontainerspro.com/.well-known/api-catalog
+# Agent Skills: https://www.aimshippingcontainerspro.com/.well-known/agent-skills/index.json
+# MCP Server Card: https://www.aimshippingcontainerspro.com/.well-known/mcp/server-card.json

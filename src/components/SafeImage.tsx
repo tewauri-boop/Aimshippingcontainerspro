@@ -5,9 +5,17 @@ interface SafeImageProps {
   alt: string;
   className?: string;
   fallbackLabel?: string;
+  sizes?: string;
+  priority?: boolean;
 }
 
-export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImageProps) {
+const WIDTHS = [384, 640, 828, 1200, 1920];
+
+/** Local images go through the Next.js optimiser, which serves AVIF or WebP at the right size. */
+const optimised = (src: string, width: number) =>
+  `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75`;
+
+export function SafeImage({ src, alt, className = '', fallbackLabel, sizes = '(max-width: 768px) 100vw, 50vw', priority = false }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (failed) {
@@ -36,7 +44,12 @@ export function SafeImage({ src, alt, className = '', fallbackLabel }: SafeImage
 
   return (
     <img
-      src={src}
+      {...(src.startsWith('/')
+        ? { src: optimised(src, 828), srcSet: WIDTHS.map((w) => `${optimised(src, w)} ${w}w`).join(', '), sizes }
+        : { src })}
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding="async"
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}

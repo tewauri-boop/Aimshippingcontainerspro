@@ -19,105 +19,16 @@ import { StoreCatalogView } from './components/StoreCatalogView';
 import { StoreProvider, useStore } from './components/StoreContext';
 import { StoreProductDetailView } from './components/StoreProductDetailView';
 import { WholesaleView } from './components/WholesaleView';
-import { CONTAINER_PRODUCTS, isCategorySlug } from './data/catalog';
-import { CategoryId, PageRoute, SubcategoryId } from './types';
+import { CONTAINER_PRODUCTS } from './data/catalog';
+import { LandingView } from './components/LandingView';
+import { parseRouteFromPath, serializeRouteToPath } from './lib/routes';
+import { PageRoute } from './types';
 import { buildWhatsAppUrl } from './utils/orders';
 import { applyRouteSeo } from './utils/seo';
 
 declare global {
   interface Window {
     gm_authFailure?: () => void;
-  }
-}
-
-function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
-  const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
-  const hashPath = hash.replace(/^#\/?/, '');
-  const active = cleanPath || hashPath;
-
-  if (!active) return { name: 'home' };
-  const parts = active.split('/').filter(Boolean);
-  const head = parts[0];
-
-  if (head === 'cart') return { name: 'cart' };
-  if (head === 'checkout') return { name: 'checkout' };
-  if (head === 'account') return { name: 'account' };
-  if (head === 'admin') return { name: 'admin' };
-
-  if (isCategorySlug(head)) {
-    return { name: 'shop', categorySlug: head };
-  }
-  if (head === 'shop') {
-    const second = parts[1];
-    if (second && isCategorySlug(second)) {
-      return { name: 'shop', categorySlug: second };
-    }
-    return {
-      name: 'shop',
-      category: second as CategoryId | undefined,
-      subcategory: parts[2] as SubcategoryId | undefined,
-    };
-  }
-  if (head === 'product' && parts[1]) {
-    return { name: 'product', slug: parts[1] };
-  }
-  if (head === 'wholesale') return { name: 'wholesale' };
-  if (head === 'finance') return { name: 'finance' };
-  if (head === 'about') return { name: 'about' };
-  if (head === 'reviews') return { name: 'reviews' };
-  if (head === 'blog') return { name: 'blog', slug: parts[1] };
-  if (head === 'faq') return { name: 'faq' };
-  if (
-    head === 'shipping-and-return-policies' ||
-    head === 'shipping-policy' ||
-    head === 'refund-policy'
-  ) {
-    return { name: 'shipping-returns' };
-  }
-  if (head === 'contact') return { name: 'contact' };
-  return { name: 'home' };
-}
-
-function serializeRouteToPath(route: PageRoute): string {
-  switch (route.name) {
-    case 'home':
-      return '/';
-    case 'cart':
-      return '/cart';
-    case 'checkout':
-      return '/checkout';
-    case 'account':
-      return '/account';
-    case 'admin':
-      return '/admin';
-    case 'shop':
-      if (route.categorySlug) return `/${route.categorySlug}`;
-      if (route.category === 'new-containers') return '/new-shipping-containers';
-      if (route.category === 'container-homes') return '/container-homes';
-      if (route.category === 'container-hire') return '/shipping-container-hire';
-      if (route.category === 'forklift-attachments') return '/forklift-attachments-for-sale';
-      if (route.category === 'transportable-buildings') return '/transportable-buildings-for-sale';
-      if (route.category && route.subcategory) return `/shop/${route.category}/${route.subcategory}`;
-      if (route.category) return `/shop/${route.category}`;
-      return '/shop';
-    case 'product':
-      return `/product/${route.slug}`;
-    case 'wholesale':
-      return '/wholesale';
-    case 'finance':
-      return '/finance';
-    case 'about':
-      return '/about';
-    case 'reviews':
-      return '/reviews';
-    case 'blog':
-      return route.slug ? `/blog/${route.slug}` : '/blog';
-    case 'faq':
-      return '/faq';
-    case 'shipping-returns':
-      return '/shipping-and-return-policies';
-    case 'contact':
-      return '/contact';
   }
 }
 
@@ -164,6 +75,18 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
     };
   }, []);
 
+  // Email links are rendered with %40 to keep the address out of the HTML; restore the @ on use.
+  useEffect(() => {
+    const restoreEmail = (e: Event) => {
+      const link = (e.target as Element | null)?.closest?.('a[href^="mailto:"]');
+      const href = link?.getAttribute('href');
+      if (link && href) link.setAttribute('href', href.replace('%40', '@'));
+    };
+    const events = ['click', 'auxclick', 'contextmenu'] as const;
+    events.forEach((name) => document.addEventListener(name, restoreEmail, true));
+    return () => events.forEach((name) => document.removeEventListener(name, restoreEmail, true));
+  }, []);
+
   useEffect(() => {
     applyRouteSeo(route);
   }, [route]);
@@ -188,12 +111,23 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
             }}
           />
         );
+      case 'landing':
+        return (
+          <LandingView
+            slug={route.slug}
+            onNavigate={(nextRoute, depot) => {
+              setShopDepotInit(depot || 'all');
+              navigate(nextRoute);
+            }}
+          />
+        );
+      case 'search':
       case 'shop':
         return (
           <StoreCatalogView
-            initialCategorySlug={route.categorySlug}
-            initialCategory={route.category}
-            initialSubcategory={route.subcategory}
+            initialCategorySlug={route.name === 'shop' ? route.categorySlug : undefined}
+            initialCategory={route.name === 'shop' ? route.category : undefined}
+            initialSubcategory={route.name === 'shop' ? route.subcategory : undefined}
             initialSearchQuery={shopSearchInit}
             initialDepot={shopDepotInit}
             onSelectCategorySlug={(slug) =>
@@ -307,7 +241,7 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
         onOpenCart={() => setCartOpen(true)}
       />
 
-      <main className="flex-1">
+      <main id="main" tabIndex={-1} className="flex-1">
         <ErrorBoundary>{renderMainContent()}</ErrorBoundary>
       </main>
 

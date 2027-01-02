@@ -26,6 +26,8 @@ import {
 } from '../types/store';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreContext';
+import { RouteLink } from './RouteLink';
+import { CATEGORY_PAGES } from '../config/pages';
 
 interface StoreCatalogViewProps {
   initialCategorySlug?: CategorySlug;
@@ -272,10 +274,10 @@ export function StoreCatalogView({
             }).length;
             const isActive = selectedCategorySlug === cat.slug;
             return (
-              <button
+              <RouteLink
                 key={cat.slug}
-                type="button"
-                onClick={() => handlePickCategorySlug(cat.slug)}
+ route={{ name: 'shop', categorySlug: cat.slug }}
+ onNavigate={() => handlePickCategorySlug(cat.slug)}
                 className={`w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg text-left text-xs font-semibold transition-colors ${
                   isActive
                     ? 'bg-[#ea580c] text-white font-bold'
@@ -284,7 +286,7 @@ export function StoreCatalogView({
               >
                 <span className="truncate">{cat.label}</span>
                 <span className="font-mono text-[11px] opacity-80 shrink-0">{count}</span>
-              </button>
+              </RouteLink>
             );
           })}
         </div>
@@ -415,12 +417,12 @@ export function StoreCatalogView({
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-white">
               {activeSlugMeta
-                ? activeSlugMeta.label
-                : 'Containers, Forklift Attachments & Transportable Buildings'}
+                ? CATEGORY_PAGES[activeSlugMeta.slug].h1
+                : 'Buy Shipping Containers, Site Buildings and Forklift Gear'}
             </h1>
             <p className="text-sm sm:text-base text-slate-300 font-medium leading-relaxed">
               {activeSlugMeta
-                ? activeSlugMeta.introCopy
+                ? CATEGORY_PAGES[activeSlugMeta.slug].intro
                 : 'Browse our complete Australian yard collection — 5ft to 40ft containers, reefers, container pools, homes, hire units, loading ramps, forklift attachments, ute canopies, skip bins, electric forklifts, site offices, toilets, and dongas. All prices in AUD inc. GST.'}
             </p>
           </div>
@@ -459,7 +461,7 @@ export function StoreCatalogView({
               <SlidersHorizontal className="w-4 h-4 text-[#ea580c]" />
               Filters
             </button>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <label htmlFor="sort-select" className="text-xs font-bold uppercase text-slate-500 whitespace-nowrap">
                 Sort:
               </label>
@@ -467,7 +469,7 @@ export function StoreCatalogView({
                 id="sort-select"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-[#0f172a] focus:border-[#ea580c] focus:outline-none"
+                className="min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-[#0f172a] focus:border-[#ea580c] focus:outline-none"
               >
                 <option value="featured">Featured Stock</option>
                 <option value="price-asc">Price: Low to High</option>
@@ -532,9 +534,9 @@ export function StoreCatalogView({
                       key={product.id}
                       className="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-md hover:border-[#334155]/40 transition-all flex flex-col group"
                     >
-                      <button
-                        type="button"
-                        onClick={() => onSelectProduct(product.slug)}
+                      <RouteLink
+ route={{ name: 'product', slug: product.slug }}
+ onNavigate={() => onSelectProduct(product.slug)}
                         className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden text-left"
                       >
                         <SafeImage
@@ -574,7 +576,7 @@ export function StoreCatalogView({
                                 : 'In Stock'}
                           </span>
                         </div>
-                      </button>
+                      </RouteLink>
 
                       <div className="p-5 flex-1 flex flex-col gap-3">
                         <div className="flex items-center justify-between gap-2 text-[11px] font-bold text-[#334155]">
@@ -587,15 +589,15 @@ export function StoreCatalogView({
                           </span>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => onSelectProduct(product.slug)}
+                        <RouteLink
+ route={{ name: 'product', slug: product.slug }}
+ onNavigate={() => onSelectProduct(product.slug)}
                           className="text-left"
                         >
                           <h2 className="text-base font-extrabold text-[#0f172a] group-hover:text-[#ea580c] transition-colors leading-snug line-clamp-2">
                             {product.title}
                           </h2>
-                        </button>
+                        </RouteLink>
 
                         <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                           {curated ? curated.shortDescription : product.description}
@@ -627,13 +629,13 @@ export function StoreCatalogView({
                           </div>
 
                           <div className="flex gap-2 shrink-0">
-                            <button
-                              type="button"
-                              onClick={() => onSelectProduct(product.slug)}
+                            <RouteLink
+ route={{ name: 'product', slug: product.slug }}
+ onNavigate={() => onSelectProduct(product.slug)}
                               className="px-3 py-2 rounded-lg border border-slate-300 text-xs font-bold text-[#0f172a] hover:bg-slate-100 transition-colors"
                             >
                               Specs
-                            </button>
+                            </RouteLink>
                             <button
                               type="button"
                               disabled={outOfStock}
