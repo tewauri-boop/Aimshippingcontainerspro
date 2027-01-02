@@ -10,7 +10,7 @@ import {
   saveCustomerProfile,
 } from '../lib/storeDb';
 import { StoreInquiry, StoreOrder } from '../types/store';
-import { useFirebaseAuth } from './FirebaseProvider';
+import { AuthErrorMessage, useFirebaseAuth } from './FirebaseProvider';
 
 interface AccountViewProps {
   onGoToAdmin: () => void;
@@ -94,6 +94,7 @@ export function AccountView({ onGoToAdmin, onGoToShop }: AccountViewProps) {
           >
             Sign In with Google
           </button>
+          <AuthErrorMessage />
         </div>
       </div>
     );

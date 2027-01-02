@@ -16,7 +16,9 @@ import {
   X,
 } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
-import { BUSINESS_INFO } from '../data/catalog';
+import {
+  BUSINESS_INFO,
+} from '../data/catalog';
 import { getCuratedProductMeta, getProductFullGallery } from '../lib/catalogBridge';
 import {
   createInquiry,
@@ -25,8 +27,13 @@ import {
   getEffectivePrice,
 } from '../lib/storeDb';
 import { StoreProduct } from '../types/store';
-import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
-import { useFirebaseAuth } from './FirebaseProvider';
+import {
+  buildMailtoUrl,
+  buildWhatsAppUrl,
+  submitEnquiry,
+  withTimeout,
+} from '../utils/orders';
+import { AuthErrorMessage, useFirebaseAuth } from './FirebaseProvider';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreContext';
 import { EmailText } from './EmailText';
@@ -132,16 +139,32 @@ export function StoreProductDetailView({
     setQuoteOpen(true);
   };
 
+  const saveQuote = async (ownerId: string, titleWithVariant: string): Promise<boolean> => {
+    try {
+      await withTimeout(
+        createInquiry({
+          ownerId,
+          product_sku: product.sku,
+          product_title: titleWithVariant,
+          customer_name: quoteName,
+          customer_email: quoteEmail,
+          customer_phone: quotePhone,
+          company_name: quoteCompany,
+          quantity: quoteQty,
+          delivery_postcode: quotePostcode,
+          modification_notes: quoteNotes,
+        })
+      );
+      return true;
+    } catch (err) {
+      console.error('Quote could not be saved to the account:', err);
+      return false;
+    }
+  };
+
   const handleSubmitQuote = async (e: FormEvent) => {
     e.preventDefault();
     setQuoteError(null);
-
-    if (!user) {
-      setQuoteError(
-        'Please sign in with Google below so we can securely save and track your quote inquiry.'
-      );
-      return;
-    }
 
     setQuoteBusy(true);
     try {
@@ -149,18 +172,29 @@ export function StoreProductDetailView({
         hasMultipleVariants && selectedVariant
           ? `${product.title} (${selectedVariant.label})`
           : product.title;
-      await createInquiry({
-        ownerId: user.uid,
-        product_sku: product.sku,
-        product_title: titleWithVariant,
-        customer_name: quoteName,
-        customer_email: quoteEmail,
-        customer_phone: quotePhone,
-        company_name: quoteCompany,
-        quantity: quoteQty,
-        delivery_postcode: quotePostcode,
-        modification_notes: quoteNotes,
-      });
+      // Email the sales inbox, and also save to the account when signed in.
+      const [emailed, saved] = await Promise.all([
+        submitEnquiry({
+          subject: `Quote request: ${titleWithVariant}`,
+          name: quoteName,
+          email: quoteEmail,
+          phone: quotePhone,
+          message: [
+            `Product: ${titleWithVariant} (${product.sku})`,
+            `Quantity: ${quoteQty}`,
+            `Company: ${quoteCompany || 'Not given'}`,
+            `Delivery postcode: ${quotePostcode}`,
+            `Notes: ${quoteNotes || 'None'}`,
+          ].join('\n'),
+        }),
+        user ? saveQuote(user.uid, titleWithVariant) : Promise.resolve(false),
+      ]);
+      if (!emailed && !saved) {
+        setQuoteError(
+          `We could not send your quote request. Please message us on WhatsApp at ${BUSINESS_INFO.whatsappDisplay}.`
+        );
+        return;
+      }
       setQuoteSubmitted(true);
     } catch (err) {
       setQuoteError(err instanceof Error ? err.message : 'Unable to save quote inquiry.');
@@ -590,7 +624,7 @@ export function StoreProductDetailView({
                 {!user && (
                   <div className="rounded-lg bg-slate-50 border border-slate-200 p-3.5 flex items-center justify-between gap-3">
                     <p className="text-xs font-semibold text-[#334155]">
-                      Sign in with Google to track this quote in your account.
+                      Optional: sign in with Google to track this quote in your account.
                     </p>
                     <button
                       type="button"
@@ -601,6 +635,8 @@ export function StoreProductDetailView({
                     </button>
                   </div>
                 )}
+
+                <AuthErrorMessage />
 
                 {quoteError && (
                   <p className="text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-2">

@@ -144,7 +144,7 @@ export async function computeTrackingKey(orderNumber: string, email: string): Pr
 
 export function generateStoreOrderNumber(): string {
   const rand = Math.floor(10000 + Math.random() * 89999);
-  return `AIM-2026-${rand}`;
+  return `AIM-${new Date().getFullYear()}-${rand}`;
 }
 
 export async function fetchProducts(includeArchived = false): Promise<StoreProduct[]> {
@@ -360,6 +360,7 @@ export async function syncCuratedYardCatalog(
 }
 
 export async function createCustomerOrder(params: {
+  order_number?: string;
   ownerId: string;
   customer_name: string;
   customer_email: string;
@@ -375,7 +376,7 @@ export async function createCustomerOrder(params: {
   total_amount: number;
   payment_method: StorePaymentMethod;
 }): Promise<{ orderId: string; orderNumber: string; trackingKey: string }> {
-  const orderNumber = generateStoreOrderNumber();
+  const orderNumber = params.order_number || generateStoreOrderNumber();
   const trackingKey = await computeTrackingKey(orderNumber, params.customer_email);
   const paymentStatus: PaymentStatus = 'Awaiting Wire';
 

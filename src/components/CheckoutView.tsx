@@ -20,10 +20,11 @@ import {
   estimateDeliveryByPostcode,
   fetchCustomerProfile,
   formatCurrencyAud,
+  generateStoreOrderNumber,
 } from '../lib/storeDb';
 import { DeliveryMethod, StorePaymentMethod } from '../types/store';
-import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
-import { useFirebaseAuth } from './FirebaseProvider';
+import { buildMailtoUrl, buildWhatsAppUrl, submitEnquiry, withTimeout } from '../utils/orders';
+import { AuthErrorMessage, useFirebaseAuth } from './FirebaseProvider';
 import { useStore } from './StoreContext';
 import { EmailText } from './EmailText';
 
@@ -33,6 +34,10 @@ interface CheckoutViewProps {
 
 interface ConfirmedSummary {
   orderNumber: string;
+  /** The full order as plain text, for the email and WhatsApp links. */
+  orderText: string;
+  /** True when the website emailed the order to the sales inbox. */
+  emailed: boolean;
   customerName: string;
   customerEmail: string;
   deliveryAddress: string;
@@ -63,6 +68,8 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /** Set when the order could not be sent, so the customer can email it themselves. */
+  const [failedOrder, setFailedOrder] = useState<{ orderNumber: string; text: string } | null>(null);
   const [confirmed, setConfirmed] = useState<ConfirmedSummary | null>(null);
 
   useEffect(() => {
@@ -95,23 +102,11 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
   const totalAmount = cartSubtotal + deliveryFee;
   const tax = totalAmount - totalAmount / 1.1;
 
-  const handlePlaceOrder = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
-    if (!user) {
-      setError('Please sign in with Google before completing your order so it is saved securely to your account.');
-      return;
-    }
-    if (cart.length === 0) {
-      setError('Your cart is empty.');
-      return;
-    }
-
-    setSubmitting(true);
+  const saveOrder = async (ownerId: string, orderNumber: string): Promise<boolean> => {
     try {
-      const result = await createCustomerOrder({
-        ownerId: user.uid,
+      await withTimeout(createCustomerOrder({
+        order_number: orderNumber,
+        ownerId,
         customer_name: customerName,
         customer_email: customerEmail,
         customer_phone: customerPhone,
@@ -135,10 +130,82 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
         tax,
         total_amount: totalAmount,
         payment_method: paymentMethod,
-      });
+      }));
+      return true;
+    } catch (err) {
+      console.error('Order could not be saved to the account:', err);
+      return false;
+    }
+  };
+
+  const handlePlaceOrder = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+
+    setFailedOrder(null);
+
+    if (!customerName.trim() || !customerPhone.trim() || !/^\S+@\S+\.\S+$/.test(customerEmail.trim())) {
+      setStep(1);
+      setError('Please enter your name, phone number and a valid email address.');
+      return;
+    }
+    if (deliveryMethod !== 'Depot Pickup' && (!deliveryAddress.trim() || !deliveryPostcode.trim())) {
+      setStep(2);
+      setError('Please enter your delivery address and postcode.');
+      return;
+    }
+    if (cart.length === 0) {
+      setError('Your cart is empty.');
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const orderNumber = generateStoreOrderNumber();
+      const orderText = [
+        `Order: ${orderNumber}`,
+        `Name: ${customerName.trim()}`,
+        `Email: ${customerEmail.trim()}`,
+        `Phone: ${customerPhone.trim()}`,
+        '',
+        'Items:',
+        ...cart.map(
+          (i) => `- ${i.quantity} x ${i.title} (${i.sku}), ${i.depot_location}: ${formatCurrencyAud(i.unit_price * i.quantity)}`
+        ),
+        '',
+        `Subtotal: ${formatCurrencyAud(cartSubtotal)}`,
+        `Delivery estimate (${deliveryMethod}): ${formatCurrencyAud(deliveryFee)}`,
+        `Total: ${formatCurrencyAud(totalAmount)} AUD inc GST`,
+        '',
+        `Deliver to: ${deliveryAddress.trim()} ${deliveryPostcode.trim()}`,
+        siteAccessNotes.trim() ? `Site access: ${siteAccessNotes.trim()}` : '',
+        `Payment: ${paymentPreference === 'email' ? 'Email me the payment details' : 'Send a GST tax invoice'}`,
+      ]
+        .filter((l, idx, all) => l !== '' || all[idx - 1] !== '')
+        .join('\n');
+
+      // Email the sales inbox, and also save to the customer's account when signed in.
+      // The order counts as placed when at least one of the two worked.
+      const [emailed, saved] = await Promise.all([
+        submitEnquiry({
+          subject: `New order ${orderNumber}`,
+          name: customerName.trim(),
+          email: customerEmail.trim(),
+          phone: customerPhone.trim(),
+          message: orderText,
+        }),
+        user ? saveOrder(user.uid, orderNumber) : Promise.resolve(false),
+      ]);
+
+      if (!emailed && !saved) {
+        setFailedOrder({ orderNumber, text: orderText });
+        return;
+      }
 
       setConfirmed({
-        orderNumber: result.orderNumber,
+        orderNumber,
+        orderText,
+        emailed,
         customerName,
         customerEmail,
         deliveryAddress,
@@ -169,8 +236,8 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
       `Hello AIM Shipping Containers Pro, I just placed order ${confirmed.orderNumber} totaling ${formatCurrencyAud(confirmed.totalAmount)} AUD inc. GST (${confirmed.paymentMethod}).`
     );
     const mailUrl = buildMailtoUrl(
-      `Order Confirmation: ${confirmed.orderNumber}`,
-      `Order Number: ${confirmed.orderNumber}\nCustomer: ${confirmed.customerName}\nTotal: ${formatCurrencyAud(confirmed.totalAmount)} AUD inc. GST\nDelivery: ${confirmed.deliveryMethod} to ${confirmed.deliveryAddress} ${confirmed.deliveryPostcode}`
+      `New order ${confirmed.orderNumber}`,
+      `Hello AIM Shipping Containers Pro, please confirm my order.\n\n${confirmed.orderText}`
     );
 
     return (
@@ -179,7 +246,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
           <div className="text-center space-y-3 border-b border-slate-200 pb-6">
             <CheckCircle2 className="w-14 h-14 text-emerald-600 mx-auto" />
             <p className="text-xs font-extrabold uppercase tracking-widest text-[#ea580c]">
-              Order Confirmed &amp; Saved
+              Order Received
             </p>
             <h1 className="text-3xl font-black text-[#0f172a]">
               Thank you, {confirmed.customerName}
@@ -189,6 +256,11 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
               <span className="font-mono font-black text-[#0f172a] bg-slate-100 px-2.5 py-1 rounded">
                 {confirmed.orderNumber}
               </span>
+            </p>
+            <p className="text-sm text-[#334155]">
+              {confirmed.emailed
+                ? 'Your order has been emailed to our sales team. They will contact you to confirm stock, delivery and payment.'
+                : 'Your order is saved to your account, but our email did not go through. Please use the button below to email it to us.'}
             </p>
           </div>
 
@@ -271,7 +343,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] text-white text-sm font-bold"
             >
               <Mail className="w-4 h-4" />
-              Request Payment via Email
+              {confirmed.emailed ? 'Email Us About This Order' : 'Email This Order to Us'}
             </a>
             <a
               href={waUrl}
@@ -346,10 +418,10 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                 <div className="space-y-1">
                   <p className="text-sm font-extrabold flex items-center gap-2">
                     <Lock className="w-4 h-4 text-[#ea580c]" />
-                    Sign in to save your order securely
+                    Have an account? Sign in (optional)
                   </p>
                   <p className="text-xs text-slate-300">
-                    Orders are stored securely under your verified Google account.
+                    Sign in with Google to keep this order in your account. You can also order without signing in.
                   </p>
                 </div>
                 <button
@@ -359,6 +431,37 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                 >
                   Sign In with Google
                 </button>
+              </div>
+            )}
+
+            <AuthErrorMessage />
+
+            {failedOrder && (
+              <div role="alert" className="rounded-lg bg-red-50 border border-red-200 text-red-800 px-4 py-4 text-sm space-y-3">
+                <p className="font-semibold">
+                  We could not send your order from the website. Please email or WhatsApp it to us instead. Your details are already filled in.
+                </p>
+                <div className="flex flex-wrap gap-3">
+                  <a
+                    href={buildMailtoUrl(
+                      `New order ${failedOrder.orderNumber}`,
+                      `Hello AIM Shipping Containers Pro, please confirm my order.\n\n${failedOrder.text}`
+                    )}
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#c2410c] text-white font-bold"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    Email This Order
+                  </a>
+                  <a
+                    href={buildWhatsAppUrl(failedOrder.text)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-300 bg-white text-[#0f172a] font-bold"
+                  >
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    WhatsApp This Order
+                  </a>
+                </div>
               </div>
             )}
 
@@ -515,7 +618,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                   <button
                     type="button"
                     onClick={() => setStep(3)}
-                    disabled={!deliveryAddress || !deliveryPostcode}
+                    disabled={deliveryMethod !== 'Depot Pickup' && (!deliveryAddress || !deliveryPostcode)}
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-[#0f172a] hover:bg-[#1e293b] disabled:bg-slate-300 text-white text-sm font-bold"
                   >
                     Continue to Payment
@@ -566,7 +669,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                 <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 text-xs text-[#334155] flex items-start gap-2.5">
                   <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
                   <p>
-                    <strong>Secure offline settlement:</strong> No direct online payment or card charge is processed on this website. Your order is saved securely under your verified account, and payment details are sent strictly via email or official GST invoice from{' '}
+                    <strong>Secure offline settlement:</strong> No direct online payment or card charge is processed on this website. Your order is emailed to our sales team, and payment details are sent strictly via email or official GST invoice from{' '}
                     <span className="font-bold text-[#0f172a]"><EmailText /></span>.
                   </p>
                 </div>
@@ -582,7 +685,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                   </button>
                   <button
                     type="submit"
-                    disabled={submitting || !user}
+                    disabled={submitting}
                     className="inline-flex items-center gap-2 px-7 py-3.5 rounded-lg bg-[#ea580c] hover:bg-[#c2410c] disabled:bg-slate-300 text-white text-sm font-extrabold shadow-sm"
                   >
                     {submitting ? 'Placing Order…' : `Place Order (${formatCurrencyAud(totalAmount)})`}

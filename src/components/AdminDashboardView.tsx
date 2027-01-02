@@ -57,7 +57,7 @@ import {
   StoreProductInput,
 } from '../types/store';
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
-import { useFirebaseAuth } from './FirebaseProvider';
+import { AuthErrorMessage, useFirebaseAuth } from './FirebaseProvider';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreContext';
 
@@ -392,6 +392,7 @@ export function AdminDashboardView() {
           >
             Sign In with Google
           </button>
+          <AuthErrorMessage />
         </div>
       </div>
     );

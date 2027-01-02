@@ -171,3 +171,11 @@ export async function submitEnquiry(payload: FormSubmitPayload): Promise<boolean
     return false;
   }
 }
+
+/** Firestore writes wait forever when offline, so give up after a while instead of freezing the form. */
+export function withTimeout<T>(work: Promise<T>, ms = 15_000): Promise<T> {
+  return Promise.race([
+    work,
+    new Promise<never>((_, reject) => setTimeout(() => reject(new Error('Timed out')), ms)),
+  ]);
+}

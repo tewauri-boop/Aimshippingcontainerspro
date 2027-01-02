@@ -7,6 +7,18 @@ import { auth, db, googleProvider } from '../lib/firebase';
 
 const BOOTSTRAP_ADMIN_EMAIL = 'tewauri@gmail.com';
 
+/** Turns Firebase error codes into something a customer can act on. */
+function signInMessage(code: string): string {
+  switch (code) {
+    case 'auth/popup-blocked':
+      return 'Your browser blocked the sign-in window. Allow pop-ups for this site and try again.';
+    case 'auth/network-request-failed':
+      return 'We could not reach Google. Check your internet connection and try again.';
+    default:
+      return 'Google sign-in is not available right now. You can still order, request a quote or message us on WhatsApp without signing in.';
+  }
+}
+
 interface FirebaseContextValue {
   user: User | null;
   authReady: boolean;
@@ -70,9 +82,10 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       const cred = await signInWithPopup(auth, googleProvider);
       return cred.user;
     } catch (error) {
-      const msg = error instanceof Error ? error.message : 'Unable to sign in with Google.';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError(msg);
+      const code = (error as { code?: string })?.code || '';
+      if (code !== 'auth/popup-closed-by-user' && code !== 'auth/cancelled-popup-request') {
+        console.error('Google sign-in failed:', code || error);
+        setAuthError(signInMessage(code));
       }
       return null;
     }
@@ -90,6 +103,16 @@ export function FirebaseProvider({ children }: { children: ReactNode }) {
       {children}
     </FirebaseContext.Provider>
   );
+}
+
+/** Shows why Google sign-in failed. Place it next to a sign-in button. */
+export function AuthErrorMessage() {
+  const { authError } = useFirebaseAuth();
+  return authError ? (
+    <p role="alert" className="text-sm font-bold text-red-800 bg-red-50 border border-red-200 rounded-lg px-4 py-3">
+      {authError}
+    </p>
+  ) : null;
 }
 
 export function useFirebaseAuth() {
