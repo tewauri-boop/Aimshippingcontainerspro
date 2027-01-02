@@ -13,16 +13,19 @@ import {
   ShieldCheck,
   Truck,
 } from 'lucide-react';
-import { FormEvent, useEffect, useState } from 'react';
+import { FormEvent, useEffect, useRef, useState } from 'react';
 import { BUSINESS_INFO } from '../data/catalog';
 import {
   createCustomerOrder,
+  deliverySizeFor,
   estimateDeliveryByPostcode,
   fetchCustomerProfile,
   formatCurrencyAud,
   generateStoreOrderNumber,
+  gstIn,
 } from '../lib/storeDb';
 import { DeliveryMethod, StorePaymentMethod } from '../types/store';
+import { trackBeginCheckout, trackPurchase } from '../lib/ads';
 import { buildMailtoUrl, buildWhatsAppUrl, submitEnquiry, withTimeout } from '../utils/orders';
 import { AuthErrorMessage, useFirebaseAuth } from './FirebaseProvider';
 import { useStore } from './StoreContext';
@@ -88,9 +91,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
       .catch(() => {});
   }, [user]);
 
-  const largestSize = cart.some((i) => i.size.includes('40') || i.size === '45ft')
-    ? '40ft'
-    : '20ft';
+  const largestSize = deliverySizeFor(cart.map((i) => i.size));
   const est = estimateDeliveryByPostcode(deliveryPostcode, largestSize);
   const unitCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const deliveryFee =
@@ -100,7 +101,14 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
         Math.max(1, unitCount);
 
   const totalAmount = cartSubtotal + deliveryFee;
-  const tax = totalAmount - totalAmount / 1.1;
+  const tax = gstIn(totalAmount);
+
+  const beganCheckout = useRef(false);
+  useEffect(() => {
+    if (beganCheckout.current || cart.length === 0) return;
+    beganCheckout.current = true;
+    trackBeginCheckout(cart);
+  }, [cart]);
 
   const saveOrder = async (ownerId: string, orderNumber: string): Promise<boolean> => {
     try {
@@ -223,6 +231,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
           unit_price: i.unit_price,
         })),
       });
+      trackPurchase({ orderNumber, lines: cart, shipping: deliveryFee, tax });
       clearCart();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Order could not be placed. Please try again.');
@@ -323,7 +332,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                 <span className="font-mono">{formatCurrencyAud(confirmed.tax)}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-slate-300 text-lg font-black text-[#0f172a]">
-                <span>Total (AUD)</span>
+                <span>Total (AUD inc GST)</span>
                 <span className="font-mono">{formatCurrencyAud(confirmed.totalAmount)}</span>
               </div>
             </div>
@@ -631,6 +640,13 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
             {step === 3 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-black text-[#0f172a]">3. Payment &amp; Invoice Details</h2>
+                <p className="text-sm text-[#334155]">
+                  We accept <strong>{BUSINESS_INFO.paymentMethods.join(' and ')}</strong>, paid against your GST tax
+                  invoice. Read our{' '}
+                  <a href="/shipping" target="_blank" className="font-bold underline">shipping policy</a> and{' '}
+                  <a href="/refund" target="_blank" className="font-bold underline">returns and refund policy</a>. Our{' '}
+                  <a href="/privacy" target="_blank" className="font-bold underline">privacy policy</a> explains how we use your details.
+                </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <button
@@ -726,7 +742,7 @@ export function CheckoutView({ onGoToShop }: CheckoutViewProps) {
                 <span className="font-mono">{formatCurrencyAud(tax)}</span>
               </div>
               <div className="flex justify-between pt-2 border-t border-slate-300 text-lg font-black text-[#0f172a]">
-                <span>Total</span>
+                <span>Total (AUD inc GST)</span>
                 <span className="font-mono">{formatCurrencyAud(totalAmount)}</span>
               </div>
             </div>

@@ -38,7 +38,7 @@ const money = (n: number) =>
 export const pricedVariants = (p: ContainerProduct): ProductVariant[] =>
   p.variants.filter((v) => !v.isQuoteOnly && v.priceAud > 0);
 
-const isHire = (p: ContainerProduct) => p.categoryId === 'container-hire';
+export const isHire = (p: ContainerProduct) => p.categoryId === 'container-hire';
 
 export function priceRange(p: ContainerProduct): { low: number; high: number } {
   const prices = pricedVariants(p).map((v) => v.priceAud);
@@ -92,8 +92,8 @@ const ORG_REF: Json = {
   url: `${SITE.url}/`,
 };
 
-export function organizationNode(): Json {
-  const sale = CONTAINER_PRODUCTS.filter((p) => !isHire(p) && !p.isQuoteOnly);
+export function organizationNode(catalog: ContainerProduct[] = CONTAINER_PRODUCTS): Json {
+  const sale = catalog.filter((p) => !isHire(p) && !p.isQuoteOnly);
   const lows = sale.map((p) => priceRange(p).low);
   const highs = sale.map((p) => priceRange(p).high);
   return {
@@ -143,19 +143,27 @@ export function organizationNode(): Json {
   };
 }
 
+/** Link that opens the product page with this option selected. Single-option products use the plain page URL. */
+export function variantPath(p: ContainerProduct, v: ProductVariant): string {
+  const base = `/product/${p.slug}`;
+  return pricedVariants(p).length > 1 ? `${base}?variant=${v.id}` : base;
+}
+
+export const isRefurbished = (p: ContainerProduct) => /refurb/i.test(p.name);
+
 function itemCondition(p: ContainerProduct): string | undefined {
   if (isHire(p)) return undefined;
-  return /refurb/i.test(p.name)
+  return isRefurbished(p)
     ? 'https://schema.org/RefurbishedCondition'
     : 'https://schema.org/NewCondition';
 }
 
-function offer(p: ContainerProduct, v: ProductVariant, url: string): Json {
+function offer(p: ContainerProduct, v: ProductVariant): Json {
   const condition = itemCondition(p);
   return {
     '@type': 'Offer',
     name: v.label,
-    url,
+    url: abs(variantPath(p, v)),
     priceCurrency: SITE.currency,
     price: v.priceAud,
     priceSpecification: {
@@ -181,9 +189,12 @@ function offer(p: ContainerProduct, v: ProductVariant, url: string): Json {
   };
 }
 
-function productNode(p: ContainerProduct, path: string): Json {
+/** With a variant, only that option's offer is listed, so the schema price equals the price on screen. */
+function productNode(p: ContainerProduct, path: string, variantId?: string): Json {
   const url = abs(path);
-  const offers = pricedVariants(p).map((v) => offer(p, v, url));
+  const priced = pricedVariants(p);
+  const chosen = priced.filter((v) => v.id === variantId);
+  const offers = (chosen.length ? chosen : priced).map((v) => offer(p, v));
   const { low, high } = priceRange(p);
   const specs = p.specOverrides?.length
     ? p.specOverrides.map((s) => [s.label, s.value])
@@ -235,7 +246,7 @@ const itemList = (products: ContainerProduct[]): Json => ({
 });
 
 /** One SEO model per route, shared by server metadata, browser navigation, sitemaps and the crosscheck. */
-export function getSeoModel(route: PageRoute): SeoModel {
+export function getSeoModel(route: PageRoute, catalog: ContainerProduct[] = CONTAINER_PRODUCTS): SeoModel {
   let path = serializeRouteToPath(route);
   let title = PAGE_META.home.title;
   let description = PAGE_META.home.description;
@@ -267,7 +278,7 @@ export function getSeoModel(route: PageRoute): SeoModel {
   switch (route.name) {
     case 'home':
       nodes = [
-        organizationNode(),
+        organizationNode(catalog),
         {
           '@type': 'WebSite',
           '@id': WEBSITE_ID,
@@ -316,7 +327,7 @@ export function getSeoModel(route: PageRoute): SeoModel {
       break;
     }
     case 'product': {
-      const product = CONTAINER_PRODUCTS.find((p) => p.slug === route.slug);
+      const product = catalog.find((p) => p.slug === route.slug);
       if (!product) {
         // Products that exist only in Firestore cannot be verified on the server.
         title = 'Product Details | AIM Shipping Containers Pro';
@@ -331,7 +342,7 @@ export function getSeoModel(route: PageRoute): SeoModel {
       const parent = getCategoryMetaBySlug(product.categorySlugs[0]);
       nodes = [
         ORG_REF,
-        productNode(product, path),
+        productNode(product, path, route.variant),
         breadcrumb([
           ['Home', '/'],
           parent ? [parent.label, parent.path] : ['Shop', '/shop'],
@@ -391,7 +402,7 @@ export function getSeoModel(route: PageRoute): SeoModel {
     case 'about':
       useMeta('about');
       nodes = [
-        organizationNode(),
+        organizationNode(catalog),
         webPage('AboutPage', { mainEntity: { '@id': ORG_ID } }),
         breadcrumb([['Home', '/'], ['About', path]]),
       ];
@@ -437,7 +448,9 @@ export function getIndexableRoutes(): Record<'pages' | 'categories' | 'products'
       { name: 'about' },
       { name: 'reviews' },
       { name: 'faq' },
-      { name: 'shipping-returns' },
+      { name: 'shipping' },
+      { name: 'refund' },
+      { name: 'privacy' },
       { name: 'contact' },
       ...LANDING_PAGES.map((p) => ({ name: 'landing' as const, slug: p.slug })),
     ],

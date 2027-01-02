@@ -30,9 +30,9 @@ export function productSummary(p: ContainerProduct) {
   };
 }
 
-export function findProducts(opts: { q?: string; category?: string; maxPrice?: number; limit?: number }) {
+export function findProducts(opts: { q?: string; category?: string; maxPrice?: number; limit?: number }, catalog: ContainerProduct[] = CONTAINER_PRODUCTS) {
   const words = (opts.q || '').toLowerCase().split(/\s+/).filter(Boolean);
-  return CONTAINER_PRODUCTS.filter((p) => {
+  return catalog.filter((p) => {
     if (opts.category && !(p.categorySlugs as string[]).includes(opts.category)) return false;
     if (opts.maxPrice !== undefined && priceRange(p).low > opts.maxPrice) return false;
     const hay = `${p.name} ${p.sku} ${p.categoryLabel} ${p.shortDescription}`.toLowerCase();
@@ -42,8 +42,8 @@ export function findProducts(opts: { q?: string; category?: string; maxPrice?: n
     .map(productSummary);
 }
 
-export function getProduct(slug: string) {
-  const p = CONTAINER_PRODUCTS.find((x) => x.slug === slug);
+export function getProduct(slug: string, catalog: ContainerProduct[] = CONTAINER_PRODUCTS) {
+  const p = catalog.find((x) => x.slug === slug);
   if (!p) return null;
   return {
     ...productSummary(p),
@@ -67,11 +67,11 @@ export const listCategories = () =>
     url: `${SITE.url}/${c.slug}`,
   }));
 
-export function searchAll(q: string) {
+export function searchAll(q: string, catalog: ContainerProduct[] = CONTAINER_PRODUCTS) {
   const needle = q.trim().toLowerCase();
   return {
     query: q,
-    products: findProducts({ q, limit: 20 }),
+    products: findProducts({ q, limit: 20 }, catalog),
     guides: needle
       ? BLOG_ARTICLES.filter((a) => `${a.title} ${a.excerpt}`.toLowerCase().includes(needle)).map((a) => ({
           title: a.title,
@@ -133,17 +133,17 @@ export const MCP_TOOLS = [
   },
 ];
 
-export function callTool(name: string, args: Record<string, unknown>): unknown {
+export function callTool(name: string, args: Record<string, unknown>, catalog: ContainerProduct[] = CONTAINER_PRODUCTS): unknown {
   switch (name) {
     case 'search_products':
       return findProducts({
         q: typeof args.query === 'string' ? args.query : undefined,
         category: typeof args.category === 'string' ? args.category : undefined,
         maxPrice: typeof args.max_price === 'number' ? args.max_price : undefined,
-      });
+      }, catalog);
     case 'get_product': {
       if (typeof args.slug !== 'string') throw new Error('slug is required');
-      const product = getProduct(args.slug);
+      const product = getProduct(args.slug, catalog);
       if (!product) throw new Error('Unknown product slug');
       return product;
     }
@@ -157,7 +157,9 @@ export function callTool(name: string, args: Record<string, unknown>): unknown {
         delivery: 'Australia-wide by tilt-tray, side-loader or crane truck. Quoted by postcode.',
         depots: BUSINESS_INFO.depots,
         returns: '7-day return window; see the policy page for conditions',
-        policy_url: `${SITE.url}/shipping-and-return-policies`,
+        policy_url: `${SITE.url}/refund`,
+        shipping_policy_url: `${SITE.url}/shipping`,
+        privacy_policy_url: `${SITE.url}/privacy`,
         contact_url: `${SITE.url}/contact`,
       };
     case 'create_order_draft': {
@@ -165,7 +167,7 @@ export function callTool(name: string, args: Record<string, unknown>): unknown {
       if (!items.length) throw new Error('items must contain at least one product');
       const lines = items.map((raw) => {
         const item = (raw || {}) as { slug?: unknown; quantity?: unknown };
-        const p = CONTAINER_PRODUCTS.find((x) => x.slug === item.slug);
+        const p = catalog.find((x) => x.slug === item.slug);
         if (!p) throw new Error('Unknown product slug');
         const quantity = Math.min(Math.max(Math.trunc(Number(item.quantity)) || 1, 1), 100);
         return { name: p.name, quantity, unit_price: priceRange(p).low, price_text: priceText(p) };

@@ -25,6 +25,8 @@ import {
   SHOP_TAXONOMY,
 } from '../data/catalog';
 import { CategorySlug, ContainerProduct, DepotLocation, PageRoute } from '../types';
+import { deliveryZones } from '../lib/delivery';
+import { formatCurrencyAud } from '../lib/storeDb';
 import { buildMailtoUrl, buildWhatsAppUrl, submitEnquiry } from '../utils/orders';
 import { LocationMapSection } from './LocationMapSection';
 import { ProductCard } from './ProductCard';
@@ -698,6 +700,12 @@ export function ContactView({
                 </a>
               </p>
               <p>
+                <span className="text-slate-500">Phone:</span>{' '}
+                <a href={`tel:+${BUSINESS_INFO.whatsappDigits}`} className="font-semibold text-[#0B0F17] underline">
+                  {BUSINESS_INFO.whatsappDisplay}
+                </a>
+              </p>
+              <p>
                 <span className="text-slate-500">Address:</span> {BUSINESS_INFO.streetAddress}
               </p>
               <p className="text-slate-500 pt-1 leading-relaxed">
@@ -857,11 +865,99 @@ export function ContactView({
   );
 }
 
-export function ShippingReturnPolicyView({
+function PolicyContactBox({
   onNavigate,
+  other,
+  otherLabel,
 }: {
   onNavigate: (route: PageRoute) => void;
+  other: PageRoute;
+  otherLabel: string;
 }) {
+  return (
+      <article className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 space-y-5">
+        <div className="space-y-1.5">
+          <h2 className="font-display font-bold text-xl sm:text-2xl">
+            Questions About Shipping, Returns or Warranty?
+          </h2>
+          <p className="text-sm text-slate-300">
+            Reach our Australian support and dispatch desk directly for quotes, RAN requests, or
+            delivery scheduling.
+          </p>
+        </div>
+        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
+          <div>
+            <dt className="text-xs text-slate-400">Email</dt>
+            <dd className="mt-0.5">
+              <a
+                href={buildMailtoUrl('')}
+                className="font-bold text-white hover:text-[#ea580c] break-all"
+              >
+                <EmailText />
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-slate-400">Phone / WhatsApp</dt>
+            <dd className="mt-0.5">
+              <a
+                href={buildWhatsAppUrl(
+                  'Hello AIM Shipping Containers Pro, I have a question regarding shipping or returns.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono font-bold text-white hover:text-[#ea580c]"
+              >
+                {BUSINESS_INFO.whatsappDisplay}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt className="text-xs text-slate-400">Head Office</dt>
+            <dd className="mt-0.5 text-slate-200">{BUSINESS_INFO.streetAddress}</dd>
+          </div>
+          <div>
+            <dt className="text-xs text-slate-400">Trading Hours</dt>
+            <dd className="mt-0.5 text-slate-200">
+              Mon–Fri 8am–5pm · Sat 9am–2pm
+            </dd>
+          </div>
+        </dl>
+        <div className="flex flex-wrap gap-3 pt-1">
+          <RouteLink
+ route={{ name: 'contact' }}
+ onNavigate={() => onNavigate({ name: 'contact' })}
+            className="h-10 px-5 text-xs sm:text-sm font-bold text-white bg-[#ea580c] hover:bg-[#c2410c] rounded-lg transition-colors"
+          >
+            Contact Support Desk
+          </RouteLink>
+          <RouteLink
+ route={other}
+ onNavigate={() => onNavigate(other)}
+            className="h-10 px-5 text-xs sm:text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
+          >
+            {otherLabel}
+          </RouteLink>
+          <RouteLink
+ route={{ name: 'faq' }}
+ onNavigate={() => onNavigate({ name: 'faq' })}
+            className="h-10 px-5 text-xs sm:text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
+          >
+            Read FAQ
+          </RouteLink>
+          <RouteLink
+ route={{ name: 'shop' }}
+ onNavigate={() => onNavigate({ name: 'shop' })}
+            className="h-10 px-5 text-xs sm:text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
+          >
+            Back to Container Shop
+          </RouteLink>
+        </div>
+      </article>
+  );
+}
+
+export function ShippingPolicyView({ onNavigate }: { onNavigate: (route: PageRoute) => void }) {
   const deliveryTimeframes = [
     {
       zone: 'Local Depot / Main Center',
@@ -923,6 +1019,412 @@ export function ShippingReturnPolicyView({
     },
   ];
 
+  // PO box ranges are left out: a truck cannot deliver to them.
+  const large = deliveryZones('40ft');
+  const areas: Record<string, string> = {
+    '08': 'Northern Territory', '20': 'Sydney metro', '23': 'Regional NSW and ACT', '30': 'Melbourne metro',
+    '32': 'Regional Victoria', '40': 'Brisbane metro', '42': 'Regional Queensland', '50': 'Adelaide metro',
+    '52': 'Regional South Australia', '60': 'Perth metro', '62': 'Regional Western Australia', '70': 'Tasmania',
+  };
+  const feeRows = deliveryZones('20ft').flatMap((z, i) =>
+    areas[z.from]
+      ? [{
+          area: areas[z.from],
+          postcodes: `${z.from}00–${z.to}99`,
+          fees: [z.tiltTrayFee, z.sideLoaderFee, large[i].tiltTrayFee, large[i].sideLoaderFee],
+        }]
+      : []
+  );
+
+  return (
+    <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-10">
+      <div className="space-y-4 border-b border-slate-200 pb-8">
+        <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#ea580c] uppercase tracking-[0.16em]">
+          <Truck className="w-4 h-4" aria-hidden="true" />
+          <span>Shipping &amp; Delivery</span>
+        </div>
+        <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#0f172a]">Shipping &amp; Delivery Policy</h1>
+        <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
+          Where we deliver, which truck you need, how long it takes and what it costs. This policy applies to every order placed with {BUSINESS_INFO.brandName} (ABN {BUSINESS_INFO.abn}).
+        </p>
+      </div>
+
+      <div id="shipping-policy" className="scroll-mt-24 space-y-6">
+
+        {/* Shipping Highlights */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
+            <Truck className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
+            <p className="text-sm font-bold text-[#0f172a]">Nationwide Delivery</p>
+            <p className="text-xs text-slate-600">All Australian states &amp; territories</p>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
+            <Clock className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
+            <p className="text-sm font-bold text-[#0f172a]">3–7 Working Days</p>
+            <p className="text-xs text-slate-600">Standard domestic delivery estimate</p>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
+            <PackageCheck className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
+            <p className="text-sm font-bold text-[#0f172a]">Carrier Updates</p>
+            <p className="text-xs text-slate-600">Sent directly via email &amp; WhatsApp</p>
+          </div>
+          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
+            <Globe className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
+            <p className="text-sm font-bold text-[#0f172a]">International Freight</p>
+            <p className="text-xs text-slate-600">Available on request (NZ, UK, US, EU)</p>
+          </div>
+        </div>
+
+        <div className="space-y-5">
+          {/* 1. Where We Deliver */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              1. Where We Deliver
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              <strong>Domestic Delivery (Australia):</strong> We deliver across all Australian
+              states and territories — <strong>NSW, VIC, QLD, WA, SA, TAS, ACT, and NT</strong> —
+              including metro hubs, regional towns, farms, and construction sites.
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              <strong>International Shipping:</strong> International orders (including New Zealand,
+              the UK, US, EU, and other destinations) are quoted on a case-by-case basis. Email{' '}
+              <a
+                href={buildMailtoUrl('')}
+                className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
+              >
+                <EmailText />
+              </a>{' '}
+              for freight pricing and export documentation.
+            </p>
+          </article>
+
+          {/* Depots and trucks */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              2. Depots, Tilt-Tray &amp; Side-Loader Delivery
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              <strong>Dispatch depots:</strong> {BUSINESS_INFO.depots.join(', ')}. Your order leaves from the depot
+              nearest to your postcode that holds the stock.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+              <li>
+                <strong>Tilt-tray:</strong> the tray tilts and the container slides off the back in a straight line.
+                Allow at least 15 metres of straight clearance, 3.2 metres of width and 4.5 metres of height.
+              </li>
+              <li>
+                <strong>Side-loader:</strong> lifts the container off sideways. It needs firm, level ground beside the
+                drop zone and room for the stabiliser legs.
+              </li>
+            </ul>
+            <p className="text-sm text-slate-700">
+              Not sure which truck fits? Send us site photos and we will confirm access.
+            </p>
+          </article>
+
+          {/* 2. Delivery Timeframes */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              3. Delivery Timeframes
+            </h2>
+            <p className="text-sm text-slate-600">
+              Estimated delivery timeframes below apply <strong>after order dispatch</strong>:
+            </p>
+            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="bg-[#0f172a] text-white text-xs uppercase tracking-wider">
+                  <tr>
+                    <th className="py-3 px-4 font-bold">Region / Destination</th>
+                    <th className="py-3 px-4 font-bold">Estimated Timeframe</th>
+                    <th className="py-3 px-4 font-bold">Delivery Method</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {deliveryTimeframes.map((row) => (
+                    <tr key={row.zone} className="hover:bg-slate-50">
+                      <td className="py-3 px-4 font-semibold text-[#0f172a]">{row.zone}</td>
+                      <td className="py-3 px-4 font-mono font-bold text-[#ea580c] whitespace-nowrap">
+                        {row.estimate}
+                      </td>
+                      <td className="py-3 px-4 text-slate-600">{row.method}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Tasmania usually takes 7–12 business days and the Northern Territory 8–14 business days. The postcode
+              estimator on each product page shows the estimate for your address.
+            </p>
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Delivery timeframes are estimates only and may vary due to carrier capacity, public
+              holidays, severe weather events, site access constraints, or customs clearance on
+              international shipments.
+            </p>
+          </article>
+
+          {/* 3. Shipping Costs */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              4. Shipping Costs
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Shipping fees are calculated based on your delivery destination, product weight,
+              dimensions, and required unloading method (tilt-tray, side-loader, Hiab crane, or
+              standard courier), and are clearly confirmed on your official quote or GST tax invoice
+              before payment is arranged.
+            </p>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              <strong>How the postcode fee is worked out:</strong> your postcode sets the delivery zone, then the fee
+              depends on unit size and truck type. The fee applies to each unit ordered. Units over 20ft use the 40ft
+              rate, and if an order mixes sizes, the larger rate applies to every unit. These are the same fees the cart and checkout use, in AUD inc GST.
+            </p>
+            <div className="overflow-x-auto border border-slate-200 rounded-lg">
+              <table className="w-full text-left text-sm border-collapse">
+                <thead className="bg-[#0f172a] text-white text-xs uppercase tracking-wider">
+                  <tr>
+                    <th className="py-3 px-4 font-bold">Postcodes</th>
+                    <th className="py-3 px-4 font-bold">Tilt-tray, up to 20ft</th>
+                    <th className="py-3 px-4 font-bold">Side-loader, up to 20ft</th>
+                    <th className="py-3 px-4 font-bold">Tilt-tray, 40ft</th>
+                    <th className="py-3 px-4 font-bold">Side-loader, 40ft</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {feeRows.map((row) => (
+                    <tr key={row.postcodes}>
+                      <td className="py-3 px-4 font-semibold text-[#0f172a]">
+                        {row.area}
+                        <span className="block text-xs font-mono text-slate-500">{row.postcodes}</span>
+                      </td>
+                      {row.fees.map((fee, i) => (
+                        <td key={i} className="py-3 px-4 font-mono">
+                          {formatCurrencyAud(fee)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="text-xs text-slate-500">
+              If your site needs different equipment, such as a crane, we confirm the cost with you before you pay.
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+              <li>
+                <strong>Standard Domestic Delivery:</strong> Competitive depot-to-site rates across
+                Australia.
+              </li>
+              <li>
+                <strong>Express / Priority Dispatch:</strong> Available on request subject to
+                carrier availability.
+              </li>
+              <li>
+                <strong>Promotional Offers:</strong> Occasional free-shipping promotions may apply
+                to selected accessories and equipment.
+              </li>
+              <li>
+                <strong>International Orders:</strong> Quoted individually. Any customs duties,
+                import taxes, or port clearance fees are payable by the customer.
+              </li>
+            </ul>
+          </article>
+
+          {/* 4. Order Processing & Dispatch */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              5. Order Processing &amp; Dispatch
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+              {dispatchSteps.map((item) => (
+                <div
+                  key={item.step}
+                  className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5"
+                >
+                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0f172a] text-[#ea580c] text-xs font-black font-mono">
+                    {item.step}
+                  </span>
+                  <p className="text-xs font-extrabold text-[#0f172a]">{item.title}</p>
+                  <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          {/* 5. Dispatch & Delivery Updates */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              6. Dispatch &amp; Delivery Updates
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Your carrier name and dispatch reference number are sent directly via email and
+              WhatsApp once your order leaves the yard, followed by an SMS delivery window on the
+              day of arrival. If you have not received dispatch details within{' '}
+              <strong>2 business days</strong> of confirmed invoice payment, please contact{' '}
+              <a
+                href={buildMailtoUrl('')}
+                className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
+              >
+                <EmailText />
+              </a>
+              .
+            </p>
+          </article>
+
+          {/* 6. Delivery Address Accuracy */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              7. Delivery Address Accuracy
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              To prevent delays or re-delivery charges, please ensure your order includes:
+            </p>
+            <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
+              <li>Recipient full name and reachable Australian contact phone number</li>
+              <li>Complete street address (including unit, lot, complex name, and suburb)</li>
+              <li>City, state, and postcode</li>
+              <li>
+                Special site instructions (gate codes, overhead powerline/tree clearances,
+                truck turning access, and site operating hours)
+              </li>
+            </ul>
+            <p className="text-xs text-slate-500">
+              Re-delivery or waiting-time fees apply where incorrect, incomplete, or inaccessible
+              delivery details are provided.
+            </p>
+          </article>
+
+          {/* 7. Failed Delivery Attempts */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              8. Failed Delivery Attempts
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              If no one is available to accept delivery, the address or contact number is incorrect,
+              site access is unsafe, or delivery is refused, the carrier will attempt one redelivery
+              or hold the shipment at the nearest collection depot. Repeated failed attempts result
+              in the item being returned to our yard, and re-shipping or storage fees may apply.
+            </p>
+          </article>
+
+          {/* 8. Damaged or Lost Shipments */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              9. Damaged or Lost Shipments
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              All shipments are insured against loss or damage in transit. Please inspect your goods
+              before signing the carrier&apos;s waybill:
+            </p>
+            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
+              <li>Note any visible damage directly on the delivery waybill before signing.</li>
+              <li>Take clear, dated photographs of the item and any affected packaging.</li>
+              <li>
+                Report transit damage within <strong>48 hours</strong> of delivery to{' '}
+                <a
+                  href={buildMailtoUrl('')}
+                  className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
+                >
+                  <EmailText />
+                </a>
+                .
+              </li>
+              <li>
+                If a shipment shows no movement for <strong>5 or more business days</strong>,
+                contact us immediately so we can launch a formal carrier investigation.
+              </li>
+            </ul>
+          </article>
+
+          {/* 9. Depot Pickup */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              10. Depot Pickup (Free of Charge)
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Local collection is available <strong>free of charge ($0)</strong> by prior
+              appointment during trading hours. Please bring your order confirmation / paid GST tax
+              invoice and valid photo ID. Arrange pickup via WhatsApp at{' '}
+              <a
+                href={buildWhatsAppUrl(
+                  'Hello AIM Shipping Containers Pro, I would like to book a depot pickup.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono font-bold text-[#0f172a] underline hover:text-[#ea580c]"
+              >
+                {BUSINESS_INFO.whatsappDisplay}
+              </a>{' '}
+              or email{' '}
+              <a
+                href={buildMailtoUrl('')}
+                className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
+              >
+                <EmailText />
+              </a>
+              .
+            </p>
+          </article>
+
+          {/* 10. Customs & Import Duties */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              11. Customs &amp; Import Duties (International Orders)
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              For international deliveries, the buyer is responsible for all destination customs
+              duties, import taxes, quarantine charges, and brokerage fees. We supply full
+              commercial invoices and export shipping documentation to assist clearance; customs
+              holding times remain outside our control.
+            </p>
+          </article>
+
+          {/* 11. Public Holidays & Working Hours */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              12. Public Holidays &amp; Working Hours
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Orders placed on weekends or public holidays are processed on the next business day.
+              Standard deliveries do not operate on Sundays or public holidays.
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <p className="font-bold text-[#0f172a]">Monday – Friday</p>
+                <p className="font-mono text-slate-700 mt-0.5">8:00 AM – 5:00 PM</p>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <p className="font-bold text-[#0f172a]">Saturday</p>
+                <p className="font-mono text-slate-700 mt-0.5">9:00 AM – 2:00 PM</p>
+              </div>
+              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                <p className="font-bold text-[#0f172a]">Sunday &amp; Public Holidays</p>
+                <p className="text-slate-600 mt-0.5">Closed</p>
+              </div>
+            </div>
+          </article>
+
+          {/* 12. Changes to This Policy */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              13. Changes to This Shipping Policy
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              We may update this Shipping &amp; Delivery Policy from time to time to reflect depot
+              schedules, carrier requirements, or service improvements. The latest version is always
+              published on this page.
+            </p>
+          </article>
+        </div>
+      </div>
+
+      <PolicyContactBox onNavigate={onNavigate} other={{ name: 'refund' }} otherLabel="Returns and Refund Policy" />
+    </section>
+  );
+}
+
+export function RefundPolicyView({ onNavigate }: { onNavigate: (route: PageRoute) => void }) {
   const returnSteps = [
     {
       step: '1',
@@ -953,371 +1455,18 @@ export function ShippingReturnPolicyView({
 
   return (
     <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 space-y-10">
-      {/* Header */}
       <div className="space-y-4 border-b border-slate-200 pb-8">
         <div className="inline-flex items-center gap-2 text-xs font-extrabold text-[#ea580c] uppercase tracking-[0.16em]">
-          <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-          <span>Shipping, Delivery &amp; Refund Policies</span>
+          <RotateCcw className="w-4 h-4" aria-hidden="true" />
+          <span>Returns &amp; Refunds</span>
         </div>
-        <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#0f172a]">
-          Shipping &amp; Returns Policy
-        </h1>
+        <h1 className="font-display font-bold text-3xl sm:text-4xl text-[#0f172a]">Returns &amp; Refund Policy</h1>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-          Transparent delivery schedules, inspection guarantees, return procedures, and Australian
-          Consumer Law protections for every order placed with {BUSINESS_INFO.brandName} (ABN{' '}
-          {BUSINESS_INFO.abn}).
+          How to cancel an order, check a delivery, return an item and get a refund. This policy applies to every order placed with {BUSINESS_INFO.brandName} (ABN {BUSINESS_INFO.abn}).
         </p>
-
-        {/* Jump Links */}
-        <div className="flex flex-wrap gap-3 pt-2">
-          <a
-            href="#shipping-policy"
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-[#0f172a] hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition-colors"
-          >
-            <Truck className="w-4 h-4 text-[#ea580c]" aria-hidden="true" />
-            <span>Shipping &amp; Delivery Policy</span>
-          </a>
-          <a
-            href="#refund-policy"
-            className="inline-flex items-center gap-2 h-10 px-4 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[#0f172a] text-xs sm:text-sm font-bold transition-colors"
-          >
-            <RotateCcw className="w-4 h-4 text-[#ea580c]" aria-hidden="true" />
-            <span>Refund &amp; Returns Policy</span>
-          </a>
-        </div>
       </div>
 
-      {/* ===================================================================== */}
-      {/* PART 1: SHIPPING & DELIVERY POLICY                                    */}
-      {/* ===================================================================== */}
-      <div id="shipping-policy" className="scroll-mt-24 space-y-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#ea580c]">
-            <Truck className="w-4 h-4" aria-hidden="true" />
-            <span>Part 1 of 2</span>
-          </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0f172a]">
-            Shipping &amp; Delivery Policy
-          </h2>
-        </div>
-
-        {/* Shipping Highlights */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-            <Truck className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
-            <p className="text-sm font-bold text-[#0f172a]">Nationwide Delivery</p>
-            <p className="text-xs text-slate-600">All Australian states &amp; territories</p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-            <Clock className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
-            <p className="text-sm font-bold text-[#0f172a]">3–7 Working Days</p>
-            <p className="text-xs text-slate-600">Standard domestic delivery estimate</p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-            <PackageCheck className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
-            <p className="text-sm font-bold text-[#0f172a]">Carrier Updates</p>
-            <p className="text-xs text-slate-600">Sent directly via email &amp; WhatsApp</p>
-          </div>
-          <div className="bg-white border border-slate-200 rounded-xl p-4 space-y-1">
-            <Globe className="w-5 h-5 text-[#ea580c]" aria-hidden="true" />
-            <p className="text-sm font-bold text-[#0f172a]">International Freight</p>
-            <p className="text-xs text-slate-600">Available on request (NZ, UK, US, EU)</p>
-          </div>
-        </div>
-
-        <div className="space-y-5">
-          {/* 1. Where We Deliver */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              1. Where We Deliver
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              <strong>Domestic Delivery (Australia):</strong> We deliver across all Australian
-              states and territories — <strong>NSW, VIC, QLD, WA, SA, TAS, ACT, and NT</strong> —
-              including metro hubs, regional towns, farms, and construction sites.
-            </p>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              <strong>International Shipping:</strong> International orders (including New Zealand,
-              the UK, US, EU, and other destinations) are quoted on a case-by-case basis. Email{' '}
-              <a
-                href={buildMailtoUrl('')}
-                className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
-              >
-                <EmailText />
-              </a>{' '}
-              for freight pricing and export documentation.
-            </p>
-          </article>
-
-          {/* 2. Delivery Timeframes */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              2. Delivery Timeframes
-            </h3>
-            <p className="text-sm text-slate-600">
-              Estimated delivery timeframes below apply <strong>after order dispatch</strong>:
-            </p>
-            <div className="overflow-x-auto border border-slate-200 rounded-lg">
-              <table className="w-full text-left text-sm border-collapse">
-                <thead className="bg-[#0f172a] text-white text-xs uppercase tracking-wider">
-                  <tr>
-                    <th className="py-3 px-4 font-bold">Region / Destination</th>
-                    <th className="py-3 px-4 font-bold">Estimated Timeframe</th>
-                    <th className="py-3 px-4 font-bold">Delivery Method</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {deliveryTimeframes.map((row) => (
-                    <tr key={row.zone} className="hover:bg-slate-50">
-                      <td className="py-3 px-4 font-semibold text-[#0f172a]">{row.zone}</td>
-                      <td className="py-3 px-4 font-mono font-bold text-[#ea580c] whitespace-nowrap">
-                        {row.estimate}
-                      </td>
-                      <td className="py-3 px-4 text-slate-600">{row.method}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Delivery timeframes are estimates only and may vary due to carrier capacity, public
-              holidays, severe weather events, site access constraints, or customs clearance on
-              international shipments.
-            </p>
-          </article>
-
-          {/* 3. Shipping Costs */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              3. Shipping Costs
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              Shipping fees are calculated based on your delivery destination, product weight,
-              dimensions, and required unloading method (tilt-tray, side-loader, Hiab crane, or
-              standard courier), and are clearly confirmed on your official quote or GST tax invoice
-              before payment is arranged.
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
-              <li>
-                <strong>Standard Domestic Delivery:</strong> Competitive depot-to-site rates across
-                Australia.
-              </li>
-              <li>
-                <strong>Express / Priority Dispatch:</strong> Available on request subject to
-                carrier availability.
-              </li>
-              <li>
-                <strong>Promotional Offers:</strong> Occasional free-shipping promotions may apply
-                to selected accessories and equipment.
-              </li>
-              <li>
-                <strong>International Orders:</strong> Quoted individually. Any customs duties,
-                import taxes, or port clearance fees are payable by the customer.
-              </li>
-            </ul>
-          </article>
-
-          {/* 4. Order Processing & Dispatch */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              4. Order Processing &amp; Dispatch
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
-              {dispatchSteps.map((item) => (
-                <div
-                  key={item.step}
-                  className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 space-y-1.5"
-                >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[#0f172a] text-[#ea580c] text-xs font-black font-mono">
-                    {item.step}
-                  </span>
-                  <p className="text-xs font-extrabold text-[#0f172a]">{item.title}</p>
-                  <p className="text-xs text-slate-600 leading-relaxed">{item.desc}</p>
-                </div>
-              ))}
-            </div>
-          </article>
-
-          {/* 5. Dispatch & Delivery Updates */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              5. Dispatch &amp; Delivery Updates
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              Your carrier name and dispatch reference number are sent directly via email and
-              WhatsApp once your order leaves the yard, followed by an SMS delivery window on the
-              day of arrival. If you have not received dispatch details within{' '}
-              <strong>2 business days</strong> of confirmed invoice payment, please contact{' '}
-              <a
-                href={buildMailtoUrl('')}
-                className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
-              >
-                <EmailText />
-              </a>
-              .
-            </p>
-          </article>
-
-          {/* 6. Delivery Address Accuracy */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              6. Delivery Address Accuracy
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              To prevent delays or re-delivery charges, please ensure your order includes:
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
-              <li>Recipient full name and reachable Australian contact phone number</li>
-              <li>Complete street address (including unit, lot, complex name, and suburb)</li>
-              <li>City, state, and postcode</li>
-              <li>
-                Special site instructions (gate codes, overhead powerline/tree clearances,
-                truck turning access, and site operating hours)
-              </li>
-            </ul>
-            <p className="text-xs text-slate-500">
-              Re-delivery or waiting-time fees apply where incorrect, incomplete, or inaccessible
-              delivery details are provided.
-            </p>
-          </article>
-
-          {/* 7. Failed Delivery Attempts */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              7. Failed Delivery Attempts
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              If no one is available to accept delivery, the address or contact number is incorrect,
-              site access is unsafe, or delivery is refused, the carrier will attempt one redelivery
-              or hold the shipment at the nearest collection depot. Repeated failed attempts result
-              in the item being returned to our yard, and re-shipping or storage fees may apply.
-            </p>
-          </article>
-
-          {/* 8. Damaged or Lost Shipments */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              8. Damaged or Lost Shipments
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              All shipments are insured against loss or damage in transit. Please inspect your goods
-              before signing the carrier&apos;s waybill:
-            </p>
-            <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
-              <li>Note any visible damage directly on the delivery waybill before signing.</li>
-              <li>Take clear, dated photographs of the item and any affected packaging.</li>
-              <li>
-                Report transit damage within <strong>48 hours</strong> of delivery to{' '}
-                <a
-                  href={buildMailtoUrl('')}
-                  className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
-                >
-                  <EmailText />
-                </a>
-                .
-              </li>
-              <li>
-                If a shipment shows no movement for <strong>5 or more business days</strong>,
-                contact us immediately so we can launch a formal carrier investigation.
-              </li>
-            </ul>
-          </article>
-
-          {/* 9. Depot Pickup */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              9. Depot Pickup (Free of Charge)
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              Local collection is available <strong>free of charge ($0)</strong> by prior
-              appointment during trading hours. Please bring your order confirmation / paid GST tax
-              invoice and valid photo ID. Arrange pickup via WhatsApp at{' '}
-              <a
-                href={buildWhatsAppUrl(
-                  'Hello AIM Shipping Containers Pro, I would like to book a depot pickup.'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono font-bold text-[#0f172a] underline hover:text-[#ea580c]"
-              >
-                {BUSINESS_INFO.whatsappDisplay}
-              </a>{' '}
-              or email{' '}
-              <a
-                href={buildMailtoUrl('')}
-                className="font-bold text-[#0f172a] underline hover:text-[#ea580c]"
-              >
-                <EmailText />
-              </a>
-              .
-            </p>
-          </article>
-
-          {/* 10. Customs & Import Duties */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              10. Customs &amp; Import Duties (International Orders)
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              For international deliveries, the buyer is responsible for all destination customs
-              duties, import taxes, quarantine charges, and brokerage fees. We supply full
-              commercial invoices and export shipping documentation to assist clearance; customs
-              holding times remain outside our control.
-            </p>
-          </article>
-
-          {/* 11. Public Holidays & Working Hours */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              11. Public Holidays &amp; Working Hours
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              Orders placed on weekends or public holidays are processed on the next business day.
-              Standard deliveries do not operate on Sundays or public holidays.
-            </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 text-xs">
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                <p className="font-bold text-[#0f172a]">Monday – Friday</p>
-                <p className="font-mono text-slate-700 mt-0.5">8:00 AM – 5:00 PM</p>
-              </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                <p className="font-bold text-[#0f172a]">Saturday</p>
-                <p className="font-mono text-slate-700 mt-0.5">9:00 AM – 2:00 PM</p>
-              </div>
-              <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                <p className="font-bold text-[#0f172a]">Sunday &amp; Public Holidays</p>
-                <p className="text-slate-600 mt-0.5">Closed</p>
-              </div>
-            </div>
-          </article>
-
-          {/* 12. Changes to This Policy */}
-          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              12. Changes to This Shipping Policy
-            </h3>
-            <p className="text-sm text-slate-700 leading-relaxed">
-              We may update this Shipping &amp; Delivery Policy from time to time to reflect depot
-              schedules, carrier requirements, or service improvements. The latest version is always
-              published on this page.
-            </p>
-          </article>
-        </div>
-      </div>
-
-      {/* ===================================================================== */}
-      {/* PART 2: REFUND & RETURNS POLICY                                       */}
-      {/* ===================================================================== */}
-      <div id="refund-policy" className="scroll-mt-24 space-y-6 pt-8 border-t-2 border-slate-200">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#ea580c]">
-            <RotateCcw className="w-4 h-4" aria-hidden="true" />
-            <span>Part 2 of 2</span>
-          </div>
-          <h2 className="font-display font-bold text-2xl sm:text-3xl text-[#0f172a]">
-            Refund &amp; Returns Policy
-          </h2>
-        </div>
+      <div id="refund-policy" className="scroll-mt-24 space-y-6-2">
 
         {/* Refund Highlights */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -1346,9 +1495,9 @@ export function ShippingReturnPolicyView({
         <div className="space-y-5">
           {/* 1. Return Eligibility */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
               1. Return Eligibility
-            </h3>
+            </h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               You may request a return or refund if your item:
             </p>
@@ -1365,11 +1514,33 @@ export function ShippingReturnPolicyView({
             </p>
           </article>
 
+          {/* Container inspection */}
+          <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              2. Inspecting a Container on Delivery
+            </h2>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              Before you sign the delivery paperwork, check that the container matches your invoice:
+            </p>
+            <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
+              <li>Frame, corner castings and floor are sound</li>
+              <li>Doors open, close and lock, and the door seals are intact</li>
+              <li>No daylight shows through the roof or walls with the doors closed</li>
+              <li>The size, colour and fitted extras are what you ordered</li>
+            </ul>
+            <p className="text-sm text-slate-700 leading-relaxed">
+              If a container has a structural fault, or one described as wind and watertight lets in water, it does not
+              match its description. Tell us and we will repair it, replace it or refund you, as the Australian Consumer
+              Law requires. Please report it within 48 hours where you can. A fault you could not see on delivery is
+              still covered by your consumer law rights after that time.
+            </p>
+          </article>
+
           {/* 2. Non-Returnable Items */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              2. Non-Returnable Items
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              3. Non-Returnable Items
+            </h2>
             <p className="text-sm text-slate-700">The following items cannot be returned:</p>
             <ul className="list-disc pl-5 space-y-1 text-sm text-slate-700">
               <li>Items that have been used, modified, customer-damaged, or show normal wear</li>
@@ -1382,9 +1553,9 @@ export function ShippingReturnPolicyView({
 
           {/* 3. How to Request a Return */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              3. How to Request a Return
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              4. How to Request a Return
+            </h2>
             <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
               {returnSteps.map((item) => (
                 <div
@@ -1403,7 +1574,7 @@ export function ShippingReturnPolicyView({
 
           {/* 4. Refund Methods */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">4. Refund Methods</h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">5. Refund Methods</h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               Approved refunds are issued via the original invoice-confirmed payment method —
               typically by <strong>EFT / bank transfer</strong> directly to your nominated
@@ -1414,9 +1585,9 @@ export function ShippingReturnPolicyView({
 
           {/* 5. Return Shipping Costs */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              5. Return Shipping Costs
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              6. Return Shipping Costs
+            </h2>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
               <li>
                 <strong>Damaged, Defective, or Wrong Item:</strong> {BUSINESS_INFO.brandName} covers
@@ -1437,9 +1608,9 @@ export function ShippingReturnPolicyView({
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
             <div className="flex items-center gap-2">
               <AlertTriangle className="w-5 h-5 text-[#ea580c] shrink-0" aria-hidden="true" />
-              <h3 className="font-display font-bold text-lg text-[#0f172a]">
-                6. Damaged or Defective Items
-              </h3>
+              <h2 className="font-display font-bold text-lg text-[#0f172a]">
+                7. Damaged or Defective Items
+              </h2>
             </div>
             <ul className="list-disc pl-5 space-y-1.5 text-sm text-slate-700">
               <li>
@@ -1459,7 +1630,7 @@ export function ShippingReturnPolicyView({
 
           {/* 7. Exchanges */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">7. Exchanges</h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">8. Exchanges</h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               Exchanges follow the same return authorisation process above. Items must be unused and
               in their original packaging. Any price difference between the original and replacement
@@ -1469,7 +1640,7 @@ export function ShippingReturnPolicyView({
 
           {/* 8. Warranty Claims */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">8. Warranty Claims</h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">9. Warranty Claims</h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               Applicable manufacturer warranties cover manufacturing defects, faulty workmanship, and
               components that fail under normal intended use. Warranties do not cover:
@@ -1483,9 +1654,9 @@ export function ShippingReturnPolicyView({
 
           {/* 9. Order Cancellations */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              9. Order Cancellations
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              10. Order Cancellations
+            </h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               Orders cancelled <strong>before dispatch</strong> qualify for a full refund. Once an
               order has left our depot, the standard return process applies. Please contact{' '}
@@ -1512,9 +1683,9 @@ export function ShippingReturnPolicyView({
 
           {/* 10. Late or Missing Refunds */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              10. Late or Missing Refunds
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              11. Late or Missing Refunds
+            </h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               If you have not received an approved refund after 14 business days: (1) re-check your
               bank account statement, (2) contact your bank as clearing times vary, and (3) email us
@@ -1531,9 +1702,9 @@ export function ShippingReturnPolicyView({
 
           {/* 11. Australian Consumer Law */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2.5">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              11. Your Rights Under Australian Consumer Law (ACL)
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              12. Your Rights Under Australian Consumer Law (ACL)
+            </h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               Our goods come with guarantees that cannot be excluded under the{' '}
               <strong>Australian Consumer Law (ACL)</strong>. Products must be of acceptable quality
@@ -1545,9 +1716,9 @@ export function ShippingReturnPolicyView({
 
           {/* 12. Changes to This Policy */}
           <article className="bg-white border border-slate-200 rounded-xl p-6 space-y-2">
-            <h3 className="font-display font-bold text-lg text-[#0f172a]">
-              12. Changes to This Refund Policy
-            </h3>
+            <h2 className="font-display font-bold text-lg text-[#0f172a]">
+              13. Changes to This Refund Policy
+            </h2>
             <p className="text-sm text-slate-700 leading-relaxed">
               We reserve the right to update this Refund &amp; Returns Policy at any time. The most
               current version is always published on this page.
@@ -1556,79 +1727,7 @@ export function ShippingReturnPolicyView({
         </div>
       </div>
 
-      {/* Contact & Support Box */}
-      <article className="bg-slate-900 text-white rounded-2xl p-6 sm:p-8 space-y-5">
-        <div className="space-y-1.5">
-          <h2 className="font-display font-bold text-xl sm:text-2xl">
-            Questions About Shipping, Returns or Warranty?
-          </h2>
-          <p className="text-sm text-slate-300">
-            Reach our Australian support and dispatch desk directly for quotes, RAN requests, or
-            delivery scheduling.
-          </p>
-        </div>
-        <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-          <div>
-            <dt className="text-xs text-slate-400">Email</dt>
-            <dd className="mt-0.5">
-              <a
-                href={buildMailtoUrl('')}
-                className="font-bold text-white hover:text-[#ea580c] break-all"
-              >
-                <EmailText />
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-slate-400">Phone / WhatsApp</dt>
-            <dd className="mt-0.5">
-              <a
-                href={buildWhatsAppUrl(
-                  'Hello AIM Shipping Containers Pro, I have a question regarding shipping or returns.'
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-mono font-bold text-white hover:text-[#ea580c]"
-              >
-                {BUSINESS_INFO.whatsappDisplay}
-              </a>
-            </dd>
-          </div>
-          <div>
-            <dt className="text-xs text-slate-400">Head Office</dt>
-            <dd className="mt-0.5 text-slate-200">{BUSINESS_INFO.streetAddress}</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-slate-400">Trading Hours</dt>
-            <dd className="mt-0.5 text-slate-200">
-              Mon–Fri 8am–5pm · Sat 9am–2pm
-            </dd>
-          </div>
-        </dl>
-        <div className="flex flex-wrap gap-3 pt-1">
-          <RouteLink
- route={{ name: 'contact' }}
- onNavigate={() => onNavigate({ name: 'contact' })}
-            className="h-10 px-5 text-xs sm:text-sm font-bold text-white bg-[#ea580c] hover:bg-[#c2410c] rounded-lg transition-colors"
-          >
-            Contact Support Desk
-          </RouteLink>
-          <RouteLink
- route={{ name: 'faq' }}
- onNavigate={() => onNavigate({ name: 'faq' })}
-            className="h-10 px-5 text-xs sm:text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
-          >
-            Read FAQ
-          </RouteLink>
-          <RouteLink
- route={{ name: 'shop' }}
- onNavigate={() => onNavigate({ name: 'shop' })}
-            className="h-10 px-5 text-xs sm:text-sm font-bold text-slate-200 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
-          >
-            Back to Container Shop
-          </RouteLink>
-        </div>
-      </article>
+      <PolicyContactBox onNavigate={onNavigate} other={{ name: 'shipping' }} otherLabel="Shipping and Delivery Policy" />
     </section>
   );
 }

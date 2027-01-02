@@ -7,11 +7,15 @@ import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import vm from 'node:vm';
+import sharp from 'sharp';
 import { SITE } from '../src/config/site.js';
 import { CONTAINER_PRODUCTS } from '../src/data/catalog.ts';
 import { AUSTRALIAN_CUSTOMER_REVIEWS } from '../src/data/reviews.ts';
 import { FAQ_ITEMS } from '../src/data/faqs.ts';
 import { getIndexableRoutes, getSeoModel } from '../src/lib/seoModel.ts';
+import { deliverySizeFor, sizeForOption, estimateDeliveryByPostcode } from '../src/lib/delivery.ts';
+import { applyLiveProducts, CURATED_YARD_STORE_INPUTS, CURATED_YARD_STORE_PRODUCTS } from '../src/lib/catalogBridge.ts';
+import { getFeedItems } from '../src/lib/merchantFeed.ts';
 import { buildFiles } from './gen-agent-files.mjs';
 
 const PORT = Number(process.env.CROSSCHECK_PORT) || 4317;
@@ -150,6 +154,87 @@ try {
   check('LINK-1', 'Every internal link resolves', [...broken]);
   check('LINK-2', 'No orphan pages', indexable.map((m) => m.path).filter((p) => !inbound.get(p)));
   check('LINK-3', 'At least 5 internal links per page', each((p) => { const n = tags(p.body, 'a').filter((a) => a.href?.startsWith('/')).length; return n < 5 && `${n}`; }));
+
+  // Google Merchant Center
+  const aud = (n) => `$${n.toLocaleString('en-AU', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  const feed = await get('/feed/google-merchant.xml');
+  const feedItems = [...feed.body.matchAll(/<item>([\s\S]*?)<\/item>/g)].map(([, x]) => {
+    const values = (k) => [...x.matchAll(new RegExp(`<g:${k}>([^<]*)</g:${k}>`, 'g'))].map((m) => decode(m[1]).replace(/&apos;/g, "'"));
+    return { values, one: (k) => values(k)[0] || '', xml: x };
+  });
+  check('GMC-1', `Merchant feed is valid and lists ${feedItems.length} items`, [
+    feed.status !== 200 && `HTTP ${feed.status}`,
+    !feed.type.includes('xml') && feed.type,
+    !/<rss version="2.0" xmlns:g="http:\/\/base.google.com\/ns\/1.0">/.test(feed.body) && 'rss header',
+    /&(?!amp;|lt;|gt;|quot;|apos;)/.test(feed.body) && 'unescaped &',
+    (!feedItems.length || feedItems.length !== getFeedItems().length) && 'item count',
+    new Set(feedItems.map((i) => i.one('id'))).size !== feedItems.length && 'duplicate id',
+  ].filter(Boolean));
+  check('GMC-2', 'Feed items have every required field within limits', feedItems.flatMap((i) => {
+    const bad = [
+      ...['id', 'title', 'description', 'link', 'image_link', 'price', 'availability', 'condition', 'brand', 'google_product_category', 'product_type', 'custom_label_0', 'custom_label_1', 'custom_label_2'].filter((k) => !i.one(k)),
+      i.one('id').length > 50 && 'id too long', i.one('title').length > 150 && 'title too long', i.one('description').length > 5000 && 'description too long',
+      /\$|inc\. GST|\bsale\b|free shipping/i.test(i.one('title') + i.one('description')) && 'price or promotion in text',
+      !/^\d+\.\d\d AUD$/.test(i.one('price')) && 'price format', i.one('identifier_exists') !== 'no' && 'identifier_exists', i.values('gtin').length && 'gtin',
+      !/<g:shipping><g:country>AU</.test(i.xml) && 'shipping',
+    ].filter(Boolean);
+    return bad.length ? [`${i.one('id')}: ${bad.join(', ')}`] : [];
+  }));
+  const landingProblems = [];
+  await pool(feedItems, async (i) => {
+    const price = Number(i.one('price').split(' ')[0]);
+    const page = await get(i.one('link').replace(SITE.url, ''));
+    const offers = [...page.body.matchAll(/<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g)].flatMap((m) => JSON.parse(m[1])['@graph'] || []).find((n) => n['@type'] === 'Product')?.offers;
+    const shown = text(page.body.replace(/<script[\s\S]*?<\/script>/g, ''));
+    const conditions = { new: 'New', refurbished: 'Refurbished' };
+    const bad = [
+      page.status !== 200 && `HTTP ${page.status}`, offers?.['@type'] !== 'Offer' && 'schema is not one offer', offers?.price !== price && `schema price ${offers?.price}`,
+      !offers?.availability?.endsWith(i.one('availability') === 'in_stock' ? 'InStock' : 'BackOrder') && 'availability', !offers?.itemCondition?.endsWith(`${conditions[i.one('condition')]}Condition`) && 'condition',
+      offers?.url !== i.one('link') && 'schema link', !shown.includes(`= ${aud(price)} inc GST`) && 'page price',
+    ].filter(Boolean);
+    if (bad.length) landingProblems.push(`${i.one('id')}: ${bad.join(', ')}`);
+  });
+  check('GMC-3', 'Feed price, stock and condition match each landing page and its schema', landingProblems);
+  const imageProblems = [];
+  await pool([...new Set(feedItems.flatMap((i) => [...i.values('image_link'), ...i.values('additional_image_link')]))], async (url) => {
+    const file = join('public', decodeURIComponent(url.replace(SITE.url, '')));
+    const m = existsSync(file) ? await sharp(file).metadata() : null;
+    if (!m || m.width < 500 || m.height < 500) imageProblems.push(`${file}: ${m ? `${m.width} x ${m.height}` : 'missing'}`);
+  });
+  check('GMC-4', 'Feed images exist and are at least 500 x 500', imageProblems);
+  check('GMC-5', 'Feed delivery fees equal the checkout fee in every postcode', feedItems.flatMap((i) => {
+    // The cart uses the store product's size, so the feed must too.
+    const sku = CONTAINER_PRODUCTS.map((p) => p.sku).filter((k) => i.one('id').startsWith(k)).sort((a, b) => b.length - a.length)[0];
+    const size = deliverySizeFor([sizeForOption(CURATED_YARD_STORE_INPUTS.find((p) => p.sku === sku).size, i.one('title'))]);
+    const zones = [...i.xml.matchAll(/<g:postal_code>(\d\d)\*(?:-(\d\d)\*)?<\/g:postal_code>.*?<g:price>([\d.]+) AUD/g)];
+    const bad = [];
+    for (let n = 800; n < 10000; n += 50) {
+      const pre = Math.floor(n / 100);
+      const hit = zones.filter(([, a, b]) => pre >= +a && pre <= +(b || a));
+      const fee = estimateDeliveryByPostcode(String(n).padStart(4, '0'), size).tiltTrayFee;
+      if (hit.length !== 1 || +hit[0][3] !== fee) bad.push(n);
+    }
+    return bad.length ? [`${i.one('id')}: ${bad.length} postcodes, first ${bad[0]}`] : [];
+  }));
+  check('GMC-6', 'GST breakdown on every product page', productPages.filter((p) => !/Price breakdown: \$[\d,.]+ \+ \$[\d,.]+ GST \(10%\) = \$[\d,.]+ inc GST/.test(text(pages.get(p).body))));
+  check('GMC-7', 'Footer on every page shows policies, contact, ABN, address and phone', each((p) => {
+    const f = p.body.slice(p.body.indexOf('<footer'));
+    return ['href="/shipping"', 'href="/refund"', 'href="/privacy"', 'href="/contact"', '52 861 734 813', '8 Neil Ct', 'href="tel:+61401667279"', '&#64;'].filter((s) => !f.includes(s)).join(', ');
+  }));
+  // Admin Dashboard changes: new price, sale price, sold out, and a product with options.
+  const edit = (sku, change) => ({ ...CURATED_YARD_STORE_PRODUCTS.find((p) => p.sku === sku), ...change });
+  const edited = applyLiveProducts([edit('AIM-20GP-NEW', { price: 5999 }), edit('AIM-40HC-NEW', { sale_price: 7250.5 }), edit('AIM-5MINI-SHED', { stock_quantity: 0 }), edit('AIM-FL-RAMP', { price: 1 })]);
+  const editedFeed = new Map(getFeedItems(edited).map((i) => [i.id, i]));
+  check('GMC-9', 'Admin price and stock changes reach the page text, schema and feed', CONTAINER_PRODUCTS.flatMap((before, n) => {
+    const after = edited[n], id = before.sku;
+    const want = { 'AIM-20GP-NEW': 5999, 'AIM-40HC-NEW': 7250.5 }[id];
+    const schema = JSON.stringify(getSeoModel({ name: 'product', slug: before.slug }, edited).graph);
+    if (want) return editedFeed.get(id).price !== want || !schema.includes(`"price":${want}`) || JSON.stringify(after).includes(`$${before.priceAud.toLocaleString('en-AU')}`) ? [`${id}: old price left behind`] : [];
+    if (id === 'AIM-5MINI-SHED') return editedFeed.get(id).availability !== 'out_of_stock' || !schema.includes('BackOrder') ? [`${id}: still in stock`] : [];
+    return after !== before ? [`${id}: changed without an edit`] : [];
+  }));
+  check('GMC-8', 'Old policy links redirect', (await Promise.all([['/shipping-and-return-policies', '/shipping'], ['/shipping-policy', '/shipping'], ['/refund-policy', '/refund']].map(async ([from, to]) => { const r = await fetch(BASE + from, { redirect: 'manual' }); return !(r.status === 308 && r.headers.get('location') === to) && `${from}: ${r.status} ${r.headers.get('location')}`; }))).filter(Boolean));
+  check('ADS-1', 'No Google script in the HTML before consent', each((p) => /googletagmanager|gtag\/js/.test(p.body) && 'found'));
 
   // Email hygiene, accessibility, images
   const email = /[a-z0-9._%+-]+@(?!example)[a-z0-9-]+\.[a-z]{2,}/gi;

@@ -3,18 +3,24 @@ import type { ReactNode } from 'react';
 import { SITE } from '../config/site';
 import '../index.css';
 
-const GOOGLE_SITE_VERIFICATION = (
-  process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION ||
-  process.env.GOOGLE_SITE_VERIFICATION ||
-  ''
-).trim();
+/** Codes from site.js (Merchant Center) and the environment (Search Console). Both are emitted when set. */
+const GOOGLE_SITE_VERIFICATION = [
+  ...new Set(
+    [
+      SITE.gmcVerificationCode,
+      process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || process.env.GOOGLE_SITE_VERIFICATION || '',
+    ]
+      .map((code) => code.trim())
+      .filter(Boolean)
+  ),
+];
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };
 
 /** Titles, descriptions, canonicals and schema are set per page in [[...slug]]/page.tsx. */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  ...(GOOGLE_SITE_VERIFICATION ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
+  ...(GOOGLE_SITE_VERIFICATION.length ? { verification: { google: GOOGLE_SITE_VERIFICATION } } : {}),
   other: { 'geo.region': 'AU' },
 };
 

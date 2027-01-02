@@ -5,13 +5,15 @@ import { AccountView } from './components/AccountView';
 import { AdminDashboardView } from './components/AdminDashboardView';
 import { CartPageView } from './components/CartPageView';
 import { CheckoutView } from './components/CheckoutView';
-import { AboutView, BlogView, ContactView, FaqView, ShippingReturnPolicyView } from './components/EditorialViews';
+import { AboutView, BlogView, ContactView, FaqView, RefundPolicyView, ShippingPolicyView } from './components/EditorialViews';
+import { ConsentBanner } from './components/ConsentBanner';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FinanceCalculatorView } from './components/FinanceCalculatorView';
 import { FirebaseProvider } from './components/FirebaseProvider';
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { HomeView } from './components/HomeView';
+import { PrivacyPolicyView } from './components/PrivacyPolicyView';
 import { ProductDetailView } from './components/ProductDetailView';
 import { ReviewsView } from './components/ReviewsView';
 import { StoreCartDrawer } from './components/StoreCartDrawer';
@@ -21,8 +23,10 @@ import { StoreProductDetailView } from './components/StoreProductDetailView';
 import { WholesaleView } from './components/WholesaleView';
 import { CONTAINER_PRODUCTS } from './data/catalog';
 import { LandingView } from './components/LandingView';
+import { applyLiveProducts } from './lib/catalogBridge';
 import { parseRouteFromPath, serializeRouteToPath } from './lib/routes';
 import { PageRoute } from './types';
+import type { StoreProduct } from './types/store';
 import { buildWhatsAppUrl } from './utils/orders';
 import { applyRouteSeo } from './utils/seo';
 
@@ -34,19 +38,25 @@ declare global {
 
 interface AppProps {
   initialPathname?: string;
+  /** Query string that changes what the page shows, currently only ?variant= on product pages. */
+  initialSearch?: string;
   initialSearchQuery?: string;
+  /** Products saved in the Admin Dashboard, read on the server so the first paint has the right prices. */
+  liveProducts?: StoreProduct[];
 }
 
-function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) {
+function AppShell({ initialPathname = '/', initialSearch = '', initialSearchQuery = '' }: AppProps) {
   const { products, cartCount, setCartOpen } = useStore();
-  const [route, setRoute] = useState<PageRoute>(() => parseRouteFromPath(initialPathname));
+  const [route, setRoute] = useState<PageRoute>(() =>
+    parseRouteFromPath(initialPathname, '', initialSearch)
+  );
   const [shopSearchInit, setShopSearchInit] = useState<string>(initialSearchQuery);
   const [shopDepotInit, setShopDepotInit] = useState<string>('all');
   const [gmpQuotaExceeded, setGmpQuotaExceeded] = useState(false);
 
   useEffect(() => {
     if (window.location.hash) {
-      setRoute(parseRouteFromPath(window.location.pathname, window.location.hash));
+      setRoute(parseRouteFromPath(window.location.pathname, window.location.hash, window.location.search));
     }
     const params = new URLSearchParams(window.location.search);
     const q = params.get('q');
@@ -64,7 +74,7 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
 
   useEffect(() => {
     const onLocationChange = () => {
-      setRoute(parseRouteFromPath(window.location.pathname, window.location.hash));
+      setRoute(parseRouteFromPath(window.location.pathname, window.location.hash, window.location.search));
       window.scrollTo({ top: 0, behavior: 'smooth' });
     };
     window.addEventListener('popstate', onLocationChange);
@@ -88,12 +98,12 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
   }, []);
 
   useEffect(() => {
-    applyRouteSeo(route);
-  }, [route]);
+    applyRouteSeo(route, applyLiveProducts(products));
+  }, [route, products]);
 
   const navigate = (nextRoute: PageRoute) => {
     const targetPath = serializeRouteToPath(nextRoute);
-    if (window.location.pathname !== targetPath || window.location.hash) {
+    if (window.location.pathname !== targetPath || window.location.hash || window.location.search) {
       window.history.pushState(null, '', targetPath);
     }
     setRoute(nextRoute);
@@ -148,6 +158,7 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
           return (
             <StoreProductDetailView
               product={storeProd}
+              initialVariantId={route.variant}
               onBackToShop={() => navigate({ name: 'shop' })}
               onGoToCart={() => navigate({ name: 'cart' })}
             />
@@ -212,8 +223,12 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
         );
       case 'faq':
         return <FaqView onNavigate={navigate} />;
-      case 'shipping-returns':
-        return <ShippingReturnPolicyView onNavigate={navigate} />;
+      case 'shipping':
+        return <ShippingPolicyView onNavigate={navigate} />;
+      case 'refund':
+        return <RefundPolicyView onNavigate={navigate} />;
+      case 'privacy':
+        return <PrivacyPolicyView onNavigate={navigate} />;
       case 'contact':
         return (
           <ContactView
@@ -253,6 +268,8 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
         onGoToShop={() => navigate({ name: 'shop' })}
       />
 
+      <ConsentBanner onNavigate={navigate} />
+
       {/* Official WhatsApp Button */}
       <div className="no-print fixed bottom-4 right-4 z-30">
         <a
@@ -282,7 +299,7 @@ function AppShell({ initialPathname = '/', initialSearchQuery = '' }: AppProps) 
 export default function App(props: AppProps) {
   return (
     <FirebaseProvider>
-      <StoreProvider>
+      <StoreProvider liveProducts={props.liveProducts}>
         <AppShell {...props} />
       </StoreProvider>
     </FirebaseProvider>

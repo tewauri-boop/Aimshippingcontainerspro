@@ -1,7 +1,7 @@
 'use client';
 
 import { ArrowRight, Minus, Plus, ShoppingCart, Trash2, X } from 'lucide-react';
-import { formatCurrencyAud } from '../lib/storeDb';
+import { formatCurrencyAud, gstIn } from '../lib/storeDb';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreContext';
 
@@ -136,7 +136,7 @@ export function StoreCartDrawer({
               </span>
             </div>
             <p className="text-[11px] text-slate-500">
-              Delivery fee calculated at checkout by postcode and unload method.
+              Includes {formatCurrencyAud(gstIn(cartSubtotal))} GST (10%). Delivery fee calculated at checkout by postcode and unload method.
             </p>
             <div className="grid grid-cols-2 gap-3">
               <button

@@ -59,6 +59,7 @@ import {
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
 import { AuthErrorMessage, useFirebaseAuth } from './FirebaseProvider';
 import { SafeImage } from './SafeImage';
+import { productHasOptions } from '../lib/catalogBridge';
 import { useStore } from './StoreContext';
 
 type AdminTab = 'overview' | 'inventory' | 'orders' | 'inbox';
@@ -1007,6 +1008,11 @@ export function AdminDashboardView() {
                   </select>
                 </div>
               </div>
+              <p className="text-xs text-slate-600">
+                {productHasOptions(formState.sku)
+                  ? 'This product has several options with their own prices, set in the site catalogue. The price below is not used. Stock is.'
+                  : 'Price, sale price and stock reach the product page, search data and Google feed within about 5 minutes.'}
+              </p>
               <div className="grid grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-[#334155] mb-1">Price (AUD) *</label>

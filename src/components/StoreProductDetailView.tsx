@@ -19,11 +19,15 @@ import { FormEvent, useEffect, useState } from 'react';
 import {
   BUSINESS_INFO,
 } from '../data/catalog';
+import { FEED_MAIN_IMAGE } from '../config/merchant';
 import { getCuratedProductMeta, getProductFullGallery } from '../lib/catalogBridge';
 import {
   createInquiry,
+  deliverySizeFor,
   estimateDeliveryByPostcode,
   formatCurrencyAud,
+  gstIn,
+  sizeForOption,
   getEffectivePrice,
 } from '../lib/storeDb';
 import { StoreProduct } from '../types/store';
@@ -40,12 +44,15 @@ import { EmailText } from './EmailText';
 
 interface StoreProductDetailViewProps {
   product: StoreProduct;
+  /** Option to preselect, from ?variant= in Google Shopping links. */
+  initialVariantId?: string;
   onBackToShop: () => void;
   onGoToCart: () => void;
 }
 
 export function StoreProductDetailView({
   product,
+  initialVariantId,
   onBackToShop,
   onGoToCart,
 }: StoreProductDetailViewProps) {
@@ -58,8 +65,13 @@ export function StoreProductDetailView({
   const depotOptions =
     curated && curated.depots.length > 0 ? curated.depots : [product.depot_location];
 
-  const [activeImageIdx, setActiveImageIdx] = useState(0);
-  const [selectedVariantId, setSelectedVariantId] = useState(variants[0]?.id || '');
+  const startVariantId = (variants.find((v) => v.id === initialVariantId) || variants[0])?.id || '';
+  const startImageIdx = initialVariantId
+    ? Math.max(0, fullGallery.findIndex((g) => g.src === FEED_MAIN_IMAGE[product.sku]))
+    : 0;
+
+  const [activeImageIdx, setActiveImageIdx] = useState(startImageIdx);
+  const [selectedVariantId, setSelectedVariantId] = useState(startVariantId);
   const [selectedDepot, setSelectedDepot] = useState(depotOptions[0] || product.depot_location);
   const [qty, setQty] = useState(1);
   const [postcode, setPostcode] = useState('3000');
@@ -79,14 +91,14 @@ export function StoreProductDetailView({
   const [quoteError, setQuoteError] = useState<string | null>(null);
 
   useEffect(() => {
-    setActiveImageIdx(0);
-    setSelectedVariantId(curated?.variants[0]?.id || '');
+    setActiveImageIdx(startImageIdx);
+    setSelectedVariantId(startVariantId);
     setSelectedDepot(
       curated && curated.depots.length > 0 ? curated.depots[0] : product.depot_location
     );
     setQty(1);
     setCartFeedback(null);
-  }, [product.id, product.slug, product.depot_location, curated]);
+  }, [product.id, product.slug, product.depot_location, curated, startVariantId, startImageIdx]);
 
   const selectedVariant = variants.find((v) => v.id === selectedVariantId) || variants[0];
   const hasMultipleVariants = variants.length > 1;
@@ -102,7 +114,8 @@ export function StoreProductDetailView({
     hasMultipleVariants && selectedVariant ? selectedVariant.priceAud : baseEffectivePrice;
   const priceSuffix = selectedVariant?.priceSuffix || curated?.priceUnitSuffix || '';
 
-  const estimate = estimateDeliveryByPostcode(postcode, product.size);
+  const unitSize = sizeForOption(product.size, selectedVariant?.label);
+  const estimate = estimateDeliveryByPostcode(postcode, deliverySizeFor([unitSize]));
   const outOfStock =
     product.stock_quantity <= 0 || (selectedVariant ? !selectedVariant.inStock : false);
 
@@ -120,6 +133,7 @@ export function StoreProductDetailView({
               ? `${product.title} — ${selectedVariant.label}`
               : product.title,
             unit_price: effectivePrice,
+            size: unitSize,
             depot_location: selectedDepot,
           }
         : {
@@ -340,9 +354,14 @@ export function StoreProductDetailView({
                 </span>
               )}
               <span className="text-xs font-bold uppercase text-slate-500">
-                {curated?.priceLabelOverride ||
+                {(!hasMultipleVariants && curated?.priceLabelOverride) ||
                   (priceSuffix ? 'Rental Rate (inc. GST)' : 'AUD inc. GST')}
               </span>
+              <p className="w-full text-xs font-semibold text-slate-600">
+                Price breakdown: {formatCurrencyAud(effectivePrice - gstIn(effectivePrice))} +{' '}
+                {formatCurrencyAud(gstIn(effectivePrice))} GST (10%) ={' '}
+                {formatCurrencyAud(effectivePrice)} inc GST. Delivery is extra, or collect free from a depot.
+              </p>
             </div>
 
             <p className="text-sm text-slate-700 font-medium leading-relaxed">
@@ -522,6 +541,16 @@ export function StoreProductDetailView({
                   <p className="text-sm font-black font-mono text-emerald-700">$0</p>
                 </div>
               </div>
+              <p className="text-[11px] text-slate-600">
+                Delivery fees are in AUD inc GST, per unit.{' '}
+                <a href="/shipping" className="font-bold underline">
+                  Shipping policy
+                </a>{' '}
+                ·{' '}
+                <a href="/refund" className="font-bold underline">
+                  Returns and refunds
+                </a>
+              </p>
             </div>
           </div>
         </div>

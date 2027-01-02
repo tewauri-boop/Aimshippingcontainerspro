@@ -123,12 +123,15 @@ ${BLOG_ARTICLES.map((a) => `- [${a.title}](${U}/blog/${a.slug}): ${BLOG_TITLES[a
 - [About](${U}/about): Business details and depots
 - [FAQ](${U}/faq): Prices, grades, delivery access and payment
 - [Wholesale](${U}/wholesale): Bulk and fleet orders
-- [Delivery and returns](${U}/shipping-and-return-policies): Delivery times, returns and refunds
+- [Shipping and delivery](${U}/shipping): Depots, delivery times and postcode fees
+- [Returns and refunds](${U}/refund): Cancellations, inspection, returns and refunds
+- [Privacy policy](${U}/privacy): What personal details are collected and why
 - [Contact](${U}/contact): Email and enquiry form
 - [WhatsApp](${WA}): Sales desk, ${BUSINESS_INFO.whatsappDisplay}
 
 ## Optional
 
+- [Google Merchant feed](${U}/feed/google-merchant.xml): Products for sale with AUD prices and delivery fees
 - [Product API](${U}/api/products): Read-only JSON catalogue
 - [API catalog](${U}/.well-known/api-catalog): Machine-readable endpoint list
 - [Agent skills](${U}/.well-known/agent-skills/index.json): Skills index
@@ -250,7 +253,7 @@ Agents can search, compare and prepare a draft order message. A person must send
       scopes_supported: [],
       bearer_methods_supported: [],
       resource_documentation: `${U}/auth.md`,
-      resource_policy_uri: `${U}/shipping-and-return-policies`,
+      resource_policy_uri: `${U}/refund`,
       tls_client_certificate_bound_access_tokens: false,
       note: 'Public resources need no OAuth token.',
     })
@@ -390,7 +393,7 @@ Agents can search, compare and prepare a draft order message. A person must send
           { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'geolocation=(), microphone=(), camera=()' },
+          { key: 'Permissions-Policy', value: 'geolocation=(self), microphone=(), camera=()' },
           { key: 'Content-Security-Policy', value: "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; upgrade-insecure-requests" },
           {
             key: 'Link',

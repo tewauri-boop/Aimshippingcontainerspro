@@ -2,7 +2,7 @@
 
 import { ArrowRight, Minus, Plus, ShoppingCart, Trash2, Truck } from 'lucide-react';
 import { useState } from 'react';
-import { estimateDeliveryByPostcode, formatCurrencyAud } from '../lib/storeDb';
+import { deliverySizeFor, estimateDeliveryByPostcode, formatCurrencyAud, gstIn } from '../lib/storeDb';
 import { SafeImage } from './SafeImage';
 import { useStore } from './StoreContext';
 
@@ -16,11 +16,9 @@ export function CartPageView({ onGoToShop, onGoToCheckout, onSelectProduct }: Ca
   const { cart, cartSubtotal, updateCartQty, removeFromCart, clearCart } = useStore();
   const [postcode, setPostcode] = useState('3000');
 
-  const largestSize = cart.some((i) => i.size.includes('40') || i.size === '45ft')
-    ? '40ft'
-    : '20ft';
+  const largestSize = deliverySizeFor(cart.map((i) => i.size));
   const est = estimateDeliveryByPostcode(postcode, largestSize);
-  const gstIncluded = cartSubtotal - cartSubtotal / 1.1;
+  const gstIncluded = gstIn(cartSubtotal);
 
   return (
     <div className="bg-slate-50 min-h-screen py-10 lg:py-14">
@@ -148,7 +146,7 @@ export function CartPageView({ onGoToShop, onGoToCheckout, onSelectProduct }: Ca
 
               <div className="space-y-2.5 text-sm">
                 <div className="flex justify-between font-semibold text-[#334155]">
-                  <span>Container Subtotal</span>
+                  <span>Subtotal (AUD inc GST)</span>
                   <span className="font-mono font-bold text-[#0f172a]">
                     {formatCurrencyAud(cartSubtotal)}
                   </span>
@@ -162,7 +160,7 @@ export function CartPageView({ onGoToShop, onGoToCheckout, onSelectProduct }: Ca
               <div className="rounded-lg bg-slate-50 border border-slate-200 p-4 space-y-2.5">
                 <p className="text-xs font-extrabold uppercase text-[#0f172a] flex items-center gap-1.5">
                   <Truck className="w-4 h-4 text-[#ea580c]" />
-                  Estimate Freight
+                  Estimate Freight (inc GST)
                 </p>
                 <input
                   type="text"

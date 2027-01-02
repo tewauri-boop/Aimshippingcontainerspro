@@ -938,10 +938,6 @@ export const CONTAINER_PRODUCTS: ContainerProduct[] = [
         src: '/assets/aistudio/conhome9_2ca1605c.jpg',
         alt: '3D architectural floorplan render illustrating Bedroom, Wardrobe, Bathroom, Laundry Hall, L-Shaped Kitchen, and Living Room',
       },
-      {
-        src: '/assets/aistudio/conhome17_34007508.jpg',
-        alt: '2D dimensioned floorplan (Total 272 sq. ft / ~25.3 m²) showing Bedroom 12ft3 x 7ft1, Bath 5ft10 x 4ft4, Hall 9ft1 x 7ft1, Kitchen 8ft3 x 7ft1, Living 8ft5 x 7ft1',
-      },
     ],
     depots: ['Perth (WA)', 'Melbourne (VIC)', 'Brisbane (QLD)', 'Sydney (NSW)', 'Adelaide (SA)'],
     variants: [

@@ -10,7 +10,7 @@ export const CATEGORY_ID_TO_SLUG: Record<CategoryId, CategorySlug> = {
   'transportable-buildings': 'transportable-buildings-for-sale',
 };
 
-export function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
+export function parseRouteFromPath(pathname: string, hash = '', search = ''): PageRoute {
   const cleanPath = pathname.replace(/^\/+|\/+$/g, '');
   const hashPath = hash.replace(/^#\/?/, '');
   const active = cleanPath || (hashPath === 'main' ? '' : hashPath);
@@ -34,6 +34,9 @@ export function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
     case 'reviews':
     case 'faq':
     case 'contact':
+    case 'shipping':
+    case 'refund':
+    case 'privacy':
       return { name: head };
     case 'shop': {
       const second = parts[1];
@@ -44,14 +47,13 @@ export function parseRouteFromPath(pathname: string, hash = ''): PageRoute {
         subcategory: parts[2] as SubcategoryId | undefined,
       };
     }
-    case 'product':
-      return parts[1] ? { name: 'product', slug: parts[1] } : { name: 'home' };
+    case 'product': {
+      if (!parts[1]) return { name: 'home' };
+      const variant = new URLSearchParams(search).get('variant') || undefined;
+      return { name: 'product', slug: parts[1], ...(variant ? { variant } : {}) };
+    }
     case 'blog':
       return { name: 'blog', slug: parts[1] };
-    case 'shipping-and-return-policies':
-    case 'shipping-policy':
-    case 'refund-policy':
-      return { name: 'shipping-returns' };
     default:
       return { name: 'home' };
   }
@@ -65,14 +67,13 @@ export function serializeRouteToPath(route: PageRoute): string {
       if (route.categorySlug) return `/${route.categorySlug}`;
       if (route.category) return `/${CATEGORY_ID_TO_SLUG[route.category] || 'shop'}`;
       return '/shop';
+    // ?variant= only preselects an option, so the canonical path leaves it out.
     case 'product':
       return `/product/${route.slug}`;
     case 'landing':
       return `/${route.slug}`;
     case 'blog':
       return route.slug ? `/blog/${route.slug}` : '/blog';
-    case 'shipping-returns':
-      return '/shipping-and-return-policies';
     default:
       return `/${route.name}`;
   }

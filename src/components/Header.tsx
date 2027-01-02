@@ -26,8 +26,8 @@ export function Header({ currentRoute, onNavigate, cartCount, onOpenCart }: Head
     { label: 'FAQ', route: { name: 'faq' }, activeNames: ['faq'] },
     {
       label: 'Shipping & Returns',
-      route: { name: 'shipping-returns' },
-      activeNames: ['shipping-returns'],
+      route: { name: 'shipping' },
+      activeNames: ['shipping', 'refund'],
     },
     { label: 'Contact', route: { name: 'contact' }, activeNames: ['contact'] },
   ];

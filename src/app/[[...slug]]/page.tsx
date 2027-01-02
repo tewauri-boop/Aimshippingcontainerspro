@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import App from '../../App';
 import { getLandingPage } from '../../config/landing';
 import { SITE } from '../../config/site';
+import { applyLiveProducts } from '../../lib/catalogBridge';
+import { liveCatalog, liveProductsOrNone } from '../../lib/liveCatalog';
 import { parseRouteFromPath } from '../../lib/routes';
 import { getSeoModel } from '../../lib/seoModel';
 import {
@@ -14,7 +16,7 @@ import { SEED_PRODUCTS } from '../../data/ecommerceSeed';
 
 interface CatchAllPageProps {
   params: Promise<{ slug?: string[] }>;
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; variant?: string | string[] }>;
 }
 
 const VALID_CATEGORY_IDS = new Set([
@@ -52,9 +54,9 @@ const SINGLE_SEGMENT_STATIC_ROUTES = new Set([
   'about',
   'reviews',
   'faq',
-  'shipping-and-return-policies',
-  'shipping-policy',
-  'refund-policy',
+  'shipping',
+  'refund',
+  'privacy',
   'contact',
   'search',
 ]);
@@ -115,7 +117,7 @@ export async function generateMetadata({ params }: CatchAllPageProps): Promise<M
       robots: { index: false, follow: false },
     };
   }
-  const seo = getSeoModel(parseRouteFromPath(`/${parts.join('/')}`));
+  const seo = getSeoModel(parseRouteFromPath(`/${parts.join('/')}`), await liveCatalog());
   const images = [{ url: encodeURI(seo.image), alt: seo.imageAlt }];
   return {
     title: seo.title,
@@ -161,7 +163,15 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPag
   const rawQ = resolvedSearch?.q;
   const initialSearchQuery = Array.isArray(rawQ) ? rawQ[0] || '' : rawQ || '';
 
-  const { graph } = getSeoModel(parseRouteFromPath(initialPathname));
+  const rawVariant = resolvedSearch?.variant;
+  const variant = Array.isArray(rawVariant) ? rawVariant[0] : rawVariant;
+  const initialSearch = variant ? `?${new URLSearchParams({ variant })}` : '';
+
+  const liveProducts = await liveProductsOrNone();
+  const { graph } = getSeoModel(
+    parseRouteFromPath(initialPathname, '', initialSearch),
+    applyLiveProducts(liveProducts)
+  );
 
   return (
     <>
@@ -172,7 +182,12 @@ export default async function CatchAllPage({ params, searchParams }: CatchAllPag
         suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(graph).replace(/</g, '\\u003c') }}
       />
-      <App initialPathname={initialPathname} initialSearchQuery={initialSearchQuery} />
+      <App
+        initialPathname={initialPathname}
+        initialSearch={initialSearch}
+        initialSearchQuery={initialSearchQuery}
+        liveProducts={liveProducts}
+      />
     </>
   );
 }

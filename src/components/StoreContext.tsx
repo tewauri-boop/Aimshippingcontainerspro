@@ -2,6 +2,7 @@
 
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { CURATED_YARD_STORE_PRODUCTS, mergeWithCuratedYardCatalog } from '../lib/catalogBridge';
+import { trackAddToCart } from '../lib/ads';
 import { fetchProducts, getEffectivePrice } from '../lib/storeDb';
 import { StoreOrderLineItem, StoreProduct } from '../types/store';
 
@@ -16,6 +17,8 @@ export interface AddToCartOverrides {
   cartItemId?: string;
   title?: string;
   unit_price?: number;
+  /** Size of the chosen option, which sets the delivery fee. */
+  size?: StoreProduct['size'];
   depot_location?: string;
 }
 
@@ -64,8 +67,10 @@ const StoreContext = createContext<StoreContextValue>({
   setLastOrderNumber: () => {},
 });
 
-export function StoreProvider({ children }: { children: ReactNode }) {
-  const [products, setProducts] = useState<StoreProduct[]>(PREVIEW_PRODUCTS);
+export function StoreProvider({ children, liveProducts = [] }: { children: ReactNode; liveProducts?: StoreProduct[] }) {
+  const [products, setProducts] = useState<StoreProduct[]>(() =>
+    liveProducts.length ? mergeWithCuratedYardCatalog(liveProducts) : PREVIEW_PRODUCTS
+  );
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogSource, setCatalogSource] = useState<'firestore' | 'seed-preview'>('seed-preview');
   const [catalogError, setCatalogError] = useState<string | null>(null);
@@ -88,8 +93,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
     } catch (err) {
       setCatalogError(err instanceof Error ? err.message : 'Unable to load catalog.');
-      setProducts(PREVIEW_PRODUCTS);
-      setCatalogSource('seed-preview');
+      // Keep the products already on screen: the server supplied the saved prices.
     } finally {
       setCatalogLoading(false);
     }
@@ -155,6 +159,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 depot_location: lineDepot,
                 quantity: nextQty,
                 unit_price: unitPrice,
+                size: overrides?.size || product.size,
                 max_stock: product.stock_quantity,
               }
             : item
@@ -169,7 +174,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           slug: product.slug,
           sku: product.sku,
           title: lineTitle,
-          size: product.size,
+          size: overrides?.size || product.size,
           condition: product.condition,
           depot_location: lineDepot,
           image_url:
@@ -181,6 +186,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ];
     });
 
+    trackAddToCart({ product_id: lineId, sku: product.sku, title: lineTitle, unit_price: unitPrice, quantity: qty });
     if (openDrawer) setCartOpen(true);
     return capped
       ? { ok: true, message: `Adjusted to maximum available stock (${product.stock_quantity}).` }

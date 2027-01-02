@@ -1,7 +1,7 @@
 import { SITE } from '../config/site';
 import { AUSTRALIAN_CUSTOMER_REVIEWS } from '../data/reviews';
 import { getSeoModel } from '../lib/seoModel';
-import type { PageRoute } from '../types';
+import type { ContainerProduct, PageRoute } from '../types';
 
 export const ROUTE_SCHEMA_ID = 'route-schema';
 
@@ -44,9 +44,9 @@ function aggregateRatingNode() {
 }
 
 /** Keeps the document head in step with in-app navigation. Server responses use the same model. */
-export function applyRouteSeo(route: PageRoute): void {
+export function applyRouteSeo(route: PageRoute, catalog?: ContainerProduct[]): void {
   if (typeof document === 'undefined') return;
-  const seo = getSeoModel(route);
+  const seo = getSeoModel(route, catalog);
   // Next.js writes the homepage canonical without a slash; matching it avoids a second tag.
   const url = seo.path === '/' ? SITE.url : `${SITE.url}${seo.path}`;
   const image = `${SITE.url}${encodeURI(seo.image)}`;

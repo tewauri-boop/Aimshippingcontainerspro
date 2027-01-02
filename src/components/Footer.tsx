@@ -1,4 +1,4 @@
-import { Mail, MessageCircle } from 'lucide-react';
+import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { BUSINESS_INFO } from '../data/catalog';
 import { PageRoute } from '../types';
 import { buildMailtoUrl, buildWhatsAppUrl } from '../utils/orders';
@@ -205,11 +205,29 @@ export function Footer({ onNavigate }: FooterProps) {
               </li>
               <li>
                 <RouteLink
- route={{ name: 'shipping-returns' }}
- onNavigate={() => onNavigate({ name: 'shipping-returns' })}
+ route={{ name: 'shipping' }}
+ onNavigate={() => onNavigate({ name: 'shipping' })}
                   className="hover:text-[#F0D78C] transition-colors"
                 >
-                  Shipping &amp; Return Policies
+                  Shipping &amp; Delivery Policy
+                </RouteLink>
+              </li>
+              <li>
+                <RouteLink
+ route={{ name: 'refund' }}
+ onNavigate={() => onNavigate({ name: 'refund' })}
+                  className="hover:text-[#F0D78C] transition-colors"
+                >
+                  Returns &amp; Refund Policy
+                </RouteLink>
+              </li>
+              <li>
+                <RouteLink
+ route={{ name: 'privacy' }}
+ onNavigate={() => onNavigate({ name: 'privacy' })}
+                  className="hover:text-[#F0D78C] transition-colors"
+                >
+                  Privacy Policy
                 </RouteLink>
               </li>
               <li>
@@ -243,6 +261,13 @@ export function Footer({ onNavigate }: FooterProps) {
                 Fastest Response Channel
               </p>
             </div>
+            <a
+              href={`tel:+${BUSINESS_INFO.whatsappDigits}`}
+              className="flex items-center gap-2 text-sm text-slate-200 hover:text-[#F0D78C] transition-colors"
+            >
+              <Phone className="w-4 h-4 text-[#D4AF37] shrink-0" aria-hidden="true" />
+              <span>Phone: {BUSINESS_INFO.whatsappDisplay}</span>
+            </a>
             <div>
               <a
                 href={buildMailtoUrl('')}
@@ -253,7 +278,7 @@ export function Footer({ onNavigate }: FooterProps) {
               </a>
             </div>
             <div className="pt-3 border-t border-[#D4AF37]/20 text-xs text-slate-400 space-y-1.5">
-              <p>Currency: AUD (Tax invoices issued)</p>
+              <p>Currency: AUD inc GST (Tax invoices issued)</p>
               <p>Accepted: Bank Transfer · PayID</p>
             </div>
           </div>
@@ -264,11 +289,19 @@ export function Footer({ onNavigate }: FooterProps) {
             © {new Date().getFullYear()} {BUSINESS_INFO.brandName} · ABN {BUSINESS_INFO.abn} ·{' '}
             {BUSINESS_INFO.streetAddress} ·{' '}
             <RouteLink
- route={{ name: 'shipping-returns' }}
- onNavigate={() => onNavigate({ name: 'shipping-returns' })}
+ route={{ name: 'shipping' }}
+ onNavigate={() => onNavigate({ name: 'shipping' })}
               className="text-[#F0D78C] underline underline-offset-2 hover:text-white transition-colors"
             >
-              Shipping &amp; Return Policies
+              Shipping
+            </RouteLink>{' '}
+            ·{' '}
+            <RouteLink
+ route={{ name: 'refund' }}
+ onNavigate={() => onNavigate({ name: 'refund' })}
+              className="text-[#F0D78C] underline underline-offset-2 hover:text-white transition-colors"
+            >
+              Returns &amp; Refunds
             </RouteLink>
           </p>
           <p className="text-left sm:text-right">

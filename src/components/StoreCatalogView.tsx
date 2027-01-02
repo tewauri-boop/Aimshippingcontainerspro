@@ -14,7 +14,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { CATEGORY_SEO_DIRECTORY, getCategoryMetaBySlug } from '../data/catalog';
 import { getCuratedProductMeta } from '../lib/catalogBridge';
-import { formatCurrencyAud, getEffectivePrice } from '../lib/storeDb';
+import { formatCurrencyAud, getEffectivePrice, sizeForOption } from '../lib/storeDb';
 import { CategoryId, CategorySlug, SubcategoryId } from '../types';
 import {
   CONTAINER_CONDITIONS,
@@ -210,6 +210,7 @@ export function StoreCatalogView({
                 ? `${product.title} — ${defaultVariant.label}`
                 : product.title,
             unit_price: defaultVariant.priceAud,
+            size: sizeForOption(product.size, defaultVariant.label),
             depot_location: depotFilter !== 'all' ? depotFilter : product.depot_location,
           }
         : undefined

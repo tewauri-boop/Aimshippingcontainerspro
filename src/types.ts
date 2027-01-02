@@ -51,7 +51,7 @@ export type PageRoute =
       category?: CategoryId;
       subcategory?: SubcategoryId;
     }
-  | { name: 'product'; slug: string }
+  | { name: 'product'; slug: string; variant?: string }
   | { name: 'cart' }
   | { name: 'checkout' }
   | { name: 'account' }
@@ -62,7 +62,9 @@ export type PageRoute =
   | { name: 'blog'; slug?: string }
   | { name: 'faq' }
   | { name: 'reviews' }
-  | { name: 'shipping-returns' }
+  | { name: 'shipping' }
+  | { name: 'refund' }
+  | { name: 'privacy' }
   | { name: 'contact' }
   | { name: 'search' }
   | { name: 'landing'; slug: string };

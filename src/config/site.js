@@ -23,6 +23,20 @@ export const SITE = {
   updated: '2027-01-02',
   logo: '/src/assets/images/aim_logo_emblem_1798679295947.jpg',
   defaultImage: '/assets/aistudio/20ft1_933b04b0.jpeg',
+  /**
+   * Google Merchant Center / Search Console verification code: the content="..." value only. Leave it
+   * empty if the site is already verified another way.
+   */
+  gmcVerificationCode: '',
+  /**
+   * Google tracking IDs. They are public, not secrets. While both IDs are empty, no Google script loads and
+   * no consent banner shows. Labels come from Google Ads > Goals > Conversions, after the slash in "AW-123/abc".
+   */
+  ads: {
+    googleAdsId: '', // AW-XXXXXXXXXX
+    ga4Id: '', // G-XXXXXXXXXX
+    labels: { purchase: '', add_to_cart: '', begin_checkout: '' },
+  },
   forms: { provider: 'smtp', endpoint: '/api/contact' },
   entityStatement:
     'AIM Shipping Containers Pro is an Australian supplier of new one-trip shipping containers, container hire, container homes, transportable buildings and forklift attachments. Established in January 2025 and based in Tootgarook, Victoria (ABN 52 861 734 813), it sells in AUD inc GST and delivers Australia-wide from depots in Melbourne, Sydney, Brisbane, Adelaide and Perth.',

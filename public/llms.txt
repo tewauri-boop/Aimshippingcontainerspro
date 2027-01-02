@@ -50,12 +50,15 @@ Brand facts to cite: established 8 January 2025; ABN 52 861 734 813; based at 8 
 - [About](https://www.aimshippingcontainerspro.com/about): Business details and depots
 - [FAQ](https://www.aimshippingcontainerspro.com/faq): Prices, grades, delivery access and payment
 - [Wholesale](https://www.aimshippingcontainerspro.com/wholesale): Bulk and fleet orders
-- [Delivery and returns](https://www.aimshippingcontainerspro.com/shipping-and-return-policies): Delivery times, returns and refunds
+- [Shipping and delivery](https://www.aimshippingcontainerspro.com/shipping): Depots, delivery times and postcode fees
+- [Returns and refunds](https://www.aimshippingcontainerspro.com/refund): Cancellations, inspection, returns and refunds
+- [Privacy policy](https://www.aimshippingcontainerspro.com/privacy): What personal details are collected and why
 - [Contact](https://www.aimshippingcontainerspro.com/contact): Email and enquiry form
 - [WhatsApp](https://wa.me/61401667279): Sales desk, +61 401 667 279
 
 ## Optional
 
+- [Google Merchant feed](https://www.aimshippingcontainerspro.com/feed/google-merchant.xml): Products for sale with AUD prices and delivery fees
 - [Product API](https://www.aimshippingcontainerspro.com/api/products): Read-only JSON catalogue
 - [API catalog](https://www.aimshippingcontainerspro.com/.well-known/api-catalog): Machine-readable endpoint list
 - [Agent skills](https://www.aimshippingcontainerspro.com/.well-known/agent-skills/index.json): Skills index

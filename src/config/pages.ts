@@ -54,10 +54,20 @@ export const PAGE_META: Record<string, PageMeta> = {
     description:
       'Direct answers on container prices in AUD inc GST, one-trip, Cargo Worthy and WWT grades, hire rates, and tilt-tray or side-loader access across Australia.',
   },
-  'shipping-and-return-policies': {
-    title: 'Container Delivery, Returns & Refunds Policy Australia',
+  shipping: {
+    title: 'Container Shipping & Delivery Policy Australia',
     description:
-      'Delivery times, free depot pickup, damage reporting, returns and refunds. AUD pricing inc GST, with tilt-tray or side-loader depot delivery Australia-wide.',
+      'Container delivery fees by postcode in AUD inc GST, tilt-tray vs side-loader access, metro and regional timeframes, five depots and free depot pickup.',
+  },
+  privacy: {
+    title: 'Privacy Policy | AIM Shipping Containers Pro',
+    description:
+      'What personal details we collect when you order, ask for a quote or browse, who we share them with, how cookies work, and how to see or delete your details.',
+  },
+  refund: {
+    title: 'Container Returns & Refund Policy Australia',
+    description:
+      'How to cancel an order, inspect a container on delivery, report damage and get a refund in AUD. Your Australian Consumer Law rights are also covered here.',
   },
   contact: {
     title: 'Get a Shipping Container Quote | AIM Containers Pro',

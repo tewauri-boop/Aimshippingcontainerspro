@@ -1,5 +1,6 @@
 import { SITE } from '../../../config/site';
 import { callTool, CORS, MCP_TOOLS } from '../../../lib/agentCatalog';
+import { liveCatalog } from '../../../lib/liveCatalog';
 
 /** Stateless, read-only MCP server (Streamable HTTP, JSON responses only). */
 const VERSIONS = ['2025-11-25', '2025-06-18', '2025-03-26'];
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
       const name = String(params.name || '');
       if (!MCP_TOOLS.some((t) => t.name === name)) return failure(msg.id, -32602, 'Unknown tool');
       try {
-        const data = callTool(name, (params.arguments || {}) as Record<string, unknown>);
+        const data = callTool(name, (params.arguments || {}) as Record<string, unknown>, await liveCatalog());
         return ok({ content: [{ type: 'text', text: JSON.stringify(data) }] });
       } catch (err) {
         const text = err instanceof Error ? err.message : 'Tool failed';

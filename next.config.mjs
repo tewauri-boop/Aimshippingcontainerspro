@@ -14,6 +14,12 @@ const nextConfig = {
     formats: ['image/avif', 'image/webp'],
   },
   poweredByHeader: false,
+  // The combined policy page was split in two. Old links keep working.
+  redirects: async () => [
+    { source: '/shipping-and-return-policies', destination: '/shipping', permanent: true },
+    { source: '/shipping-policy', destination: '/shipping', permanent: true },
+    { source: '/refund-policy', destination: '/refund', permanent: true },
+  ],
   experimental: {
     agentUpgrade: false,
   },

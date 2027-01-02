@@ -1,5 +1,6 @@
 import { CONTAINER_PRODUCTS } from '../data/catalog';
 import { ContainerProduct } from '../types';
+import { getEffectivePrice } from './pricing';
 import { ContainerCondition, ContainerSize, StoreProduct, StoreProductInput } from '../types/store';
 
 function inferStoreSize(product: ContainerProduct): ContainerSize {
@@ -122,9 +123,64 @@ for (const cp of CONTAINER_PRODUCTS) {
   CURATED_BY_SKU.set(cp.sku.trim().toUpperCase(), cp);
 }
 
+const hasOptions = (p: ContainerProduct) => p.variants.length > 1;
+const withLive = new WeakMap<object, ContainerProduct>();
+
+/**
+ * Catalogue entry with the Admin Dashboard's title, price and stock applied. Prices written inside the
+ * description and specs are updated too, so the page never shows two different prices.
+ * Products with several options keep their catalogue prices, because the dashboard stores only one price.
+ */
+function applyLive(p: ContainerProduct, live: StoreProduct): ContainerProduct {
+  const cached = withLive.get(live);
+  if (cached) return cached;
+  const price = hasOptions(p) ? p.priceAud : getEffectivePrice(live);
+  const inStock = live.stock_quantity > 0;
+  const name = live.title || p.name;
+  let out = p;
+  if (price !== p.priceAud || name !== p.name || p.variants.some((v) => v.inStock && !inStock)) {
+    const money = (n: number) => `$${n.toLocaleString('en-AU', { minimumFractionDigits: n % 1 ? 2 : 0 })}`;
+    const old = new RegExp(`\\$${p.priceAud.toLocaleString('en-AU').replace('.', '\\.')}(\\.00)?(?![\\d,]|\\.\\d)`, 'g');
+    const text = (s: string) => (price === p.priceAud ? s : s.replace(old, () => money(price)));
+    out = {
+      ...p,
+      name,
+      priceAud: price,
+      subcategoryLabel: text(p.subcategoryLabel),
+      tag: p.tag && text(p.tag),
+      priceDisplayOverride: p.priceDisplayOverride && text(p.priceDisplayOverride),
+      shortDescription: text(p.shortDescription),
+      fullDescription: text(p.fullDescription),
+      specOverrides: p.specOverrides?.map((s) => ({ label: text(s.label), value: text(s.value) })),
+      variants: p.variants.map((v) => ({
+        ...v,
+        label: text(v.label),
+        priceAud: hasOptions(p) ? v.priceAud : price,
+        inStock: v.inStock && inStock,
+      })),
+    };
+  }
+  withLive.set(live, out);
+  return out;
+}
+
+/** The whole catalogue with saved dashboard changes applied. Used by pages, schema, APIs and the Merchant feed. */
+export function applyLiveProducts(live: StoreProduct[]): ContainerProduct[] {
+  const merged = mergeWithCuratedYardCatalog(live);
+  // The first entries are the catalogue in order; products that exist only in the dashboard follow.
+  return CONTAINER_PRODUCTS.map((p, i) => applyLive(p, merged[i]));
+}
+
 export function getCuratedProductMeta(
-  product: Pick<StoreProduct, 'slug' | 'sku'>
+  product: Pick<StoreProduct, 'slug' | 'sku'> | StoreProduct
 ): ContainerProduct | undefined {
+  const curated = findCurated(product);
+  return curated && 'stock_quantity' in product ? applyLive(curated, product) : curated;
+}
+
+export const productHasOptions = (sku: string) => Boolean(CURATED_BY_SKU.get(sku.trim().toUpperCase())?.variants[1]);
+
+function findCurated(product: Pick<StoreProduct, 'slug' | 'sku'>): ContainerProduct | undefined {
   return (
     CURATED_BY_SLUG.get((product.slug || '').toLowerCase()) ||
     CURATED_BY_SKU.get((product.sku || '').trim().toUpperCase())
@@ -175,7 +231,10 @@ export function mergeWithCuratedYardCatalog(liveProducts: StoreProduct[]): Store
       liveBySlug.get(curatedStore.slug.trim().toLowerCase());
     if (match) {
       usedLiveIds.add(match.id);
-      merged.push(match);
+      // One dashboard price cannot describe several options, so those keep the catalogue price.
+      merged.push(
+        productHasOptions(curatedStore.sku) ? { ...match, price: curatedStore.price, sale_price: null } : match
+      );
     } else {
       merged.push(curatedStore);
     }
